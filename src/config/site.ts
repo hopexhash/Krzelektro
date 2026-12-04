@@ -1,0 +1,92 @@
+/**
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  KRZ ELEKTROTECHNIEK — CENTRALE CONFIGURATIE
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  Alle bedrijfsgegevens staan op één plek. Pas hier aan, de hele website
+ *  (knoppen, structured data, footer, contact) volgt automatisch.
+ *
+ *  ⚠️  Vul ALLEEN echte, controleerbare gegevens in. Velden die leeg blijven
+ *      (`''`) worden automatisch verborgen of tonen een duidelijke placeholder.
+ *      Tijdens `npm run build` verschijnt een waarschuwing voor ontbrekende data.
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+
+export const site = {
+  name: 'KRZ Elektrotechniek',
+  shortName: 'KRZ',
+  tagline: 'Uw specialist in Elektrotechniek',
+
+  /**
+   * Live domein, zonder slash aan het eind. Nodig voor canonical-URL's,
+   * sitemap, Open Graph en structured data. Kan ook via env `SITE_URL`.
+   * TODO: vervang door het echte domein.
+   */
+  url: import.meta.env.SITE_URL || 'https://www.jouwdomein.nl',
+
+  /**
+   * TELEFOONNUMMER — belangrijkste conversiepunt van de website.
+   * `phone` in internationaal formaat (alleen cijfers en +), bv. '+31612345678'.
+   * `phoneDisplay` zoals het getoond wordt, bv. '06 12 34 56 78'.
+   * TODO: vul het echte nummer in. Zolang dit leeg is, toont de site een placeholder.
+   */
+  phone: '',
+  phoneDisplay: '',
+
+  /** E-mailadres. Leeg = wordt nergens getoond. TODO */
+  email: '',
+
+  /**
+   * Formulierkoppeling. Endpoint dat een POST met JSON accepteert
+   * (bv. Formspree, Web3Forms, Basin, of een eigen serverless functie).
+   * Leeg = formulier valideert, maar verstuurt niets en verwijst de bezoeker
+   * eerlijk naar telefoon/e-mail. Zie README → "Contactformulier koppelen".
+   * Kan ook via env `PUBLIC_FORM_ENDPOINT`.
+   */
+  formEndpoint: import.meta.env.PUBLIC_FORM_ENDPOINT || '',
+
+  /** Bedrijfsgegevens — alleen invullen indien bekend. Leeg = verborgen. */
+  kvk: '',
+  btw: '',
+  address: {
+    street: '',
+    postalCode: '',
+    city: '',
+    country: 'NL',
+  },
+  /** Werkgebied, bv. ['Rotterdam', 'Den Haag']. Leeg = niet getoond / niet in schema. */
+  areaServed: [] as string[],
+
+  /** Openingstijden als tekst, bv. 'Ma – vr 07:30 – 17:00'. Leeg = verborgen. */
+  hours: '',
+
+  /** Social profielen (volledige URL's). Leeg = verborgen. */
+  socials: {
+    instagram: '',
+    facebook: '',
+    linkedin: '',
+  },
+
+  /** Algemene voorwaarden: URL naar pagina of PDF. Leeg = link verborgen. */
+  termsUrl: '',
+} as const;
+
+/* ── Afgeleide helpers ─────────────────────────────────────────────────────── */
+
+export const PHONE_PLACEHOLDER = '06 – nummer volgt';
+
+export const hasPhone = site.phone.trim().length > 0;
+export const hasEmail = site.email.trim().length > 0;
+export const hasAddress = Boolean(site.address.street && site.address.city);
+
+/** tel:-link. Zonder nummer verwijst de knop naar het contactblok. */
+export const telHref = hasPhone ? `tel:${site.phone.replace(/[^\d+]/g, '')}` : '/#contact';
+export const phoneLabel = hasPhone ? site.phoneDisplay || site.phone : PHONE_PLACEHOLDER;
+export const mailHref = hasEmail ? `mailto:${site.email}` : '';
+
+export const navItems = [
+  { label: 'Home', href: '/#top', id: 'top' },
+  { label: 'Diensten', href: '/#diensten', id: 'diensten' },
+  { label: 'Over ons', href: '/#over-ons', id: 'over-ons' },
+  { label: 'Onze werkwijze', href: '/#werkwijze', id: 'werkwijze' },
+  { label: 'Contact', href: '/#contact', id: 'contact' },
+] as const;

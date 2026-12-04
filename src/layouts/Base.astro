@@ -1,0 +1,144 @@
+---
+import '@fontsource-variable/geist/wght.css';
+import '@fontsource/geist-mono/500.css';
+import '@fontsource/geist-mono/600.css';
+import '../styles/global.css';
+import geistWoff2 from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MobileCallBar from '../components/MobileCallBar.astro';
+import { site, hasPhone, hasEmail, hasAddress } from '../config/site';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Pad zonder domein, bv. '/' of '/privacyverklaring' */
+  path?: string;
+  noindex?: boolean;
+  /** Extra JSON-LD objecten */
+  schema?: Record<string, unknown>[];
+}
+
+const { title, description, path = Astro.url.pathname, noindex = false, schema = [] } = Astro.props;
+const base = site.url.replace(/\/$/, '');
+const canonical = base + (path === '/' ? '/' : path.replace(/\/$/, ''));
+const ogImage = `${base}/og-image.jpg`;
+
+/* Build-time waarschuwingen voor ontbrekende bedrijfsgegevens (alleen in de terminal). */
+if (import.meta.env.SSR && path === '/') {
+  const missing = [
+    !hasPhone && 'telefoonnummer (site.phone)',
+    !hasEmail && 'e-mailadres (site.email)',
+    site.url.includes('jouwdomein') && 'domein (site.url / SITE_URL)',
+    !site.formEndpoint && 'formulier-endpoint (site.formEndpoint / PUBLIC_FORM_ENDPOINT)',
+  ].filter(Boolean);
+  if (missing.length) {
+    console.warn(`\n⚠️  KRZ — nog in te vullen in src/config/site.ts:\n   • ${missing.join('\n   • ')}\n`);
+  }
+}
+
+/* LocalBusiness structured data: uitsluitend velden die echt bekend zijn. */
+const business: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'Electrician',
+  '@id': `${base}/#bedrijf`,
+  name: site.name,
+  slogan: site.tagline,
+  description:
+    'KRZ Elektrotechniek is uw specialist in elektrotechniek: elektrische installaties en technische oplossingen met kwaliteit, betrouwbaarheid en vakmanschap.',
+  url: `${base}/`,
+  logo: `${base}/logo.png`,
+  image: ogImage,
+};
+if (hasPhone) business.telephone = site.phone;
+if (hasEmail) business.email = site.email;
+if (hasAddress) {
+  business.address = {
+    '@type': 'PostalAddress',
+    streetAddress: site.address.street,
+    postalCode: site.address.postalCode,
+    addressLocality: site.address.city,
+    addressCountry: site.address.country,
+  };
+}
+if (site.areaServed.length) business.areaServed = site.areaServed.map((c) => ({ '@type': 'City', name: c }));
+const sameAs = Object.values(site.socials).filter(Boolean);
+if (sameAs.length) business.sameAs = sameAs;
+
+const website = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${base}/#website`,
+  name: site.name,
+  url: `${base}/`,
+  inLanguage: 'nl-NL',
+  publisher: { '@id': `${base}/#bedrijf` },
+};
+
+const jsonLd = [business, website, ...schema];
+---
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="light only" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href={geistWoff2} as="font" type="font/woff2" crossorigin />
+
+    <!-- Open Graph / social -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="nl_NL" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name} — ${site.tagline}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    <!-- Motion gate: alleen animatie-beginstanden als JS werkt én de gebruiker beweging toestaat -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
+        // Vangnet: toon altijd alle inhoud als scripts niet laden
+        setTimeout(function () {
+          if (!d.classList.contains('motion-ready')) d.classList.remove('motion');
+        }, 3500);
+      })();
+    </script>
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Direct naar de inhoud</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <MobileCallBar />
+
+    <script>
+      import '../scripts/app';
+    </script>
+  </body>
+</html>

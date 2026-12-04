@@ -1,0 +1,348 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { navItems, telHref, phoneLabel, hasPhone, site } from '../config/site';
+---
+<header class="hdr" data-header>
+  <div class="hdr__inner container">
+    <a href="/#top" class="hdr__logo" aria-label={`${site.name} — naar de homepage`}>
+      <Logo />
+    </a>
+
+    <nav class="hdr__nav" aria-label="Hoofdnavigatie">
+      <ul class="hdr__list" data-nav>
+        {navItems.map((item) => (
+          <li>
+            <a href={item.href} class="hdr__link" data-nav-link={item.id}>
+              <span>{item.label}</span>
+            </a>
+          </li>
+        ))}
+        <li class="hdr__indicator" aria-hidden="true" data-nav-indicator></li>
+      </ul>
+    </nav>
+
+    <div class="hdr__actions">
+      <a href={telHref} class="btn btn--yellow btn--sm btn--phone hdr__cta" data-magnetic data-call="header">
+        <span class="btn__label">Bel ons direct</span>
+        <span class="btn__icon"><Icon name="phone" /></span>
+      </a>
+      <a href={telHref} class="hdr__call-round" aria-label={hasPhone ? `Bel ons direct: ${phoneLabel}` : 'Bel ons direct'} data-call="header-mobile">
+        <Icon name="phone" />
+      </a>
+      <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
+        <span class="sr-only" data-menu-label>Menu openen</span>
+        <span class="hdr__burger-lines" aria-hidden="true"><i></i><i></i></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mmenu" id="mobile-menu" data-menu hidden>
+  <div class="mmenu__bg" aria-hidden="true"><div class="grid-bg"></div></div>
+  <nav class="mmenu__inner container" aria-label="Mobiele navigatie">
+    <ul class="mmenu__list">
+      {navItems.map((item, i) => (
+        <li class="mmenu__item" style={`--i:${i}`}>
+          <a href={item.href} class="mmenu__link" data-menu-link>
+            <span class="mmenu__nr">0{i + 1}</span>
+            <span>{item.label}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="mmenu__foot" style="--i:6">
+      <p class="mmenu__label">Liever direct contact?</p>
+      <a href={telHref} class="mmenu__phone" data-call="menu">
+        <span class="mmenu__phone-icon"><Icon name="phone" /></span>
+        <span>
+          <strong>Bel ons direct</strong>
+          <small>{phoneLabel}</small>
+        </span>
+      </a>
+    </div>
+  </nav>
+</div>
+
+<style>
+  .hdr {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 100;
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    transition:
+      height 0.5s var(--ease-out),
+      background-color 0.5s var(--ease-out),
+      box-shadow 0.5s var(--ease-out),
+      backdrop-filter 0.5s;
+  }
+  .hdr.is-scrolled {
+    --header-h: 70px;
+    background: rgb(255 255 255 / 0.82);
+    backdrop-filter: saturate(1.6) blur(16px);
+    -webkit-backdrop-filter: saturate(1.6) blur(16px);
+    box-shadow: 0 1px 0 var(--line);
+  }
+  .hdr__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .hdr__logo {
+    display: block;
+    flex: none;
+    color: var(--ink);
+  }
+  .hdr__logo :global(.krz-logo) {
+    width: clamp(132px, 10vw + 60px, 168px);
+  }
+
+  .hdr__nav {
+    display: none;
+  }
+  .hdr__list {
+    position: relative;
+    display: flex;
+    gap: 0.15rem;
+    padding: 0.35rem;
+    list-style: none;
+    border-radius: 999px;
+    background: rgb(247 247 245 / 0.85);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .hdr__link {
+    position: relative;
+    z-index: 1;
+    display: block;
+    padding: 0.6rem 1.05rem;
+    border-radius: 999px;
+    font-size: 0.93rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    transition: color 0.35s var(--ease-out);
+    white-space: nowrap;
+  }
+  .hdr__link:hover,
+  .hdr__link.is-active {
+    color: var(--ink);
+  }
+  .hdr__indicator {
+    position: absolute;
+    top: 0.35rem;
+    left: 0;
+    height: calc(100% - 0.7rem);
+    width: 0;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--line);
+    opacity: 0;
+    transition:
+      transform 0.55s var(--ease-out),
+      width 0.55s var(--ease-out),
+      opacity 0.3s;
+    pointer-events: none;
+  }
+  .hdr__indicator::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 5px;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: var(--orange);
+  }
+
+  .hdr__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .hdr__cta {
+    display: none;
+  }
+  .hdr__call-round,
+  .hdr__burger {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hdr__call-round {
+    background: var(--yellow);
+    color: var(--ink);
+    box-shadow: var(--shadow-yellow);
+  }
+  .hdr__call-round :global(svg) {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+  .hdr__burger {
+    background: var(--ink);
+    color: #fff;
+  }
+  .hdr__burger-lines {
+    position: relative;
+    width: 18px;
+    height: 10px;
+  }
+  .hdr__burger-lines i {
+    position: absolute;
+    left: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition:
+      transform 0.5s var(--ease-out),
+      width 0.5s var(--ease-out),
+      top 0.5s var(--ease-out);
+  }
+  .hdr__burger-lines i:first-child {
+    top: 0;
+    width: 18px;
+  }
+  .hdr__burger-lines i:last-child {
+    top: 8px;
+    width: 11px;
+  }
+  :global(.menu-open) .hdr__burger-lines i:first-child {
+    top: 4px;
+    transform: rotate(45deg);
+  }
+  :global(.menu-open) .hdr__burger-lines i:last-child {
+    top: 4px;
+    width: 18px;
+    transform: rotate(-45deg);
+  }
+  :global(.menu-open) .hdr {
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  @media (min-width: 1080px) {
+    .hdr__nav {
+      display: block;
+    }
+    .hdr__cta {
+      display: inline-flex;
+    }
+    .hdr__call-round,
+    .hdr__burger {
+      display: none;
+    }
+  }
+
+  /* ── Mobile menu ── */
+  .mmenu {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    padding-top: calc(var(--header-h) + 1.5rem);
+    padding-bottom: max(2rem, env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+  .mmenu[hidden] {
+    display: none;
+  }
+  .mmenu__bg {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    clip-path: circle(0% at calc(100% - 2.5rem) 2.6rem);
+    transition: clip-path 0.75s var(--ease-in-out);
+  }
+  .mmenu.is-open .mmenu__bg {
+    clip-path: circle(150% at calc(100% - 2.5rem) 2.6rem);
+  }
+  .mmenu__inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 1;
+    gap: 2.5rem;
+  }
+  .mmenu__list {
+    list-style: none;
+    padding: 0;
+  }
+  .mmenu__item,
+  .mmenu__foot {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 0.5s var(--ease-out),
+      transform 0.7s var(--ease-out);
+  }
+  .mmenu.is-open .mmenu__item,
+  .mmenu.is-open .mmenu__foot {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(0.18s + var(--i) * 0.055s);
+  }
+  .mmenu__link {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: clamp(2rem, 8.5vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+  }
+  .mmenu__nr {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--muted);
+    transform: translateY(-0.9em);
+  }
+  .mmenu__label {
+    margin-bottom: 0.75rem;
+    font-size: var(--fs-small);
+    color: var(--muted);
+  }
+  .mmenu__phone {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: var(--radius);
+    background: var(--yellow);
+    box-shadow: var(--shadow-yellow);
+  }
+  .mmenu__phone-icon {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--yellow);
+    flex: none;
+  }
+  .mmenu__phone-icon :global(svg) {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+  .mmenu__phone strong {
+    display: block;
+    font-size: 1.2rem;
+    letter-spacing: -0.02em;
+  }
+  .mmenu__phone small {
+    font-size: 0.95rem;
+    color: var(--ink-2);
+  }
+</style>

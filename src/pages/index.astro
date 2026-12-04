@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Marquee from '../components/Marquee.astro';
+import Trust from '../components/Trust.astro';
+import Services from '../components/Services.astro';
+import About from '../components/About.astro';
+import Process from '../components/Process.astro';
+import Contact from '../components/Contact.astro';
+import { services } from '../config/content';
+import { site } from '../config/site';
+
+const base = site.url.replace(/\/$/, '');
+const serviceSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: `Diensten van ${site.name}`,
+  itemListElement: services.map((s, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': 'Service',
+      name: s.title,
+      description: s.short,
+      provider: { '@id': `${base}/#bedrijf` },
+    },
+  })),
+};
+---
+<Base
+  title="KRZ Elektrotechniek | Elektricien & elektrische installaties"
+  description="KRZ Elektrotechniek: uw specialist in elektrotechniek. Elektrische installaties, groepenkasten, verlichting en storingen, vakkundig en veilig uitgevoerd. Bel ons direct."
+  path="/"
+  schema={[serviceSchema]}
+>
+  <Hero />
+  <Marquee />
+  <Trust />
+  <Services />
+  <About />
+  <Process />
+  <Contact />
+</Base>

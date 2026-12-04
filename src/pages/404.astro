@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import Logo from '../components/Logo.astro';
+import { telHref } from '../config/site';
+---
+<Base title="Pagina niet gevonden | KRZ Elektrotechniek" description="Deze pagina bestaat niet (meer)." path="/404" noindex>
+  <section class="nf">
+    <div class="grid-bg" aria-hidden="true"></div>
+    <div class="container nf__inner">
+      <Logo variant="mark" class="nf__mark" title="" />
+      <p class="eyebrow"><span class="eyebrow__nr">404</span>Kortsluiting</p>
+      <h1>Deze pagina staat even zonder stroom.</h1>
+      <p class="lead">De pagina die u zoekt bestaat niet (meer). Geen zorgen, we helpen u graag verder.</p>
+      <div class="nf__actions">
+        <Button href="/" variant="dark">Naar de homepage</Button>
+        <Button href={telHref} variant="yellow" icon="phone">Bel ons direct</Button>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf {
+    position: relative;
+    min-height: 92svh;
+    display: grid;
+    align-items: center;
+    padding-top: var(--header-h);
+    overflow: hidden;
+  }
+  .nf__inner {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: 1.5rem;
+    max-width: 56rem;
+    margin-inline: auto;
+  }
+  .nf :global(.nf__mark) {
+    width: 64px;
+    animation: flicker 3.2s steps(1) infinite;
+  }
+  .nf h1 {
+    font-size: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+    letter-spacing: -0.05em;
+  }
+  .nf__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+  @keyframes flicker {
+    0%, 100% { opacity: 1; }
+    8% { opacity: 0.2; }
+    10% { opacity: 1; }
+    12% { opacity: 0.35; }
+    14% { opacity: 1; }
+  }
+</style>

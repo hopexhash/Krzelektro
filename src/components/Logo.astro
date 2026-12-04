@@ -1,0 +1,59 @@
+---
+/**
+ * KRZ Elektrotechniek — verfijnd logo.
+ * Bliksem/pijl-symbool opgebouwd uit twee scherpe facetten (geel → oranje),
+ * die samen ook naar de "Z" van KRZ verwijzen.
+ *  variant="full"  → symbool + woordmerk (navigatie, footer)
+ *  variant="mark"  → alleen symbool (favicon, accenten)
+ */
+interface Props {
+  variant?: 'full' | 'mark';
+  class?: string;
+  title?: string;
+}
+const { variant = 'full', class: cls = '', title = 'KRZ Elektrotechniek' } = Astro.props;
+const uid = Math.random().toString(36).slice(2, 7);
+---
+{variant === 'mark' ? (
+  <svg class={`krz-mark ${cls}`} viewBox="8 0 48 64" role="img" aria-label={title}>
+    <defs>
+      <linearGradient id={`ka${uid}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD24D" /><stop offset="1" stop-color="#FFB800" /></linearGradient>
+      <linearGradient id={`kb${uid}`} x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB800" /><stop offset="1" stop-color="#F28C00" /></linearGradient>
+    </defs>
+    <path class="krz-mark__top" d="M39 3 L13 37 H30.5 Z" fill={`url(#ka${uid})`} />
+    <path class="krz-mark__bottom" d="M33.5 27 H51 L25 61 Z" fill={`url(#kb${uid})`} />
+  </svg>
+) : (
+  <svg class={`krz-logo ${cls}`} viewBox="8 0 216 64" role="img" aria-label={title}>
+    <defs>
+      <linearGradient id={`ka${uid}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD24D" /><stop offset="1" stop-color="#FFB800" /></linearGradient>
+      <linearGradient id={`kb${uid}`} x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB800" /><stop offset="1" stop-color="#F28C00" /></linearGradient>
+    </defs>
+    <g class="krz-logo__mark">
+      <path class="krz-mark__top" d="M39 3 L13 37 H30.5 Z" fill={`url(#ka${uid})`} />
+      <path class="krz-mark__bottom" d="M33.5 27 H51 L25 61 Z" fill={`url(#kb${uid})`} />
+    </g>
+    <text x="60" y="38.5" fill="currentColor" font-family="'Geist Variable', Geist, system-ui, sans-serif" font-weight="800" font-size="35" letter-spacing="-1.6">KRZ</text>
+    <text x="61" y="55" fill="currentColor" font-family="'Geist Variable', Geist, system-ui, sans-serif" font-weight="600" font-size="9.4" letter-spacing="1.25">ELEKTROTECHNIEK</text>
+  </svg>
+)}
+
+<style>
+  .krz-logo,
+  .krz-mark {
+    height: auto;
+    overflow: visible;
+  }
+  .krz-mark__top,
+  .krz-mark__bottom {
+    transition: transform 0.6s var(--ease-out);
+  }
+  :global(a:hover) > .krz-logo .krz-mark__top,
+  :global(a:hover) > .krz-mark .krz-mark__top {
+    transform: translate(-1.5px, -1.5px);
+  }
+  :global(a:hover) > .krz-logo .krz-mark__bottom,
+  :global(a:hover) > .krz-mark .krz-mark__bottom {
+    transform: translate(1.5px, 1.5px);
+  }
+</style>

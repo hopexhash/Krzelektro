@@ -1,0 +1,114 @@
+---
+import Icon from './Icon.astro';
+import { telHref, phoneLabel, hasPhone } from '../config/site';
+---
+<div class="callbar" data-callbar>
+  <a href={telHref} class="callbar__btn" data-call="sticky-mobile">
+    <span class="callbar__icon"><Icon name="phone" /></span>
+    <span class="callbar__text">
+      <strong>Bel ons direct</strong>
+      {hasPhone && <small>{phoneLabel}</small>}
+    </span>
+    <span class="callbar__arrow"><Icon name="arrow" /></span>
+  </a>
+</div>
+
+<style>
+  .callbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 80;
+    padding: 0 0.85rem max(0.85rem, env(safe-area-inset-bottom));
+    pointer-events: none;
+    transform: translateY(130%);
+    transition: transform 0.6s var(--ease-out);
+  }
+  .callbar.is-visible {
+    transform: none;
+  }
+  .callbar__btn {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    max-width: 30rem;
+    margin-inline: auto;
+    padding: 0.45rem 0.45rem 0.45rem 0.45rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.88);
+    backdrop-filter: saturate(1.6) blur(18px);
+    -webkit-backdrop-filter: saturate(1.6) blur(18px);
+    box-shadow:
+      inset 0 0 0 1px rgb(21 21 21 / 0.06),
+      0 18px 40px -12px rgb(21 21 21 / 0.28);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .callbar__btn:active {
+    transform: scale(0.98);
+  }
+  .callbar__icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--yellow);
+    color: var(--ink);
+  }
+  .callbar__icon::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 0 rgb(255 184 0 / 0.6);
+    animation: callpulse 2.4s var(--ease-out) infinite;
+  }
+  .callbar__icon :global(svg) {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+  .callbar__text {
+    flex: 1;
+    line-height: 1.2;
+  }
+  .callbar__text strong {
+    display: block;
+    font-size: 1rem;
+    letter-spacing: -0.015em;
+  }
+  .callbar__text small {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .callbar__arrow {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+  }
+  .callbar__arrow :global(svg) {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+  @keyframes callpulse {
+    0% {
+      box-shadow: 0 0 0 0 rgb(255 184 0 / 0.55);
+    }
+    70%,
+    100% {
+      box-shadow: 0 0 0 14px rgb(255 184 0 / 0);
+    }
+  }
+  @media (min-width: 900px) {
+    .callbar {
+      display: none;
+    }
+  }
+</style>

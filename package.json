@@ -1,0 +1,20 @@
+{
+  "name": "krz-elektrotechniek",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website KRZ Elektrotechniek — Uw specialist in Elektrotechniek",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource/geist-mono": "^5.3.0",
+    "astro": "^5.18.2",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.30"
+  }
+}

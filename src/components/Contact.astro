@@ -1,0 +1,551 @@
+---
+import Icon from './Icon.astro';
+import { services } from '../config/content';
+import { site, telHref, phoneLabel, hasPhone, hasEmail, mailHref, hasAddress } from '../config/site';
+---
+<section class="contact section sheet" id="contact" aria-labelledby="contact-title">
+  <div class="container">
+    <div class="contact__head">
+      <p class="eyebrow" data-reveal><span class="eyebrow__nr">05</span>Contact</p>
+      <h2 id="contact-title" class="contact__title" data-split>
+        Een elektrotechnische klus? Wij helpen u graag.
+      </h2>
+    </div>
+
+    <div class="contact__grid">
+      <aside class="contact__side">
+        <a href={telHref} class="callcard" data-reveal data-call="contact">
+          <span class="callcard__top">
+            <span class="callcard__label"><span class="live-dot callcard__dot" aria-hidden="true"></span>Bel ons direct</span>
+            <span class="callcard__arrow"><Icon name="arrow" /></span>
+          </span>
+          <span class="callcard__number">{phoneLabel}</span>
+          <span class="callcard__sub">De snelste manier om uw klus te bespreken.</span>
+          <svg class="callcard__bolt" viewBox="8 0 48 64" aria-hidden="true"><path d="M39 3 L13 37 H30.5 Z" /><path d="M33.5 27 H51 L25 61 Z" /></svg>
+        </a>
+
+        <ul class="contact__details" data-reveal>
+          {hasEmail && (
+            <li>
+              <span class="contact__ico"><Icon name="mail" /></span>
+              <span><small>E-mail</small><a href={mailHref} class="link">{site.email}</a></span>
+            </li>
+          )}
+          {site.hours && (
+            <li>
+              <span class="contact__ico"><Icon name="clock" /></span>
+              <span><small>Bereikbaar</small>{site.hours}</span>
+            </li>
+          )}
+          {hasAddress && (
+            <li>
+              <span class="contact__ico"><Icon name="pin" /></span>
+              <span><small>Adres</small>{site.address.street}, {site.address.postalCode} {site.address.city}</span>
+            </li>
+          )}
+          <li>
+            <span class="contact__ico"><Icon name="chat" /></span>
+            <span><small>Persoonlijk contact</small>Eén vast aanspreekpunt, van aanvraag tot oplevering.</span>
+          </li>
+        </ul>
+      </aside>
+
+      <div class="formcard" data-reveal>
+        <form class="form" data-contact-form novalidate aria-describedby="form-intro">
+          <div class="form__head">
+            <h3 class="form__title">Stuur een aanvraag</h3>
+            <p id="form-intro" class="muted">Vul het formulier in, dan nemen wij contact met u op.</p>
+          </div>
+
+          <div class="form__grid">
+            <div class="field">
+              <label for="f-naam">Naam <span aria-hidden="true">*</span></label>
+              <input id="f-naam" name="naam" type="text" autocomplete="name" required minlength="2" aria-describedby="e-naam" />
+              <p class="field__err" id="e-naam" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="f-tel">Telefoonnummer <span aria-hidden="true">*</span></label>
+              <input id="f-tel" name="telefoon" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="e-tel" />
+              <p class="field__err" id="e-tel" aria-live="polite"></p>
+            </div>
+            <div class="field field--full">
+              <label for="f-mail">E-mailadres <span aria-hidden="true">*</span></label>
+              <input id="f-mail" name="email" type="email" autocomplete="email" required aria-describedby="e-mail" />
+              <p class="field__err" id="e-mail" aria-live="polite"></p>
+            </div>
+            <div class="field field--full">
+              <label for="f-type">Type werkzaamheden</label>
+              <div class="field__select">
+                <select id="f-type" name="type">
+                  <option value="">Maak een keuze (optioneel)</option>
+                  {services.map((s) => <option value={s.title}>{s.title}</option>)}
+                  <option value="Anders">Anders / weet ik nog niet</option>
+                </select>
+                <Icon name="arrow-down" />
+              </div>
+            </div>
+            <div class="field field--full">
+              <label for="f-bericht">Bericht <span aria-hidden="true">*</span></label>
+              <textarea id="f-bericht" name="bericht" rows="5" required minlength="10" placeholder="Beschrijf kort uw klus of vraag" aria-describedby="e-bericht"></textarea>
+              <p class="field__err" id="e-bericht" aria-live="polite"></p>
+            </div>
+            <!-- honeypot tegen spam -->
+            <div class="field--hp" aria-hidden="true">
+              <label for="f-website">Website</label>
+              <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="form__foot">
+            <p class="form__privacy">
+              Wij gebruiken uw gegevens alleen om contact met u op te nemen. Lees onze
+              <a href="/privacyverklaring" class="link">privacyverklaring</a>.
+            </p>
+            <button type="submit" class="btn btn--yellow form__submit" data-submit>
+              <span class="btn__label" data-submit-label>Verstuur aanvraag</span>
+              <span class="btn__icon"><Icon name="send" /></span>
+            </button>
+          </div>
+
+          <p class="form__status" role="status" aria-live="polite" data-form-status></p>
+        </form>
+
+        <div class="form__done" data-form-done hidden tabindex="-1">
+          <span class="form__done-icon" aria-hidden="true">
+            <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" /><path d="m15 27 7.5 7.5L38 19" /></svg>
+          </span>
+          <h3>Bedankt voor uw aanvraag!</h3>
+          <p class="muted">Wij hebben uw bericht ontvangen en nemen zo snel mogelijk contact met u op.</p>
+          {hasPhone && <a href={telHref} class="link">Haast? Bel ons direct: {phoneLabel} <Icon name="arrow" /></a>}
+        </div>
+
+        <div class="form__offline" data-form-offline hidden tabindex="-1">
+          <span class="form__offline-icon" aria-hidden="true"><Icon name="phone" /></span>
+          <h3>Uw aanvraag is nog niet verzonden</h3>
+          <p class="muted">
+            Het online formulier wordt binnenkort gekoppeld. Neem tot die tijd direct contact met ons op, dan helpen
+            wij u meteen verder.
+          </p>
+          <div class="form__offline-actions">
+            <a href={telHref} class="btn btn--yellow btn--phone" data-call="form-fallback">
+              <span class="btn__label">Bel ons direct</span>
+              <span class="btn__icon"><Icon name="phone" /></span>
+            </a>
+            {hasEmail && (
+              <a href="#" class="btn btn--ghost" data-mail-fallback={site.email}>
+                <span class="btn__label">Verstuur per e-mail</span>
+                <span class="btn__icon"><Icon name="mail" /></span>
+              </a>
+            )}
+          </div>
+          <button type="button" class="link form__back" data-form-back>Terug naar het formulier</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    background: var(--bg);
+    box-shadow: 0 -1px 0 var(--line);
+  }
+  .contact__head {
+    max-width: 62rem;
+    margin-bottom: clamp(3rem, 2rem + 3vw, 4.5rem);
+  }
+  .contact__title {
+    margin-top: 1.5rem;
+    font-size: clamp(2.4rem, 1.2rem + 4.2vw, 5.4rem);
+    letter-spacing: -0.05em;
+    line-height: 0.98;
+  }
+  .contact__grid {
+    display: grid;
+    gap: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  }
+  @media (min-width: 1000px) {
+    .contact__grid {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      align-items: start;
+    }
+    .contact__side {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+  }
+
+  /* Call card */
+  .callcard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: clamp(1.6rem, 1.2rem + 1.5vw, 2.5rem);
+    min-height: clamp(260px, 22vw + 120px, 360px);
+    border-radius: var(--radius-lg);
+    background: var(--yellow);
+    color: var(--ink);
+    overflow: hidden;
+    isolation: isolate;
+    box-shadow: var(--shadow-yellow);
+    transition:
+      transform 0.6s var(--ease-out),
+      box-shadow 0.6s var(--ease-out);
+  }
+  .callcard::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(120% 90% at 100% 100%, var(--orange), transparent 60%);
+    opacity: 0.55;
+    transition: opacity 0.6s var(--ease-out);
+  }
+  .callcard:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 30px 60px -20px rgb(242 140 0 / 0.65);
+  }
+  .callcard:hover::before {
+    opacity: 1;
+  }
+  .callcard__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: auto;
+  }
+  .callcard__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .callcard__dot,
+  .callcard__dot::after {
+    background: var(--ink);
+  }
+  .callcard__arrow {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--yellow);
+    transition: transform 0.6s var(--ease-out);
+  }
+  .callcard__arrow :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .callcard:hover .callcard__arrow {
+    transform: rotate(-45deg) scale(1.05);
+  }
+  .callcard__number {
+    margin-top: 2.5rem;
+    font-size: clamp(2rem, 1.2rem + 2.8vw, 3.5rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .callcard__sub {
+    font-size: var(--fs-small);
+    color: rgb(21 21 21 / 0.75);
+  }
+  .callcard__bolt {
+    position: absolute;
+    right: -6%;
+    bottom: -12%;
+    z-index: -1;
+    width: 48%;
+    fill: rgb(255 255 255 / 0.22);
+    transition: transform 0.9s var(--ease-out);
+  }
+  .callcard:hover .callcard__bolt {
+    transform: translate(-6px, -8px) rotate(-4deg);
+  }
+
+  .contact__details {
+    display: grid;
+    gap: 0;
+    margin-top: 1.25rem;
+    padding: 0.5rem 1.5rem;
+    list-style: none;
+    border-radius: var(--radius-lg);
+    background: var(--bg-2);
+  }
+  .contact__details li {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.1rem 0;
+    font-size: var(--fs-small);
+  }
+  .contact__details li + li {
+    border-top: 1px solid var(--line);
+  }
+  .contact__details small {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.15rem;
+  }
+  .contact__ico {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: none;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .contact__ico :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  /* Form */
+  .formcard {
+    position: relative;
+    padding: clamp(1.5rem, 1rem + 2vw, 3rem);
+    border-radius: var(--radius-lg);
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--line), var(--shadow);
+  }
+  .form__title {
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    letter-spacing: -0.035em;
+  }
+  .form__head p {
+    margin-top: 0.5rem;
+    font-size: var(--fs-small);
+  }
+  .form__grid {
+    display: grid;
+    gap: 1.1rem 1rem;
+    margin-top: 2rem;
+  }
+  @media (min-width: 640px) {
+    .form__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .field--full {
+      grid-column: 1 / -1;
+    }
+  }
+  .field {
+    display: grid;
+    gap: 0.45rem;
+  }
+  .field label {
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .field label span {
+    color: var(--orange);
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    min-height: 3.4rem;
+    padding: 0.85rem 1.1rem;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    background: var(--bg-2);
+    font-size: 1rem; /* ≥16px: geen iOS-zoom */
+    line-height: 1.4;
+    transition:
+      border-color 0.3s var(--ease-out),
+      background 0.3s var(--ease-out),
+      box-shadow 0.3s var(--ease-out);
+    appearance: none;
+  }
+  .field textarea {
+    resize: vertical;
+    min-height: 8.5rem;
+  }
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: #9a9a9a;
+  }
+  .field input:hover,
+  .field select:hover,
+  .field textarea:hover {
+    border-color: var(--line-2);
+  }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--yellow);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgb(255 184 0 / 0.2);
+  }
+  .field [aria-invalid='true'] {
+    border-color: #d93a2b;
+    background: #fff;
+  }
+  .field [aria-invalid='true']:focus {
+    box-shadow: 0 0 0 4px rgb(217 58 43 / 0.14);
+  }
+  .field__err {
+    min-height: 0;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: #b8261a;
+  }
+  .field__err:empty {
+    display: none;
+  }
+  .field__select {
+    position: relative;
+  }
+  .field__select select {
+    padding-right: 3rem;
+    cursor: pointer;
+  }
+  .field__select :global(svg) {
+    position: absolute;
+    right: 1.1rem;
+    top: 50%;
+    width: 1rem;
+    height: 1rem;
+    margin-top: -0.5rem;
+    pointer-events: none;
+  }
+  .field--hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .form__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-top: 1.75rem;
+  }
+  .form__privacy {
+    flex: 1 1 16rem;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+  .form__privacy .link {
+    color: var(--ink);
+    font-weight: 500;
+    background-size: 100% 1px;
+  }
+  .form__submit {
+    flex: none;
+  }
+  @media (max-width: 520px) {
+    .form__submit {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+  .form__submit[disabled] {
+    opacity: 0.7;
+    pointer-events: none;
+  }
+  .form__status {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    color: #b8261a;
+  }
+  .form__status:empty {
+    display: none;
+  }
+
+  .form__done,
+  .form__offline {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    padding-block: clamp(1rem, 0.5rem + 3vw, 3rem);
+    outline: none;
+  }
+  .form__done[hidden],
+  .form__offline[hidden] {
+    display: none;
+  }
+  .form__done h3,
+  .form__offline h3 {
+    font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.3rem);
+    letter-spacing: -0.04em;
+  }
+  .form__done p,
+  .form__offline p {
+    max-width: 30rem;
+  }
+  .form__done-icon svg {
+    width: 4.5rem;
+    height: 4.5rem;
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .form__done-icon circle {
+    fill: var(--yellow);
+    stroke: none;
+    transform-origin: center;
+    animation: pop 0.6s var(--ease-out) both;
+  }
+  .form__done-icon path {
+    stroke: var(--ink);
+    stroke-dasharray: 40;
+    stroke-dashoffset: 40;
+    animation: tick 0.6s var(--ease-out) 0.35s forwards;
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0.4);
+      opacity: 0;
+    }
+  }
+  @keyframes tick {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .form__offline-icon {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    background: var(--yellow-tint);
+    box-shadow: inset 0 0 0 1px rgb(255 184 0 / 0.45);
+  }
+  .form__offline-icon :global(svg) {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .form__offline-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+  .form__back {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+</style>
