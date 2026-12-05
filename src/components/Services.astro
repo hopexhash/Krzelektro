@@ -8,10 +8,8 @@ import { telHref } from '../config/site';
 <section class="svcs section sheet" id="diensten" aria-labelledby="svcs-title">
   <div class="container">
     <div class="section-head">
-      <div>
-        <p class="eyebrow" data-reveal><span class="eyebrow__nr">02</span>Diensten</p>
-        <h2 id="svcs-title" class="h2 svcs__title" data-split>Waar wij u mee helpen.</h2>
-      </div>
+      <p class="eyebrow" data-reveal><span class="eyebrow__nr">02</span>Diensten</p>
+      <h2 id="svcs-title" class="h2 svcs__title" data-split>Waar wij u mee helpen.</h2>
       <div class="svcs__intro" data-reveal>
         <p class="lead">
           Van een enkele storing tot een complete installatie: wij denken mee en voeren het vakkundig uit. Staat
@@ -62,7 +60,7 @@ import { telHref } from '../config/site';
     box-shadow: 0 -1px 0 var(--line);
   }
   .svcs__title {
-    margin-top: 1.5rem;
+    margin-top: 0;
   }
   .svcs__intro .lead {
     max-width: 30rem;
@@ -141,6 +139,7 @@ import { telHref } from '../config/site';
   }
   .svc__body {
     display: grid;
+    align-content: start;
     grid-template-columns: 1fr auto;
     grid-template-areas:
       'title cta'
@@ -154,7 +153,8 @@ import { telHref } from '../config/site';
     font-size: var(--fs-h3);
     letter-spacing: -0.03em;
     line-height: 1.15;
-    align-self: center;
+    align-self: start;
+    padding-top: 0.35rem;
   }
   .svc__text {
     grid-area: text;

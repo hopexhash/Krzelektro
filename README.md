@@ -61,14 +61,15 @@ Ook geschikt: Basin, Getform, Web3Forms (zet `access_key` in `extraFields` in `f
 
 ## Logo
 
-Er was geen logobestand in het project aanwezig. Het logo in `src/components/Logo.astro` is een verfijnde vectorversie op basis van de beschreven identiteit: een bliksem/pijl-symbool uit twee facetten (elektrisch geel → goudgeel → oranje) met een zwart woordmerk. Varianten:
+`src/components/Logo.astro` is een vectorversie van het originele KRZ-logo: het huis-symbool met twee pijlvormige daken, doorkliefd door een bliksemschicht, in goud → amber (`#FFC629` → `#F4AA0B` → `#E07800`). Het woordmerk staat in Rajdhani. Het logo is aangepast voor de lichte achtergrond: donkere letters en een goudkleurige tagline.
 
-- `<Logo />`: horizontaal logo (navigatie, footer)
+- `<Logo />`: symbool + "KRZ ELEKTROTECHNIEK" + tagline (footer)
+- `<Logo tagline={false} />`: compacte versie (navigatie)
 - `<Logo variant="mark" />`: los symbool
-- `public/favicon.svg` + PNG-iconen: favicon / app-iconen
+- `public/favicon.svg` + PNG-iconen (symbool op zwart, zoals het origineel)
 - `public/logo.png`, `public/logo-mark.svg`, `public/og-image.jpg` (1200×630, voor social sharing)
 
-Wijkt het originele logo af? Vervang dan de twee `<path>`-vormen in `Logo.astro`, `favicon.svg` en `logo-mark.svg`.
+De themakleuren (`--yellow`, `--orange`, `--grad` in `src/styles/global.css`) zijn afgeleid van dit logo.
 
 ## Foto's
 

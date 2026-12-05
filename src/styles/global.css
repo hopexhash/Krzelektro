@@ -7,10 +7,11 @@
   color-scheme: light;
 
   /* Brand */
-  --yellow: #ffb800;
-  --yellow-soft: #ffd24d;
-  --yellow-tint: #fff6db;
-  --orange: #f28c00;
+  --yellow: #F5B100;
+  --yellow-soft: #FFC629;
+  --yellow-tint: #fff4d6;
+  --orange: #E07800;
+  --gold-text: #9a6100; /* goudtint voor kleine tekst op wit (AA) */
   --grad: linear-gradient(135deg, var(--yellow-soft) 0%, var(--yellow) 45%, var(--orange) 100%);
 
   /* Neutrals */
@@ -51,7 +52,7 @@
   --shadow-sm: 0 1px 2px rgb(21 21 21 / 0.04), 0 2px 8px rgb(21 21 21 / 0.04);
   --shadow: 0 2px 4px rgb(21 21 21 / 0.04), 0 12px 32px -8px rgb(21 21 21 / 0.12);
   --shadow-lg: 0 4px 8px rgb(21 21 21 / 0.04), 0 30px 60px -20px rgb(21 21 21 / 0.22);
-  --shadow-yellow: 0 10px 30px -10px rgb(242 140 0 / 0.55);
+  --shadow-yellow: 0 10px 30px -10px rgb(224 120 0 / 0.55);
 }
 
 /* ── Reset ─────────────────────────────────────────────────────────────── */
@@ -274,7 +275,14 @@ p {
   .section-head {
     grid-template-columns: 1.35fr 1fr;
     align-items: end;
-    gap: 4rem;
+    gap: 1.5rem 4rem;
+  }
+  .section-head > .eyebrow {
+    grid-column: 1 / -1;
+  }
+  .section-head > .lead,
+  .section-head > div > .lead {
+    padding-bottom: 0.35rem;
   }
 }
 

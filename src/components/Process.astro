@@ -6,10 +6,8 @@ import Button from './Button.astro';
   <div class="grid-bg proc__grid-bg" aria-hidden="true"></div>
   <div class="container">
     <div class="section-head">
-      <div>
-        <p class="eyebrow" data-reveal><span class="eyebrow__nr">04</span>Onze werkwijze</p>
-        <h2 id="proc-title" class="h2 proc__title" data-split>In vier heldere stappen geregeld.</h2>
-      </div>
+      <p class="eyebrow" data-reveal><span class="eyebrow__nr">04</span>Onze werkwijze</p>
+      <h2 id="proc-title" class="h2 proc__title" data-split>In vier heldere stappen geregeld.</h2>
       <p class="lead" data-reveal>
         Geen verrassingen achteraf. U weet vooraf wat er gaat gebeuren en heeft het hele traject één vast
         aanspreekpunt.
@@ -49,7 +47,7 @@ import Button from './Button.astro';
     -webkit-mask-image: radial-gradient(ellipse 70% 60% at 80% 20%, #000 10%, transparent 70%);
   }
   .proc__title {
-    margin-top: 1.5rem;
+    margin-top: 0;
   }
   .proc__steps {
     --node: 3.25rem;
@@ -106,7 +104,7 @@ import Button from './Button.astro';
   .proc__step.is-active .proc__node {
     background: var(--yellow);
     box-shadow:
-      0 0 0 6px rgb(255 184 0 / 0.18),
+      0 0 0 6px rgb(245 177 0 / 0.18),
       var(--shadow-yellow);
     transform: scale(1.06);
   }
@@ -138,7 +136,7 @@ import Button from './Button.astro';
     transition: -webkit-text-stroke-color 0.5s;
   }
   .proc__step.is-active .proc__nr {
-    -webkit-text-stroke-color: rgb(242 140 0 / 0.55);
+    -webkit-text-stroke-color: rgb(224 120 0 / 0.55);
   }
   .proc__h3 {
     font-size: var(--fs-h3);

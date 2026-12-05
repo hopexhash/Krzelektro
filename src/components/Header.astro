@@ -6,7 +6,7 @@ import { navItems, telHref, phoneLabel, hasPhone, site } from '../config/site';
 <header class="hdr" data-header>
   <div class="hdr__inner container">
     <a href="/#top" class="hdr__logo" aria-label={`${site.name} — naar de homepage`}>
-      <Logo />
+      <Logo tagline={false} />
     </a>
 
     <nav class="hdr__nav" aria-label="Hoofdnavigatie">
@@ -97,7 +97,7 @@ import { navItems, telHref, phoneLabel, hasPhone, site } from '../config/site';
     color: var(--ink);
   }
   .hdr__logo :global(.krz-logo) {
-    width: clamp(132px, 10vw + 60px, 168px);
+    width: clamp(210px, 5vw + 170px, 270px);
   }
 
   .hdr__nav {
@@ -227,6 +227,13 @@ import { navItems, telHref, phoneLabel, hasPhone, site } from '../config/site';
   }
 
   @media (min-width: 1080px) {
+    .hdr__inner {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+    }
+    .hdr__actions {
+      justify-self: end;
+    }
     .hdr__nav {
       display: block;
     }
