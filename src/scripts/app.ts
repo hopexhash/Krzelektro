@@ -13,7 +13,7 @@ if (root.classList.contains('motion')) {
   import('./motion')
     .then((m) => m.initMotion(proc))
     .catch(() => {
-      root.classList.remove('motion', 'intro');
+      root.classList.remove('motion');
       proc?.setProgress(1);
     });
 } else {
@@ -22,7 +22,7 @@ if (root.classList.contains('motion')) {
 }
 
 // Foto's verder op de pagina alvast op de achtergrond laden zodra de pagina klaar is,
-// zodat ze er al staan wanneer de bezoeker ernaartoe scrolt (i.p.v. pas laden bij het scrollen).
+// zodat ze er al staan wanneer de bezoeker ernaartoe scrolt.
 const warmImages = () =>
   document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => {
     img.loading = 'eager';

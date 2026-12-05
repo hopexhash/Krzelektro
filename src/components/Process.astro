@@ -2,64 +2,74 @@
 import { steps } from '../config/content';
 import Button from './Button.astro';
 ---
-<section class="proc section" id="werkwijze" aria-labelledby="proc-title" data-tone="dark">
+<section class="proc section sheet" id="werkwijze" aria-labelledby="proc-title">
+  <div class="grid-bg proc__grid-bg" aria-hidden="true"></div>
   <div class="container">
-    <div class="proc__head">
-      <p class="tag" data-reveal>Onze <b>werkwijze</b></p>
-      <h2 id="proc-title" class="h2 proc__title" data-split>In vier heldere stappen <span class="hl">geregeld.</span></h2>
-      <p class="lead proc__lead" data-reveal>
+    <div class="section-head">
+      <p class="eyebrow" data-reveal><span class="eyebrow__nr">04</span>Onze werkwijze</p>
+      <h2 id="proc-title" class="h2 proc__title" data-split>In vier heldere stappen geregeld.</h2>
+      <p class="lead" data-reveal>
         Geen verrassingen achteraf. U weet vooraf wat er gaat gebeuren en heeft het hele traject één vast
         aanspreekpunt.
       </p>
     </div>
 
-    <div class="proc__flow" data-process>
-      <svg class="proc__svg" aria-hidden="true" data-process-svg>
-        <path class="proc__base" data-process-base />
-        <path class="proc__live" data-process-path />
-        <g class="proc__spark" data-process-spark><circle r="9" class="proc__spark-glow" /><circle r="3.5" /></g>
-      </svg>
-      <ol class="proc__steps">
-        {steps.map((s, i) => (
-          <li class={`proc__step ${i % 2 ? 'proc__step--r' : ''}`} data-step>
-            <span class="proc__node" data-node aria-hidden="true"><span>{s.nr}</span></span>
-            <div class="proc__body">
-              <span class="proc__label">Stap {s.nr}</span>
-              <h3 class="proc__h3"><span class="sr-only">Stap {s.nr}: </span>{s.title}</h3>
-              <p>{s.text}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
+    <ol class="proc__steps" data-process>
+      <li class="proc__track" aria-hidden="true">
+        <svg class="proc__svg" data-process-svg>
+          <defs>
+            <linearGradient id="proc-grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#FFC629" /><stop offset="1" stop-color="#E07800" />
+            </linearGradient>
+          </defs>
+          <path class="proc__base" data-process-base />
+          <path class="proc__live" data-process-path />
+          <g class="proc__spark" data-process-spark><circle r="10" class="proc__spark-glow" /><circle r="3.5" /></g>
+        </svg>
+      </li>
+      {steps.map((s) => (
+        <li class="proc__step" data-step>
+          <span class="proc__node" data-node aria-hidden="true"><span>{s.nr}</span></span>
+          <div class="proc__card">
+            <span class="proc__nr" aria-hidden="true">{s.nr}</span>
+            <h3 class="proc__h3"><span class="sr-only">Stap {s.nr}: </span>{s.title}</h3>
+            <p>{s.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
 
     <div class="proc__cta" data-reveal>
       <p>Klaar voor stap 01?</p>
-      <Button href="/#contact" variant="yellow">Start met een kennismaking</Button>
+      <Button href="/#contact" variant="dark">Start met een kennismaking</Button>
     </div>
   </div>
 </section>
 
 <style>
-  .proc__head {
-    display: grid;
-    gap: 1.5rem;
-    margin-bottom: clamp(3.5rem, 2rem + 5vw, 7rem);
+  .proc {
+    background: var(--bg-2);
+    overflow: clip;
   }
-  @media (min-width: 1000px) {
-    .proc__head {
-      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
-      align-items: end;
-      column-gap: 4rem;
-    }
-    .proc__head .tag {
-      grid-column: 1 / -1;
-    }
+  .proc__grid-bg {
+    mask-image: radial-gradient(ellipse 70% 60% at 80% 20%, #000 10%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 80% 20%, #000 10%, transparent 70%);
   }
-
-  .proc__flow {
+  .proc__title {
+    margin-top: 0;
+  }
+  .proc__steps {
     --node: 3.25rem;
     position: relative;
+    display: grid;
+    gap: 1.25rem;
+    list-style: none;
+    padding: 0;
+  }
+  .proc__track {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
   }
   .proc__svg {
     position: absolute;
@@ -67,7 +77,6 @@ import Button from './Button.astro';
     width: 100%;
     height: 100%;
     overflow: visible;
-    pointer-events: none;
   }
   .proc__base,
   .proc__live {
@@ -76,36 +85,27 @@ import Button from './Button.astro';
     stroke-linecap: round;
   }
   .proc__base {
-    stroke: var(--line);
-    stroke-width: 1.5;
+    stroke: var(--line-2);
+    stroke-width: 2;
   }
   .proc__live {
-    stroke: var(--yellow);
-    stroke-width: 2.5;
-    filter: drop-shadow(0 0 5px rgb(255 184 0 / 0.85));
+    stroke: url(#proc-grad);
+    stroke-width: 3;
+    filter: drop-shadow(0 0 4px rgb(245 177 0 / 0.75));
   }
   .proc__spark {
-    fill: #fff6d1;
+    fill: #fff;
     opacity: 0;
   }
   .proc__spark-glow {
-    fill: rgb(255 184 0 / 0.35);
+    fill: rgb(245 177 0 / 0.45);
     filter: blur(4px);
-  }
-
-  .proc__steps {
-    position: relative;
-    display: grid;
-    gap: clamp(3rem, 2rem + 4vw, 5.5rem);
-    list-style: none;
-    padding: 0;
   }
   .proc__step {
     position: relative;
     display: grid;
-    grid-template-columns: var(--node) minmax(0, 1fr);
+    grid-template-columns: var(--node) 1fr;
     gap: 1.25rem;
-    align-items: start;
   }
   .proc__node {
     position: relative;
@@ -114,84 +114,90 @@ import Button from './Button.astro';
     place-items: center;
     width: var(--node);
     height: var(--node);
-    background: var(--bg-d);
-    box-shadow: inset 0 0 0 1.5px var(--line);
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1.5px var(--line-2);
     font-family: var(--mono);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
-    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
-    transition: background 0.4s, color 0.4s, box-shadow 0.4s;
+    transition:
+      background 0.5s var(--ease-out),
+      box-shadow 0.5s var(--ease-out),
+      transform 0.5s var(--ease-out);
   }
   .proc__step.is-active .proc__node {
     background: var(--yellow);
-    color: var(--ink);
-    box-shadow: none;
+    color: var(--on-yellow);
+    box-shadow:
+      0 0 0 6px rgb(245 177 0 / 0.18),
+      var(--shadow-yellow);
+    transform: scale(1.06);
   }
-  .proc__body {
-    padding-top: 0.2rem;
-    opacity: 0.38;
-    transition: opacity 0.6s var(--ease-out);
+  .proc__card {
+    position: relative;
+    padding: 1.5rem 1.5rem 1.75rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    overflow: hidden;
+    transition:
+      box-shadow 0.5s var(--ease-out),
+      translate 0.5s var(--ease-out);
   }
-  .proc__step.is-active .proc__body {
-    opacity: 1;
+  .proc__card:hover {
+    box-shadow: inset 0 0 0 1px var(--line), var(--shadow);
+    translate: 0 -4px;
   }
-  .proc__label {
-    font-family: var(--mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--yellow);
+  .proc__nr {
+    display: none;
+    position: absolute;
+    right: 0.75rem;
+    bottom: -0.6rem;
+    pointer-events: none;
+    font-size: 4.5rem;
+    font-weight: 700;
+    letter-spacing: -0.06em;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--line-2);
+    line-height: 1;
+    transition: -webkit-text-stroke-color 0.5s;
+  }
+  .proc__step.is-active .proc__nr {
+    -webkit-text-stroke-color: rgb(224 120 0 / 0.55);
+  }
+  .proc__h3,
+  .proc__card p {
+    position: relative;
   }
   .proc__h3 {
-    margin-top: 0.4rem;
-    font-family: var(--display);
-    font-stretch: 72%;
-    font-weight: 800;
-    font-size: min(clamp(2.2rem, 1.4rem + 3vw, 4.25rem), calc((100vw - 2 * var(--gutter) - 4.5rem) / 7.4));
-    line-height: 0.92;
-    text-transform: uppercase;
+    text-wrap: balance;
+    font-size: var(--fs-h3);
+    letter-spacing: -0.03em;
   }
-  .proc__body p {
-    margin-top: 0.85rem;
-    max-width: 26rem;
+  .proc__card p {
+    margin-top: 0.75rem;
+    max-width: 22rem;
     color: var(--muted);
+    font-size: var(--fs-small);
   }
 
   @media (min-width: 900px) {
     .proc__steps {
-      gap: 2.5rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.25rem;
     }
     .proc__step {
-      grid-template-columns: minmax(0, 1fr) var(--node) minmax(0, 1fr);
-      gap: 4.5rem;
+      grid-template-columns: 1fr;
+      grid-template-rows: var(--node) 1fr;
+      gap: 1.75rem;
     }
-    .proc__node {
-      grid-column: 2;
-      grid-row: 1;
+    .proc__card {
+      min-height: 15rem;
+      padding: 1.75rem 1.75rem 3.5rem;
     }
-    .proc__body {
-      grid-column: 1;
-      grid-row: 1;
-      text-align: right;
-      justify-self: end;
-    }
-    .proc__body p {
-      margin-left: auto;
-    }
-    .proc__step--r .proc__body {
-      grid-column: 3;
-      text-align: left;
-      justify-self: start;
-    }
-    .proc__step--r .proc__body p {
-      margin-left: 0;
-    }
-    /* zigzag: knooppunten wisselen iets links/rechts van het midden */
-    .proc__step .proc__node {
-      translate: -1.75rem 0;
-    }
-    .proc__step--r .proc__node {
-      translate: 1.75rem 0;
+    .proc__nr {
+      display: block;
+      font-size: 5.5rem;
     }
   }
 
@@ -201,12 +207,12 @@ import Button from './Button.astro';
     align-items: center;
     justify-content: center;
     gap: 1rem 1.5rem;
-    margin-top: clamp(3.5rem, 2rem + 4vw, 6rem);
+    margin-top: clamp(3rem, 2rem + 3vw, 4.5rem);
     text-align: center;
   }
   .proc__cta p {
-    font-family: var(--display);
-    font-weight: 600;
     font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--ink-2);
   }
 </style>

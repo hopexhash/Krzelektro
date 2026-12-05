@@ -1,16 +1,18 @@
 /**
- * Werkwijze: tekent een bliksempad (schuin – horizontale knik – schuin) tussen de knooppunten
- * van de stappen. Wordt bij elke resize opnieuw opgebouwd zodat het pad altijd klopt.
+ * Werkwijze: tekent een bliksempad (recht – knik – recht) tussen de genummerde knooppunten.
+ * Werkt zowel verticaal (mobiel) als horizontaal (desktop) en wordt bij elke resize opnieuw
+ * opgebouwd. Posities via offsetLeft/Top zodat in-animaties (transforms) het pad niet verschuiven.
  */
 export type ProcessApi = { setProgress: (p: number) => void };
 
 export function initProcess(): ProcessApi | null {
   const flow = document.querySelector<HTMLElement>('[data-process]');
   if (!flow) return null;
-  const svg = flow.querySelector<SVGSVGElement>('[data-process-svg]')!;
-  const base = flow.querySelector<SVGPathElement>('[data-process-base]')!;
-  const live = flow.querySelector<SVGPathElement>('[data-process-path]')!;
-  const spark = flow.querySelector<SVGGElement>('[data-process-spark]')!;
+  const svg = flow.querySelector<SVGSVGElement>('[data-process-svg]');
+  const base = flow.querySelector<SVGPathElement>('[data-process-base]');
+  const live = flow.querySelector<SVGPathElement>('[data-process-path]');
+  const spark = flow.querySelector<SVGGElement>('[data-process-spark]');
+  if (!svg || !base || !live || !spark) return null;
   const steps = [...flow.querySelectorAll<HTMLElement>('[data-step]')];
   const nodes = steps.map((s) => s.querySelector<HTMLElement>('[data-node]')!);
 
@@ -18,23 +20,39 @@ export function initProcess(): ProcessApi | null {
   let stops: number[] = [];
   let progress = 0;
 
+  const centre = (el: HTMLElement): [number, number] => {
+    let x = el.offsetWidth / 2;
+    let y = el.offsetHeight / 2;
+    let n: HTMLElement | null = el;
+    while (n && n !== flow) {
+      x += n.offsetLeft;
+      y += n.offsetTop;
+      n = n.offsetParent as HTMLElement | null;
+    }
+    return [x, y];
+  };
+
   const build = () => {
-    const fr = flow.getBoundingClientRect();
-    const pts = nodes.map((n) => {
-      const r = n.getBoundingClientRect();
-      return [r.left + r.width / 2 - fr.left, r.top + r.height / 2 - fr.top] as [number, number];
-    });
+    const pts = nodes.map(centre);
     if (pts.length < 2) return;
-    const w = fr.width > 900 ? 26 : 9;
     const poly: [number, number][] = [pts[0]];
     const cum: number[] = [0];
     for (let i = 0; i < pts.length - 1; i++) {
       const [ax, ay] = pts[i];
       const [bx, by] = pts[i + 1];
-      const mx = ax + (bx - ax) * 0.5;
-      const my = ay + (by - ay) * 0.52;
+      const len = Math.hypot(bx - ax, by - ay);
+      const dx = (bx - ax) / len;
+      const dy = (by - ay) / len;
+      // knik loodrecht op de lijn: een kleine bliksemschicht tussen elk paar stappen
+      const w = Math.min(14, Math.max(8, len * 0.05));
       const dir = i % 2 ? -1 : 1;
-      poly.push([mx + w * dir, my], [mx - w * dir, my + 4], [bx, by]);
+      const m1 = len * 0.47;
+      const m2 = len * 0.53;
+      poly.push(
+        [ax + dx * m1 - dy * w * dir, ay + dy * m1 + dx * w * dir],
+        [ax + dx * m2 + dy * w * dir, ay + dy * m2 - dx * w * dir],
+        [bx, by],
+      );
     }
     let len = 0;
     for (let i = 1; i < poly.length; i++) {
@@ -44,7 +62,7 @@ export function initProcess(): ProcessApi | null {
     total = len;
     stops = cum.map((c) => c / total);
     const d = 'M' + poly.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L');
-    svg.setAttribute('viewBox', `0 0 ${fr.width.toFixed(1)} ${fr.height.toFixed(1)}`);
+    svg.setAttribute('viewBox', `0 0 ${flow.offsetWidth} ${flow.offsetHeight}`);
     base.setAttribute('d', d);
     live.setAttribute('d', d);
     live.style.strokeDasharray = `${total}`;

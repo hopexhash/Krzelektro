@@ -6,10 +6,11 @@ import { telHref } from '../config/site';
 ---
 <Base title="Pagina niet gevonden | KRZ Elektrotechniek" description="Deze pagina bestaat niet (meer)." path="/404" noindex>
   <section class="nf">
+    <div class="grid-bg" aria-hidden="true"></div>
     <div class="container nf__inner">
       <Logo variant="mark" class="nf__mark" title="" />
-      <p class="tag">404 · <b>Kortsluiting</b></p>
-      <h1 class="h2">Deze pagina staat even zonder stroom.</h1>
+      <p class="eyebrow"><span class="eyebrow__nr">404</span>Kortsluiting</p>
+      <h1>Deze pagina staat even zonder stroom.</h1>
       <p class="lead">De pagina die u zoekt bestaat niet (meer). Geen zorgen, we helpen u graag verder.</p>
       <div class="nf__actions">
         <Button href="/" variant="dark">Naar de homepage</Button>
@@ -39,7 +40,10 @@ import { telHref } from '../config/site';
     width: 64px;
     animation: flicker 3.2s steps(1) infinite;
   }
-
+  .nf h1 {
+    font-size: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+    letter-spacing: -0.05em;
+  }
   .nf__actions {
     display: flex;
     flex-wrap: wrap;

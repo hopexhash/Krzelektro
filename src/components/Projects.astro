@@ -6,8 +6,8 @@ import { projects } from '../config/content';
 {projects.length > 0 && (
   <section class="projects section" id="projecten" aria-labelledby="projects-title">
     <div class="container">
-      <div class="projects__head">
-        <p class="tag" data-reveal>Projecten</p>
+      <div class="section-head">
+        <p class="eyebrow" data-reveal>Projecten</p>
         <h2 id="projects-title" class="h2" data-split>Recent opgeleverd werk.</h2>
       </div>
       <ul class="projects__grid">
@@ -15,8 +15,7 @@ import { projects } from '../config/content';
           <li class={`projects__item ${i % 5 === 0 ? 'projects__item--wide' : ''}`} data-reveal>
             <figure>
               <div class="projects__img">
-                <Picture src={p.image} alt={p.alt} formats={['avif', 'webp']}
-            quality={58} widths={[480, 800, 1200]} sizes="(min-width: 900px) 50vw, 100vw" loading="lazy" />
+                <Picture src={p.image} alt={p.alt} formats={['avif', 'webp']} quality={58} widths={[480, 800, 1200]} sizes="(min-width: 900px) 50vw, 100vw" loading="lazy" />
               </div>
               <figcaption>
                 <span class="projects__title">{p.title}</span>
@@ -31,11 +30,6 @@ import { projects } from '../config/content';
 )}
 
 <style>
-  .projects__head {
-    display: grid;
-    gap: 1.5rem;
-    margin-bottom: clamp(2.5rem, 2rem + 3vw, 4.5rem);
-  }
   .projects__grid {
     display: grid;
     gap: 1.25rem;
@@ -52,7 +46,7 @@ import { projects } from '../config/content';
   }
   .projects__img {
     overflow: hidden;
-    clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%);
+    border-radius: var(--radius-lg);
     aspect-ratio: 4 / 3;
     background: var(--bg-2);
   }

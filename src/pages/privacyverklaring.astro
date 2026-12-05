@@ -16,10 +16,11 @@ const updated = '4 december 2026';
   path="/privacyverklaring"
 >
   <article class="legal">
+    <div class="grid-bg" aria-hidden="true"></div>
     <div class="container legal__wrap">
       <header class="legal__head">
-        <p class="tag">AVG · <b>Juridisch</b></p>
-        <h1 class="h2">Privacyverklaring</h1>
+        <p class="eyebrow"><span class="eyebrow__nr">AVG</span>Juridisch</p>
+        <h1>Privacyverklaring</h1>
         <p class="muted">Laatst bijgewerkt: {updated}</p>
       </header>
 
@@ -119,9 +120,6 @@ const updated = '4 december 2026';
     gap: 3rem;
   }
   @media (min-width: 1000px) {
-    .legal h1 {
-      font-size: min(4.5rem, calc(((100vw - 2 * var(--gutter)) * 0.4 - 3rem) / 9));
-    }
     .legal__wrap {
       grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
       gap: 6rem;
@@ -134,8 +132,8 @@ const updated = '4 december 2026';
   }
   .legal h1 {
     margin-block: 1.5rem 1rem;
-    font-size: min(4.5rem, calc((100vw - 2 * var(--gutter)) / 9));
-
+    font-size: clamp(2.6rem, 1.6rem + 3.6vw, 5rem);
+    letter-spacing: -0.05em;
   }
   .legal__body {
     max-width: 44rem;

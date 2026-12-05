@@ -9,8 +9,7 @@ import { telHref, phoneLabel, hasPhone } from '../config/site';
       <strong>Bel ons direct</strong>
       {hasPhone && <small>{phoneLabel}</small>}
     </span>
-    <span class="callbar__spark" aria-hidden="true"></span>
-    <Icon name="arrow" class="callbar__arrow" />
+    <span class="callbar__arrow"><Icon name="arrow" /></span>
   </a>
 </div>
 
@@ -21,7 +20,7 @@ import { telHref, phoneLabel, hasPhone } from '../config/site';
     right: 0;
     bottom: 0;
     z-index: 80;
-    padding: 0 0.75rem max(0.75rem, env(safe-area-inset-bottom));
+    padding: 0 0.85rem max(0.85rem, env(safe-area-inset-bottom));
     pointer-events: none;
     transform: translateY(130%);
     transition: transform 0.6s var(--ease-out);
@@ -30,76 +29,84 @@ import { telHref, phoneLabel, hasPhone } from '../config/site';
     transform: none;
   }
   .callbar__btn {
-    position: relative;
+    pointer-events: auto;
     display: flex;
     align-items: center;
-    gap: 0.9rem;
-    padding: 0.45rem 1.1rem 0.45rem 0.45rem;
-    background: #151515;
-    color: #fff;
-    pointer-events: auto;
-    overflow: hidden;
-    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
-    box-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.5);
+    gap: 0.85rem;
+    max-width: 30rem;
+    margin-inline: auto;
+    padding: 0.45rem 0.45rem 0.45rem 0.45rem;
+    border-radius: 999px;
+    background: var(--glass);
+    backdrop-filter: saturate(1.6) blur(18px);
+    -webkit-backdrop-filter: saturate(1.6) blur(18px);
+    box-shadow:
+      inset 0 0 0 1px rgb(21 21 21 / 0.06),
+      0 18px 40px -12px rgb(21 21 21 / 0.28);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .callbar__btn:active {
+    transform: scale(0.98);
   }
   .callbar__icon {
+    position: relative;
     display: grid;
     place-items: center;
     width: 3rem;
     height: 3rem;
     flex: none;
+    border-radius: 50%;
     background: var(--yellow);
-    color: var(--ink);
+    color: var(--on-yellow);
+  }
+  .callbar__icon::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 0 rgb(245 177 0 / 0.6);
+    animation: callpulse 2.4s var(--ease-out) infinite;
   }
   .callbar__icon :global(svg) {
     width: 1.2rem;
     height: 1.2rem;
   }
   .callbar__text {
-    display: grid;
+    flex: 1;
     line-height: 1.2;
   }
   .callbar__text strong {
-    font-family: var(--display);
-    font-weight: 700;
-    font-size: 0.9rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    display: block;
+    font-size: 1rem;
+    letter-spacing: -0.015em;
   }
   .callbar__text small {
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    color: var(--yellow);
+    font-size: 0.82rem;
+    color: var(--muted);
   }
-  .callbar__btn :global(.callbar__arrow) {
-    width: 1.2rem;
-    height: 1.2rem;
-    margin-left: auto;
-    color: var(--yellow);
+  .callbar__arrow {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--dark);
+    color: #fff;
   }
-  /* af en toe loopt er een vonk over de bovenrand */
-  .callbar__spark {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 30%;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, var(--yellow), #fff6d1);
-    transform: translateX(-120%);
+  .callbar__arrow :global(svg) {
+    width: 1.05rem;
+    height: 1.05rem;
   }
-  :global(.motion) .callbar.is-visible .callbar__spark {
-    animation: barspark 4.5s var(--ease-io) 0.6s infinite;
-  }
-  @keyframes barspark {
+  @keyframes callpulse {
     0% {
-      transform: translateX(-120%);
+      box-shadow: 0 0 0 0 rgb(245 177 0 / 0.55);
     }
-    30%,
+    70%,
     100% {
-      transform: translateX(380%);
+      box-shadow: 0 0 0 14px rgb(245 177 0 / 0);
     }
   }
-  @media (min-width: 1080px) {
+  @media (min-width: 900px) {
     .callbar {
       display: none;
     }
