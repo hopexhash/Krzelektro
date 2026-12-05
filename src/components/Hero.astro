@@ -103,11 +103,11 @@ const assurances = ['Eerlijk advies', 'Heldere afspraken', 'Nette oplevering'];
       var(--bg);
   }
 
-  /* Mobile/tablet: kop → foto → tekst + knoppen. Desktop: tekst links, foto rechts. */
+  /* Mobile/tablet: kop → tekst + belknoppen (direct in beeld) → foto. Desktop: tekst links, foto rechts. */
   .hero__grid {
     position: relative;
     display: grid;
-    grid-template-areas: 'head' 'media' 'body';
+    grid-template-areas: 'head' 'body' 'media';
     row-gap: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
   }
   .hero__head {
