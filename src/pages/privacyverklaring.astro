@@ -114,6 +114,7 @@ const updated = '4 december 2026';
     overflow: hidden;
   }
   .legal__wrap {
+    grid-template-columns: minmax(0, 1fr);
     position: relative;
     display: grid;
     gap: 3rem;
@@ -136,6 +137,7 @@ const updated = '4 december 2026';
   }
   .legal__body {
     max-width: 44rem;
+    overflow-wrap: break-word;
   }
   .legal__body h2 {
     margin-top: 2.75rem;

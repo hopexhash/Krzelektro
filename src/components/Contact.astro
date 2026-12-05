@@ -8,7 +8,7 @@ import { site, telHref, phoneLabel, hasPhone, hasEmail, mailHref, hasAddress } f
     <div class="contact__head">
       <p class="eyebrow" data-reveal><span class="eyebrow__nr">05</span>Contact</p>
       <h2 id="contact-title" class="contact__title" data-split>
-        Een elektrotechnische klus? Wij helpen u graag.
+        Een elektrotechnische klus?<br /> Wij helpen u graag.
       </h2>
     </div>
 
@@ -48,6 +48,15 @@ import { site, telHref, phoneLabel, hasPhone, hasEmail, mailHref, hasAddress } f
             <span><small>Persoonlijk contact</small>Eén vast aanspreekpunt, van aanvraag tot oplevering.</span>
           </li>
         </ul>
+
+        <div class="contact__next" data-reveal>
+          <p class="contact__next-title">Na uw aanvraag</p>
+          <ol>
+            <li><span>01</span>Wij nemen contact met u op.</li>
+            <li><span>02</span>We bespreken uw situatie en wensen.</li>
+            <li><span>03</span>U krijgt vooraf heldere afspraken.</li>
+          </ol>
+        </div>
       </aside>
 
       <div class="formcard" data-reveal>
@@ -156,9 +165,10 @@ import { site, telHref, phoneLabel, hasPhone, hasEmail, mailHref, hasAddress } f
   }
   .contact__title {
     margin-top: 1.5rem;
-    font-size: clamp(2.4rem, 1.2rem + 4.2vw, 5.4rem);
+    font-size: clamp(2.2rem, 1.1rem + 4.2vw, 5.4rem);
     letter-spacing: -0.05em;
-    line-height: 0.98;
+    line-height: 1;
+    text-wrap: balance;
   }
   .contact__grid {
     display: grid;
@@ -266,8 +276,8 @@ import { site, telHref, phoneLabel, hasPhone, hasEmail, mailHref, hasAddress } f
     right: -6%;
     bottom: -12%;
     z-index: -1;
-    width: 48%;
-    fill: rgb(255 255 255 / 0.22);
+    width: 56%;
+    fill: rgb(255 255 255 / 0.24);
     transition: transform 0.9s var(--ease-out);
   }
   .callcard:hover .callcard__bolt {
@@ -315,6 +325,46 @@ import { site, telHref, phoneLabel, hasPhone, hasEmail, mailHref, hasAddress } f
   .contact__ico :global(svg) {
     width: 1.1rem;
     height: 1.1rem;
+  }
+
+  .contact__next {
+    margin-top: 1.25rem;
+    padding: 1.4rem 1.5rem 1.5rem;
+    border-radius: var(--radius-lg);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .contact__next-title {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .contact__next ol {
+    display: grid;
+    gap: 0.7rem;
+    margin-top: 1rem;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-small);
+  }
+  .contact__next li {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .contact__next li span {
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--yellow-tint);
+    box-shadow: inset 0 0 0 1px rgb(245 177 0 / 0.4);
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 600;
   }
 
   /* Form */

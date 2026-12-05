@@ -125,9 +125,11 @@ import Button from './Button.astro';
     translate: 0 -4px;
   }
   .proc__nr {
+    display: none;
     position: absolute;
-    right: 1rem;
-    top: 0.25rem;
+    right: 0.75rem;
+    bottom: -0.6rem;
+    pointer-events: none;
     font-size: 4.5rem;
     font-weight: 700;
     letter-spacing: -0.06em;
@@ -139,7 +141,12 @@ import Button from './Button.astro';
   .proc__step.is-active .proc__nr {
     -webkit-text-stroke-color: rgb(224 120 0 / 0.55);
   }
+  .proc__h3,
+  .proc__card p {
+    position: relative;
+  }
   .proc__h3 {
+    text-wrap: balance;
     font-size: var(--fs-h3);
     letter-spacing: -0.03em;
   }
@@ -174,7 +181,11 @@ import Button from './Button.astro';
     }
     .proc__card {
       min-height: 15rem;
-      padding: 1.75rem;
+      padding: 1.75rem 1.75rem 3.5rem;
+    }
+    .proc__nr {
+      display: block;
+      font-size: 5.5rem;
     }
   }
 

@@ -122,3 +122,20 @@ export const steps = [
 export const images = {
   groepenkastBekabeling,
 };
+
+/**
+ * PROJECTEN — portfolio
+ * Alleen ECHTE, door KRZ uitgevoerde projecten met eigen foto's toevoegen.
+ * Zolang deze lijst leeg is, wordt de projectensectie niet getoond.
+ * Voorbeeld:
+ *   import project1 from '../assets/images/projecten/groepenkast-utrecht.jpg';
+ *   { title: 'Nieuwe groepenkast', place: 'Utrecht', type: 'Groepenkast', image: project1,
+ *     alt: 'Nieuw geplaatste groepenkast met aardlekautomaten' },
+ */
+export const projects: {
+  title: string;
+  place?: string;
+  type?: string;
+  image: ImageMetadata;
+  alt: string;
+}[] = [];

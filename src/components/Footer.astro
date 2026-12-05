@@ -210,9 +210,9 @@ const socials = Object.entries(site.socials).filter(([, url]) => url);
 
   .ftr__word {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: center;
-    gap: 0.04em;
+    gap: 0.06em;
     font-size: clamp(6rem, 2rem + 22vw, 22rem);
     font-weight: 800;
     letter-spacing: -0.035em;
@@ -223,7 +223,8 @@ const socials = Object.entries(site.socials).filter(([, url]) => url);
     padding-bottom: 2rem;
   }
   .ftr :global(.ftr__word-mark) {
-    width: 0.48em;
+    width: 0.62em;
+    margin-bottom: 0.03em;
   }
 
   .ftr__bottom {

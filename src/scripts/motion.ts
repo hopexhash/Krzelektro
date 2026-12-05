@@ -127,9 +127,9 @@ export async function initMotion() {
     const split = SplitText.create(el, { type: 'words', wordsClass: 'w' });
     gsap.fromTo(
       split.words,
-      { color: '#cfcfca' },
+      { opacity: 0.2 },
       {
-        color: '#151515',
+        opacity: 1,
         stagger: 0.1,
         ease: 'none',
         scrollTrigger: { trigger: el, start: 'top 82%', end: 'bottom 50%', scrub: true },

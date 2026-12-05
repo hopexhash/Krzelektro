@@ -282,7 +282,16 @@ p {
 .h2 {
   font-size: var(--fs-h2);
   letter-spacing: -0.045em;
-  line-height: 0.98;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+@media (min-width: 900px) {
+  .h2 {
+    line-height: 0.98;
+  }
+}
+p {
+  text-wrap: pretty;
 }
 .lead {
   font-size: var(--fs-lead);
