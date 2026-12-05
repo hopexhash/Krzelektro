@@ -71,7 +71,7 @@ import { trustItems } from '../config/content';
     position: relative;
     padding: clamp(1.6rem, 1.2rem + 1vw, 2.25rem);
     border-radius: var(--radius);
-    background: #fff;
+    background: var(--surface);
     box-shadow: inset 0 0 0 1px var(--line);
     overflow: hidden;
     isolation: isolate;
@@ -111,6 +111,7 @@ import { trustItems } from '../config/content';
   }
   .trust__item:hover .trust__icon {
     background: var(--yellow);
+    color: var(--on-yellow);
     transform: rotate(-6deg) scale(1.05);
   }
   .trust__h3 {

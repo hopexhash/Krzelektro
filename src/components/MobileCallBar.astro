@@ -37,7 +37,7 @@ import { telHref, phoneLabel, hasPhone } from '../config/site';
     margin-inline: auto;
     padding: 0.45rem 0.45rem 0.45rem 0.45rem;
     border-radius: 999px;
-    background: rgb(255 255 255 / 0.88);
+    background: var(--glass);
     backdrop-filter: saturate(1.6) blur(18px);
     -webkit-backdrop-filter: saturate(1.6) blur(18px);
     box-shadow:
@@ -57,7 +57,7 @@ import { telHref, phoneLabel, hasPhone } from '../config/site';
     flex: none;
     border-radius: 50%;
     background: var(--yellow);
-    color: var(--ink);
+    color: var(--on-yellow);
   }
   .callbar__icon::after {
     content: '';
@@ -90,7 +90,7 @@ import { telHref, phoneLabel, hasPhone } from '../config/site';
     width: 3rem;
     height: 3rem;
     border-radius: 50%;
-    background: var(--ink);
+    background: var(--dark);
     color: #fff;
   }
   .callbar__arrow :global(svg) {

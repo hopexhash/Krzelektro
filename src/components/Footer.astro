@@ -121,6 +121,7 @@ const socials = Object.entries(site.socials).filter(([, url]) => url);
     padding: 0.6rem 2rem 0.6rem 0.6rem;
     border-radius: 999px;
     background: var(--yellow);
+    color: var(--on-yellow);
     font-size: clamp(1.1rem, 1rem + 0.5vw, 1.4rem);
     font-weight: 600;
     letter-spacing: -0.02em;
@@ -130,7 +131,7 @@ const socials = Object.entries(site.socials).filter(([, url]) => url);
       color 0.4s var(--ease-out);
   }
   .ftr__cta-btn:hover {
-    background: var(--ink);
+    background: var(--dark);
     color: #fff;
   }
   .ftr__cta-icon {
@@ -139,13 +140,13 @@ const socials = Object.entries(site.socials).filter(([, url]) => url);
     width: 3.75rem;
     height: 3.75rem;
     border-radius: 50%;
-    background: var(--ink);
+    background: var(--dark);
     color: var(--yellow);
     transition: background 0.4s, color 0.4s;
   }
   .ftr__cta-btn:hover .ftr__cta-icon {
     background: var(--yellow);
-    color: var(--ink);
+    color: var(--on-yellow);
   }
   .ftr__cta-btn:hover .ftr__cta-icon :global(svg) {
     animation: ring 0.9s var(--ease-out);

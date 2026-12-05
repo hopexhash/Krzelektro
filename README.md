@@ -1,6 +1,6 @@
 # KRZ Elektrotechniek — website
 
-Premium, light-mode website voor **KRZ Elektrotechniek — Uw specialist in Elektrotechniek**.
+Premium website (licht, met een donkere "licht uit"-modus) voor **KRZ Elektrotechniek — Uw specialist in Elektrotechniek**.
 Gebouwd voor één doel: bezoekers vertrouwen geven en laten **bellen**.
 
 - **Astro 5** (statische output, zero-JS by default), **GSAP** (ScrollTrigger + SplitText) en **Lenis** voor motion
@@ -94,6 +94,14 @@ public/                 ← favicon, iconen, manifest, OG-afbeelding
 Statische output in `dist/`. Werkt op Netlify, Vercel, Cloudflare Pages of elke webhost.
 Build command `npm run build`, output directory `dist`. Zet `SITE_URL` (en eventueel `PUBLIC_FORM_ENDPOINT`) als environment variable.
 Pagina's worden als `pagina.html` gebouwd (`/privacyverklaring` → `privacyverklaring.html`); de genoemde hosts serveren die automatisch zonder `.html`.
+
+## Licht uit (donkere modus)
+
+Klik op de bliksemschicht in de hero-kop: het licht flikkert en de site gaat "uit" (donker thema), vanuit de bliksem. Nog een klik zet het licht weer aan. De keuze wordt onthouden in de browser.
+
+- Kleuren: `html[data-theme='dark']` in `src/styles/global.css` (tokens zoals `--bg`, `--ink`, `--surface`, `--dark`, `--on-yellow`)
+- Logica: `src/scripts/theme.ts`. Het thema wordt vóór de eerste paint toegepast in `Base.astro` (geen flits)
+- Met `prefers-reduced-motion` wisselt het thema direct, zonder flikkering
 
 ## Motion & performance
 

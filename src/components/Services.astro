@@ -130,7 +130,7 @@ import { telHref } from '../config/site';
     height: 2rem;
     padding: 0 0.75rem;
     border-radius: 999px;
-    background: rgb(255 255 255 / 0.9);
+    background: var(--glass);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     font-family: var(--mono);
@@ -201,7 +201,7 @@ import { telHref } from '../config/site';
     width: 3rem;
     height: 3rem;
     border-radius: 50%;
-    background: #fff;
+    background: var(--surface);
     box-shadow: inset 0 0 0 1px var(--line-2);
     transition:
       background 0.5s var(--ease-out),
@@ -214,6 +214,7 @@ import { telHref } from '../config/site';
   }
   .svc:hover .svc__arrow {
     background: var(--yellow);
+    color: var(--on-yellow);
     box-shadow: var(--shadow-yellow);
     transform: rotate(-45deg);
   }

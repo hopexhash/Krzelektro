@@ -1,8 +1,10 @@
 import { initNav } from './nav';
 import { initForm } from './form';
+import { initTheme } from './theme';
 
 initNav();
 initForm();
+initTheme();
 
 const root = document.documentElement;
 if (root.classList.contains('motion')) {
