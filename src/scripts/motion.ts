@@ -189,8 +189,20 @@ export async function initMotion(proc: ProcessApi | null) {
     curtain.className = 'curtain';
     el.appendChild(curtain);
     const content = [...el.children].filter((c) => c !== curtain);
-    gsap
-      .timeline({ scrollTrigger: { trigger: el, start: 'top 82%', once: true } })
+    const img = el.querySelector('img');
+    if (img) img.loading = 'eager';
+    const tl = gsap.timeline({ paused: true });
+    ScrollTrigger.create({
+      trigger: el,
+      start: 'top 95%',
+      once: true,
+      // pas onthullen als de foto echt binnen is (max. 1,2 s wachten)
+      onEnter: () => {
+        const ready = img && !img.complete ? img.decode().catch(() => {}) : Promise.resolve();
+        Promise.race([ready, new Promise((r) => setTimeout(r, 1200))]).then(() => tl.play());
+      },
+    });
+    tl
       .to(curtain, { scaleX: 1, duration: 0.55, ease: 'expo.in' })
       .set(content, { visibility: 'visible' })
       .set(curtain, { transformOrigin: 'right' })
