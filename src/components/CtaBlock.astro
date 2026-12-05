@@ -21,7 +21,8 @@ import { telHref } from '../config/site';
 
 <style>
   .cta {
-    padding-block: clamp(3rem, 2rem + 4vw, 6rem) clamp(1rem, 0.5rem + 2vw, 2rem);
+    /* onderaan extra ruimte voor het contact-vel dat er (met afgeronde hoeken) overheen schuift */
+    padding-block: clamp(3rem, 2rem + 4vw, 6rem) calc(var(--radius-lg) + clamp(1.5rem, 1rem + 2vw, 2.5rem));
   }
   .cta__box {
     position: relative;
