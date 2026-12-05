@@ -21,7 +21,7 @@ export const site = {
    * sitemap, Open Graph en structured data. Kan ook via env `SITE_URL`.
    * TODO: vervang door het echte domein.
    */
-  url: import.meta.env.SITE_URL || 'https://www.jouwdomein.nl',
+  url: import.meta.env.SITE_URL || 'https://krzelektrotechniek.nl',
 
   /**
    * TELEFOONNUMMER — belangrijkste conversiepunt van de website.

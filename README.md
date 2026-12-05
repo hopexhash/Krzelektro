@@ -28,7 +28,7 @@ Alle bedrijfsgegevens staan op één plek: **`src/config/site.ts`**. Tijdens `np
 | --- | --- | --- |
 | `phone` + `phoneDisplay` | Alle "Bel ons direct"-knoppen (`tel:`-links), sticky mobiele belknop, structured data | **Ontbreekt.** De site toont "06 – nummer volgt" en de knoppen verwijzen naar het contactblok |
 | `email` | Contactblok, footer, privacyverklaring, e-mail-fallback van het formulier | Ontbreekt, wordt verborgen |
-| `url` (of env `SITE_URL`) | Canonical, sitemap, OG-afbeelding, JSON-LD | Placeholder `https://www.jouwdomein.nl` |
+| `url` (of env `SITE_URL`) | Canonical, sitemap, OG-afbeelding, JSON-LD | Ingesteld: `https://krzelektrotechniek.nl` |
 | `formEndpoint` (of env `PUBLIC_FORM_ENDPOINT`) | Contactformulier | Ontbreekt, zie hieronder |
 | `address`, `kvk`, `btw`, `hours`, `areaServed`, `socials`, `termsUrl` | Footer, contact, structured data, link naar algemene voorwaarden | Optioneel, verborgen zolang leeg |
 
