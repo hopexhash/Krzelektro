@@ -29,8 +29,8 @@ export const site = {
    * `phoneDisplay` zoals het getoond wordt, bv. '06 12 34 56 78'.
    * TODO: vul het echte nummer in. Zolang dit leeg is, toont de site een placeholder.
    */
-  phone: '',
-  phoneDisplay: '',
+  phone: '+31641103941',
+  phoneDisplay: '06 41 10 39 41',
 
   /** E-mailadres. Leeg = wordt nergens getoond. TODO */
   email: '',
