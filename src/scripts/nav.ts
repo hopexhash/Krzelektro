@@ -34,11 +34,14 @@ export function initNav() {
       const y = window.scrollY;
       header?.classList.toggle('is-scrolled', y > 24);
       if (callbar) {
-        // pas tonen als de belknop in de hero uit beeld is; verbergen bij contact en footer (eigen belknoppen)
-        const pastHero = heroActions
-          ? heroActions.getBoundingClientRect().bottom < 0
-          : y > (hero ? hero.offsetHeight * 0.6 : 400);
-        const show = pastHero && !contactVisible && !footerVisible && !root.classList.contains('menu-open');
+        // direct zichtbaar (ook in het eerste scherm); alleen verbergen zolang de belknop in de hero
+        // zelf in beeld is, en bij contact/footer (die hebben eigen belknoppen)
+        let heroBtnInView = false;
+        if (heroActions) {
+          const r = heroActions.getBoundingClientRect();
+          heroBtnInView = r.top < window.innerHeight - 90 && r.bottom > 0;
+        }
+        const show = !heroBtnInView && !contactVisible && !footerVisible && !root.classList.contains('menu-open');
         callbar.classList.toggle('is-visible', show);
       }
       ticking = false;
