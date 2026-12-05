@@ -545,6 +545,38 @@ const assurances = ['Eerlijk advies', 'Heldere afspraken', 'Nette oplevering'];
     }
   }
 
+  /* Telefoon: kop, belknoppen én de foto samen in het eerste scherm */
+  @media (max-width: 699px) {
+    .hero {
+      padding-top: calc(var(--header-h) + 1rem);
+      padding-bottom: 3rem;
+    }
+    .hero__grid {
+      row-gap: 1.25rem;
+    }
+    .hero__chip {
+      margin-bottom: 1rem;
+      padding: 0.4rem 0.9rem 0.4rem 0.75rem;
+      font-size: 0.82rem;
+    }
+    .hero__lead,
+    .hero__assure {
+      display: none;
+    }
+    .hero__actions {
+      margin-top: 0;
+      gap: 0.6rem;
+    }
+    .hero__frame {
+      /* nooit hoger dan wat er op het scherm overblijft */
+      aspect-ratio: auto;
+      height: clamp(10rem, calc(100svh - 29rem), 22rem);
+    }
+    .hero__img :global(img) {
+      object-position: 50% 22%;
+    }
+  }
+
   /* Initial states for intro animation (only with motion) */
   :global(.motion) .hero__line-in {
     transform: translateY(105%);
