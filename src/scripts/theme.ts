@@ -1,32 +1,17 @@
 /**
- * "Licht uit": de bliksemschicht in de hero schakelt tussen licht en donker.
- * Eerst flikkert het licht (als een lamp die uitvalt of aanspringt),
- * daarna verspreidt het nieuwe thema zich vanuit de bliksem.
+ * "Licht uit": de bliksemschicht in de hero is een lichtschakelaar.
+ * Klik → de schakelaar schuift naar links (uit) of rechts (aan), daarna verspreidt
+ * het nieuwe thema zich vloeiend vanuit de schakelaar (View Transitions).
  * De keuze wordt onthouden (localStorage) en vóór de eerste paint toegepast in Base.astro.
  */
 const KEY = 'krz-theme';
 const COLORS = { light: '#ffffff', dark: '#0c0c0b' };
+const SLIDE_MS = 560; // gelijk aan de transform-transition van .hero__pill-bolt
 
-type VTDocument = Document & {
-  startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> };
-};
+type ViewTransition = { ready: Promise<void>; finished: Promise<void> };
+type VTDocument = Document & { startViewTransition?: (cb: () => void) => ViewTransition };
 
-function flicker(toDark: boolean): Promise<void> {
-  const el = document.createElement('div');
-  el.setAttribute('aria-hidden', 'true');
-  el.style.cssText = `position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:0;background:${
-    toDark ? '#000' : '#fff6d8'
-  }`;
-  document.body.appendChild(el);
-  const frames = toDark
-    ? [0, 0.55, 0.05, 0.4, 0, 0.7].map((opacity) => ({ opacity }))
-    : [0, 0.45, 0, 0.3, 0.05, 0.2].map((opacity) => ({ opacity }));
-  const anim = el.animate(frames, { duration: 420, easing: 'steps(6, end)' });
-  return anim.finished.then(
-    () => el.remove(),
-    () => el.remove(),
-  );
-}
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function initTheme() {
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
@@ -47,6 +32,7 @@ export function initTheme() {
   const apply = (dark: boolean) => {
     if (dark) root.dataset.theme = 'dark';
     else delete root.dataset.theme;
+    root.classList.remove('to-dark', 'to-light');
     try {
       localStorage.setItem(KEY, dark ? 'dark' : 'light');
     } catch {}
@@ -61,30 +47,38 @@ export function initTheme() {
       if (busy) return;
       busy = true;
       const dark = !isDark();
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const doc = document as VTDocument;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       try {
         if (reduce) {
           apply(dark);
           return;
         }
-        await flicker(dark);
+        // 1. de schakelaar schuift om
+        root.classList.add(dark ? 'to-dark' : 'to-light');
+        await wait(SLIDE_MS);
+
         if (!doc.startViewTransition) {
           apply(dark);
           return;
         }
+        // 2. het nieuwe thema verspreidt zich vanuit de schakelaar
         const r = btn.getBoundingClientRect();
         const x = r.left + r.width / 2;
         const y = r.top + r.height / 2;
         const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-        const t = doc.startViewTransition(() => apply(dark));
+        root.classList.add('theme-vt');
+        const t = doc.startViewTransition(() => {
+          root.classList.add('theme-switching');
+          apply(dark);
+        });
         await t.ready;
         root.animate(
           { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
           {
-            duration: dark ? 950 : 750,
-            easing: dark ? 'cubic-bezier(0.65, 0, 0.35, 1)' : 'cubic-bezier(0.22, 1, 0.36, 1)',
+            duration: 800,
+            easing: 'cubic-bezier(0.45, 0, 0.2, 1)',
             pseudoElement: '::view-transition-new(root)',
           } as KeyframeAnimationOptions,
         );
@@ -92,6 +86,7 @@ export function initTheme() {
       } catch {
         if (isDark() !== dark) apply(dark);
       } finally {
+        root.classList.remove('theme-vt', 'theme-switching', 'to-dark', 'to-light');
         busy = false;
       }
     }),

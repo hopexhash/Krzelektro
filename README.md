@@ -97,11 +97,11 @@ Pagina's worden als `pagina.html` gebouwd (`/privacyverklaring` → `privacyverk
 
 ## Licht uit (donkere modus)
 
-Klik op de bliksemschicht in de hero-kop: het licht flikkert en de site gaat "uit" (donker thema), vanuit de bliksem. Nog een klik zet het licht weer aan. De keuze wordt onthouden in de browser.
+Klik op de bliksemschicht in de hero-kop: die werkt als lichtschakelaar en schuift naar links, waarna het donkere thema zich vloeiend vanuit de schakelaar verspreidt. Nog een klik schuift hem terug en zet het licht weer aan. De keuze wordt onthouden in de browser.
 
 - Kleuren: `html[data-theme='dark']` in `src/styles/global.css` (tokens zoals `--bg`, `--ink`, `--surface`, `--dark`, `--on-yellow`)
 - Logica: `src/scripts/theme.ts`. Het thema wordt vóór de eerste paint toegepast in `Base.astro` (geen flits)
-- Met `prefers-reduced-motion` wisselt het thema direct, zonder flikkering
+- Met `prefers-reduced-motion` wisselt het thema direct, zonder animatie
 
 ## Motion & performance
 

@@ -86,13 +86,23 @@ html[data-theme='dark'] {
 }
 
 /* Theme switch: the new theme spreads out from the bolt (View Transitions) */
-::view-transition-old(root),
-::view-transition-new(root) {
+/* (scoped to .theme-vt so the page-navigation fade further down doesn't apply) */
+html.theme-vt::view-transition-old(root),
+html.theme-vt::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
-::view-transition-new(root) {
+html.theme-vt::view-transition-old(root) {
+  z-index: 1;
+}
+html.theme-vt::view-transition-new(root) {
   z-index: 2;
+}
+/* During the switch nothing else animates: the new theme is one clean frame */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
 }
 
 /* ── Reset ─────────────────────────────────────────────────────────────── */
