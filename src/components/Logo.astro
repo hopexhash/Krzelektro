@@ -19,27 +19,27 @@ const { variant = 'full', class: cls = '', title = 'KRZ Elektrotechniek', taglin
 const uid = Math.random().toString(36).slice(2, 7);
 ---
 {variant === 'mark' ? (
-  <svg class={`krz-mark ${cls}`} viewBox="1 3 98.5 96" role={title ? 'img' : undefined} aria-label={title || undefined} aria-hidden={title ? undefined : 'true'}>
+  <svg class={`krz-mark ${cls}`} viewBox="0 0 102.7 100" role={title ? 'img' : undefined} aria-label={title || undefined} aria-hidden={title ? undefined : 'true'}>
     <defs>
-      <linearGradient id={`kg${uid}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC629" /><stop offset=".5" stop-color="#F4AA0B" /><stop offset="1" stop-color="#E07800" /></linearGradient>
+      <linearGradient id={`kg${uid}`} x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#F9C406"/><stop offset=".55" stop-color="#F2B00C"/><stop offset="1" stop-color="#DC7E10"/></linearGradient>
     </defs>
     <g fill={`url(#kg${uid})`}>
-      <path class="krz-mark__l" d="M2.0 41.0 L24.5 14.0 L56.0 14.0 L70.0 4.0 L28.3 52.0 L42.0 61.0 L20.3 85.9 L20.3 41.0 Z" />
-      <path class="krz-mark__r" d="M81.0 20.0 L98.5 41.0 L80.0 41.0 L80.0 86.0 L48.0 86.0 L17.8 98.0 L54.3 56.0 L40.6 47.0 Z" />
+      <path class="krz-mark__l" d="M72.3 1.0 L58.7 9.4 L25.5 9.4 L1.0 41.1 L20.0 41.1 L20.0 87.9 L44.1 60.4 L31.4 50.0 Z" />
+      <path class="krz-mark__r" d="M84.9 19.1 L51.7 49.0 L65.1 59.2 L18.6 98.5 L39.6 88.4 L82.2 88.4 L82.2 41.6 L101.7 41.6 Z" />
     </g>
-    <g fill="#B85E00" opacity=".32"><path d="M68.3 5.9 L52.5 24.2 L39.5 22.7 Z" /><path d="M19.2 96.3 L33.1 80.4 L46.1 81.9 Z" /></g>
+    <g fill="#B8690A" opacity=".75"><path d="M44.8 9.4 L58.9 9.4 L34.7 24.5 Z" /><path d="M63.4 6.4 L72.3 1.0 L67.6 7.4 Z" /><path d="M40.1 88.4 L56.9 88.4 L66.6 74.3 Z" /></g>
   </svg>
 ) : (
   <svg class={`krz-logo ${cls}`} viewBox="0 0 366 66" role="img" aria-label={title}>
     <defs>
-      <linearGradient id={`kg${uid}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC629" /><stop offset=".5" stop-color="#F4AA0B" /><stop offset="1" stop-color="#E07800" /></linearGradient>
+      <linearGradient id={`kg${uid}`} x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#F9C406"/><stop offset=".55" stop-color="#F2B00C"/><stop offset="1" stop-color="#DC7E10"/></linearGradient>
     </defs>
-    <g transform="translate(0 1.4) scale(0.66) translate(-1 -3)">
+    <g transform="scale(0.66)">
       <g fill={`url(#kg${uid})`}>
-        <path class="krz-mark__l" d="M2.0 41.0 L24.5 14.0 L56.0 14.0 L70.0 4.0 L28.3 52.0 L42.0 61.0 L20.3 85.9 L20.3 41.0 Z" />
-        <path class="krz-mark__r" d="M81.0 20.0 L98.5 41.0 L80.0 41.0 L80.0 86.0 L48.0 86.0 L17.8 98.0 L54.3 56.0 L40.6 47.0 Z" />
+        <path class="krz-mark__l" d="M72.3 1.0 L58.7 9.4 L25.5 9.4 L1.0 41.1 L20.0 41.1 L20.0 87.9 L44.1 60.4 L31.4 50.0 Z" />
+        <path class="krz-mark__r" d="M84.9 19.1 L51.7 49.0 L65.1 59.2 L18.6 98.5 L39.6 88.4 L82.2 88.4 L82.2 41.6 L101.7 41.6 Z" />
       </g>
-      <g fill="#B85E00" opacity=".32"><path d="M68.3 5.9 L52.5 24.2 L39.5 22.7 Z" /><path d="M19.2 96.3 L33.1 80.4 L46.1 81.9 Z" /></g>
+      <g fill="#B8690A" opacity=".75"><path d="M44.8 9.4 L58.9 9.4 L34.7 24.5 Z" /><path d="M63.4 6.4 L72.3 1.0 L67.6 7.4 Z" /><path d="M40.1 88.4 L56.9 88.4 L66.6 74.3 Z" /></g>
     </g>
     <text x="78" y={tagline ? 36 : 42.5} fill="currentColor" font-family="Rajdhani, 'Geist Variable', sans-serif" font-weight="700" font-size="27.5" letter-spacing="1.6">KRZ ELEKTROTECHNIEK</text>
     {tagline && (
