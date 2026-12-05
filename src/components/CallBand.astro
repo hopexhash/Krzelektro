@@ -1,0 +1,146 @@
+---
+import Icon from './Icon.astro';
+import { telHref, phoneLabel, hasPhone } from '../config/site';
+const word = 'Bel ons direct';
+---
+<section class="band" aria-labelledby="band-title">
+  <div class="band__track" aria-hidden="true" data-band-track>
+    {[0, 1, 2].map(() => (
+      <span class="band__word">
+        {word}
+        <svg viewBox="0 0 60 100"><path d="M40 0 L6 58 L27 58 L14 100 L54 38 L32 38 Z" /></svg>
+      </span>
+    ))}
+  </div>
+  <div class="container band__inner">
+    <h2 id="band-title" class="band__title">Een klus of een vraag? Eén telefoontje en u weet waar u aan toe bent.</h2>
+    <a href={telHref} class="band__call" data-call="band">
+      <span class="band__call-icon"><Icon name="phone" /></span>
+      <span class="band__call-text">
+        <small>Bel ons direct</small>
+        <strong>{phoneLabel}</strong>
+      </span>
+      <Icon name="arrow" class="band__call-arrow" />
+    </a>
+  </div>
+</section>
+
+<style>
+  .band {
+    position: relative;
+    z-index: 1;
+    padding-block: clamp(5rem, 3rem + 6vw, 8.5rem);
+    background: var(--yellow);
+    color: var(--ink);
+    clip-path: polygon(0 clamp(1.5rem, 4vw, 4rem), 100% 0, 100% calc(100% - clamp(1.5rem, 4vw, 4rem)), 0 100%);
+    margin-block: calc(-1 * clamp(0.75rem, 2vw, 2rem));
+    overflow: hidden;
+  }
+  .band::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(90% 120% at 100% 100%, var(--orange), transparent 60%);
+    opacity: 0.8;
+  }
+  .band__track {
+    position: relative;
+    display: flex;
+    width: max-content;
+    font-family: var(--display);
+    font-stretch: 72%;
+    font-weight: 800;
+    font-size: clamp(5rem, 2rem + 13vw, 15rem);
+    line-height: 0.85;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: rgb(21 21 21 / 0.92);
+  }
+  .band__word {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.12em;
+    padding-right: 0.15em;
+  }
+  .band__word svg {
+    width: 0.42em;
+    height: 0.7em;
+    fill: #fff;
+  }
+  .band__inner {
+    position: relative;
+    display: grid;
+    gap: 2rem;
+    margin-top: clamp(2rem, 1rem + 3vw, 3.5rem);
+  }
+  @media (min-width: 900px) {
+    .band__inner {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 4rem;
+    }
+  }
+  .band__title {
+    max-width: 30rem;
+    font-family: var(--display);
+    font-stretch: 100%;
+    font-weight: 600;
+    font-size: clamp(1.25rem, 1rem + 0.9vw, 1.7rem);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+  .band__call {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    padding: 1rem 1.5rem 1rem 1rem;
+    background: var(--ink);
+    color: #fff;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
+    transition: background 0.4s;
+  }
+  .band__call:hover {
+    background: #000;
+  }
+  .band__call-icon {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    flex: none;
+    background: var(--yellow);
+    color: var(--ink);
+  }
+  .band__call-icon :global(svg) {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+  .band__call-text {
+    display: grid;
+  }
+  .band__call-text small {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--yellow);
+  }
+  .band__call-text strong {
+    font-family: var(--display);
+    font-stretch: 85%;
+    font-weight: 750;
+    font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.25rem);
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .band__call :global(.band__call-arrow) {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-left: auto;
+    color: var(--yellow);
+    transition: transform 0.5s var(--ease-out);
+  }
+  .band__call:hover :global(.band__call-arrow) {
+    transform: translateX(4px) rotate(-45deg);
+  }
+</style>

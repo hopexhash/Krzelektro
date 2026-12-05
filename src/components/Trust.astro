@@ -3,26 +3,27 @@ import Icon from './Icon.astro';
 import { trustItems } from '../config/content';
 ---
 <section class="trust section" id="vertrouwen" aria-labelledby="trust-title">
-  <div class="container trust__grid">
-    <div class="trust__intro">
-      <p class="eyebrow" data-reveal><span class="eyebrow__nr">01</span>Waarom KRZ</p>
+  <div class="container">
+    <div class="trust__head">
+      <p class="tag" data-reveal>Waarom <b>KRZ</b></p>
       <h2 id="trust-title" class="h2 trust__title" data-split>
-        Elektrotechniek met zorg, van eerste vraag tot oplevering.
+        Elektra moet gewoon <span class="hl">werken.</span>
       </h2>
       <p class="lead trust__lead" data-reveal>
-        Elektra moet gewoon werken: veilig, betrouwbaar en zonder gedoe. Daarom combineren wij vakkennis met
-        heldere communicatie en een nette uitvoering.
+        Veilig, betrouwbaar en zonder gedoe. Daarom combineren wij vakkennis met heldere communicatie en een nette
+        uitvoering, van eerste vraag tot oplevering.
       </p>
     </div>
 
-    <ul class="trust__list" data-stagger>
+    <ul class="trust__sheet">
       {trustItems.map((item, i) => (
-        <li class="trust__item" data-reveal>
-          <span class="trust__idx">0{i + 1}</span>
-          <span class="trust__icon"><Icon name={item.icon} /></span>
-          <h3 class="trust__h3">{item.title}</h3>
+        <li class="trust__cell current-edge" data-reveal>
+          <div class="trust__top">
+            <span class="trust__code">W—0{i + 1}</span>
+            <span class="trust__icon"><Icon name={item.icon} /></span>
+          </div>
+          <h3 class="h3 trust__h3">{item.title}</h3>
           <p>{item.text}</p>
-          <span class="trust__glow" aria-hidden="true"></span>
         </li>
       ))}
     </ul>
@@ -30,154 +31,125 @@ import { trustItems } from '../config/content';
 </section>
 
 <style>
-  .trust {
-    background: var(--bg-2);
-  }
-  .trust__grid {
+  .trust__head {
     display: grid;
-    gap: clamp(3rem, 2rem + 4vw, 5rem);
-  }
-  @media (min-width: 1080px) {
-    .trust__grid {
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-      gap: 6rem;
-      align-items: start;
-    }
-    .trust__intro {
-      position: sticky;
-      top: calc(var(--header-h) + 3rem);
-    }
+    gap: 1.5rem;
+    margin-bottom: clamp(3rem, 2rem + 4vw, 5.5rem);
   }
   .trust__title {
-    margin-top: 1.5rem;
+    max-width: 15ch;
   }
   .trust__lead {
-    margin-top: 1.75rem;
-    max-width: 30rem;
+    max-width: 34rem;
   }
-  .trust__list {
+  @media (min-width: 1000px) {
+    .trust__head {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+      align-items: end;
+      column-gap: 4rem;
+    }
+    .trust__head .tag {
+      grid-column: 1 / -1;
+    }
+    .trust__lead {
+      padding-bottom: 0.6rem;
+    }
+  }
+
+  /* Specificatieblad met haarlijnen */
+  .trust__sheet {
     display: grid;
-    gap: 1rem;
     list-style: none;
     padding: 0;
+    border-top: 1px solid var(--fg);
   }
   @media (min-width: 640px) {
-    .trust__list {
+    .trust__sheet {
       grid-template-columns: 1fr 1fr;
     }
-
   }
-  .trust__item {
+  @media (min-width: 1080px) {
+    .trust__sheet {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .trust__cell {
     position: relative;
-    padding: clamp(1.6rem, 1.2rem + 1vw, 2.25rem);
-    border-radius: var(--radius);
-    background: var(--surface);
-    box-shadow: inset 0 0 0 1px var(--line);
-    overflow: hidden;
-    isolation: isolate;
-    transition:
-      box-shadow 0.5s var(--ease-out),
-      translate 0.5s var(--ease-out);
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    padding: 1.75rem 1.5rem 2rem;
+    border-bottom: 1px solid var(--line);
+    transition: background 0.5s var(--ease-out);
   }
-  .trust__item:hover {
-    box-shadow: inset 0 0 0 1px var(--line), var(--shadow);
-    translate: 0 -4px;
+  @media (min-width: 640px) {
+    .trust__cell + .trust__cell {
+      border-left: 1px solid var(--line);
+    }
+    .trust__cell:nth-child(3) {
+      border-left: 0;
+    }
   }
-  .trust__idx {
-    position: absolute;
-    top: 1.5rem;
-    right: 1.6rem;
+  @media (min-width: 1080px) {
+    .trust__cell:nth-child(3) {
+      border-left: 1px solid var(--line);
+    }
+    .trust__cell {
+      min-height: 21rem;
+    }
+  }
+  @media (max-width: 639px) {
+    .trust__top {
+      padding-bottom: 1.25rem;
+    }
+    .trust__cell {
+      padding: 1.5rem 0.25rem 1.75rem;
+    }
+  }
+  .trust__cell:hover {
+    background: var(--paper);
+  }
+  .trust__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: auto;
+    padding-bottom: 2.5rem;
+  }
+  .trust__code {
     font-family: var(--mono);
-    font-size: 0.75rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
     color: var(--muted);
   }
   .trust__icon {
     display: grid;
     place-items: center;
-    width: 3.5rem;
-    height: 3.5rem;
-    margin-bottom: clamp(2.5rem, 2rem + 2vw, 4rem);
-    border-radius: 16px;
-    background: var(--yellow-tint);
-    color: var(--ink);
-    box-shadow: inset 0 0 0 1px rgb(245 177 0 / 0.4);
-    transition:
-      background 0.5s var(--ease-out),
-      transform 0.6s var(--ease-out);
+    width: 3rem;
+    height: 3rem;
+    color: var(--fg);
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: background 0.4s, color 0.4s, box-shadow 0.4s;
   }
   .trust__icon :global(svg) {
-    width: 1.6rem;
-    height: 1.6rem;
+    width: 1.4rem;
+    height: 1.4rem;
   }
-  .trust__item:hover .trust__icon {
+  .trust__cell:hover .trust__icon {
     background: var(--yellow);
-    color: var(--on-yellow);
-    transform: rotate(-6deg) scale(1.05);
+    color: var(--ink);
+    box-shadow: none;
   }
-  .trust__h3 {
-    font-size: var(--fs-h3);
-    letter-spacing: -0.03em;
-    line-height: 1.15;
-  }
-  .trust__item p {
-    margin-top: 0.75rem;
+  .trust__cell p {
     color: var(--muted);
     font-size: var(--fs-small);
-    line-height: 1.6;
   }
-  @media (max-width: 639px) {
-    .trust__item {
-      display: grid;
-      grid-template-columns: 3rem 1fr;
-      column-gap: 1rem;
-      align-items: center;
-      padding: 1.4rem 1.4rem 1.5rem;
-    }
-    .trust__icon {
-      width: 3rem;
-      height: 3rem;
-      margin-bottom: 0;
-      border-radius: 14px;
-    }
-    .trust__icon :global(svg) {
-      width: 1.4rem;
-      height: 1.4rem;
-    }
-    .trust__h3 {
-      padding-right: 1.75rem;
-    }
-    .trust__item p {
-      grid-column: 1 / -1;
-      margin-top: 0.9rem;
-    }
-    .trust__idx {
-      top: 1.1rem;
-      right: 1.2rem;
-    }
-  }
-  .trust__glow {
-    position: absolute;
-    right: -30%;
-    bottom: -60%;
-    z-index: -1;
-    width: 80%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgb(245 177 0 / 0.35), transparent 65%);
-    opacity: 0;
-    transition: opacity 0.6s var(--ease-out);
-  }
-  .trust__item:hover .trust__glow {
-    opacity: 1;
-  }
-
-  /* draw-on icons */
-  :global(.motion) .trust__item :global(.draw) {
+  :global(.motion) .trust__cell :global(.draw) {
     stroke-dasharray: 80;
     stroke-dashoffset: 80;
     transition: stroke-dashoffset 1.4s var(--ease-out) 0.35s;
   }
-  :global(.motion) .trust__item.is-in :global(.draw) {
+  :global(.motion) .trust__cell:global(.is-in) :global(.draw) {
     stroke-dashoffset: 0;
   }
 </style>

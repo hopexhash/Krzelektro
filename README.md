@@ -4,7 +4,7 @@ Premium website (licht, met een donkere "licht uit"-modus) voor **KRZ Elektrotec
 Gebouwd voor één doel: bezoekers vertrouwen geven en laten **bellen**.
 
 - **Astro 5** (statische output, zero-JS by default), **GSAP** (ScrollTrigger + SplitText) en **Lenis** voor motion
-- Zelf-gehoste **Geist** en **Geist Mono** (geen externe font-requests)
+- Zelf-gehoste **Archivo** (variabele breedte, voor de smalle kapitalen), **Manrope** (tekst) en **JetBrains Mono** (technische labels); geen externe font-requests
 - Geoptimaliseerde afbeeldingen (AVIF/WebP, responsive `srcset`) via `astro:assets`
 - Volledig Nederlandstalig, met SEO-basis: meta, Open Graph, canonical, `sitemap.xml`, `robots.txt`, JSON-LD (`Electrician`, `WebSite`, diensten)
 - Toegankelijk: semantische HTML, skip-link, toetsenbordnavigatie, focus-states, AA-contrast, `prefers-reduced-motion`
@@ -97,11 +97,27 @@ Pagina's worden als `pagina.html` gebouwd (`/privacyverklaring` → `privacyverk
 
 ## Licht uit (donkere modus)
 
-Klik op de bliksemschicht in de hero-kop: die werkt als lichtschakelaar en schuift naar links, waarna het donkere thema zich vloeiend vanuit de schakelaar verspreidt. Nog een klik schuift hem terug en zet het licht weer aan. De keuze wordt onthouden in de browser.
+Klik op de lichtschakelaar (bliksem) rechtsboven in de navigatie: de knop schuift om, waarna het donkere thema zich vloeiend vanuit de schakelaar verspreidt. Nog een klik schuift hem terug en zet het licht weer aan. De keuze wordt onthouden in de browser.
 
 - Kleuren: `html[data-theme='dark']` in `src/styles/global.css` (tokens zoals `--bg`, `--ink`, `--surface`, `--dark`, `--on-yellow`)
 - Logica: `src/scripts/theme.ts`. Het thema wordt vóór de eerste paint toegepast in `Base.astro` (geen flits)
 - Met `prefers-reduced-motion` wisselt het thema direct, zonder animatie
+
+## Designsysteem "Spanning"
+
+Een eigen beeldtaal rond elektriciteit, los van andere projecten:
+
+- **Typografie:** grote, smalle kapitalen (Archivo 72% breedte) met technische labels in mono.
+- **Vormen:** rechte hoeken en schuine snedes in de hoek van de KRZ-bliksem (knoppen, beelden, panelen).
+- **Toon:** de pagina is licht, maar vloeit tijdens het scrollen naar zwart bij *Diensten* en *Werkwijze* en daarna weer terug naar wit. Alle kleuren mengen met één variabele `--tone` (zie `global.css`). Zonder animaties krijgen die secties gewoon een zwarte achtergrond.
+- **Stroom als beweging:**
+  - een openingsanimatie (één keer per bezoek, overslaanbaar), waarin een stroomstoot het KRZ-symbool laat oplichten;
+  - een bliksem die in de kop inslaat;
+  - stroombanen met lichtpulsen in de hero;
+  - een stroomdraad links die meeloopt met het scrollen;
+  - een bliksempad door de werkwijze-stappen;
+  - stroom over randen en knoppen bij hover.
+- **Toegankelijkheid:** met *prefers-reduced-motion* staat alles stil en is alle inhoud direct zichtbaar. Er zijn geen snelle of felle flitsen.
 
 ## Motion & performance
 

@@ -1,13 +1,16 @@
 ---
-import '@fontsource-variable/geist/wght.css';
-import '@fontsource/geist-mono/500.css';
-import '@fontsource/geist-mono/600.css';
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/manrope/wght.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '@fontsource/jetbrains-mono/600.css';
 import '../styles/global.css';
-import geistWoff2 from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import archivoWoff2 from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import manropeWoff2 from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
 
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import MobileCallBar from '../components/MobileCallBar.astro';
+import Intro from '../components/Intro.astro';
 import { site, hasPhone, hasEmail, hasAddress } from '../config/site';
 
 interface Props {
@@ -18,9 +21,11 @@ interface Props {
   noindex?: boolean;
   /** Extra JSON-LD objecten */
   schema?: Record<string, unknown>[];
+  /** Openingsanimatie (alleen homepage) */
+  intro?: boolean;
 }
 
-const { title, description, path = Astro.url.pathname, noindex = false, schema = [] } = Astro.props;
+const { title, description, path = Astro.url.pathname, noindex = false, schema = [], intro = false } = Astro.props;
 const base = site.url.replace(/\/$/, '');
 const canonical = base + (path === '/' ? '/' : path.replace(/\/$/, ''));
 const ogImage = `${base}/og-image.jpg`;
@@ -95,7 +100,8 @@ const jsonLd = [business, website, ...schema];
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="preload" href={geistWoff2} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={archivoWoff2} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={manropeWoff2} as="font" type="font/woff2" crossorigin />
 
     <!-- Open Graph / social -->
     <meta property="og:type" content="website" />
@@ -116,7 +122,7 @@ const jsonLd = [business, website, ...schema];
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
     <!-- Motion gate: alleen animatie-beginstanden als JS werkt én de gebruiker beweging toestaat -->
-    <script is:inline>
+    <script is:inline data-intro={intro ? '1' : '0'}>
       (function () {
         var d = document.documentElement;
         d.classList.add('js');
@@ -124,18 +130,26 @@ const jsonLd = [business, website, ...schema];
         try {
           if (localStorage.getItem('krz-theme') === 'dark') d.setAttribute('data-theme', 'dark');
         } catch (e) {}
-        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          d.classList.add('motion');
+          // Openingsanimatie: één keer per bezoek, alleen op pagina's die hem aanbieden
+          try {
+            if (document.currentScript.dataset.intro === '1' && !sessionStorage.getItem('krz-intro')) d.classList.add('intro');
+          } catch (e) {}
+        }
         // Vangnet: toon altijd alle inhoud als scripts niet laden
         setTimeout(function () {
-          if (!d.classList.contains('motion-ready')) d.classList.remove('motion');
+          if (!d.classList.contains('motion-ready')) d.classList.remove('motion', 'intro');
         }, 3500);
       })();
     </script>
   </head>
   <body>
     <a href="#main" class="skip-link">Direct naar de inhoud</a>
+    {intro && <Intro />}
     <Header />
     <main id="main">
+      <div class="wire" aria-hidden="true"><span class="wire__fill" data-wire></span></div>
       <slot />
     </main>
     <Footer />

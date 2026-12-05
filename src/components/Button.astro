@@ -13,7 +13,7 @@ const classes = ['btn', variant !== 'dark' && `btn--${variant}`, size === 'sm' &
   .filter(Boolean)
   .join(' ');
 ---
-<a href={href} class={classes} data-magnetic {...rest}>
+<a href={href} class={classes} {...rest}>
   <span class="btn__label"><slot /></span>
   <span class="btn__icon"><Icon name={icon} /></span>
 </a>
