@@ -551,15 +551,26 @@ p {
 }
 
 /* ── Motion initial states (only when JS + motion allowed) ─────────────── */
-.motion [data-reveal] {
+.motion [data-reveal]:not(.is-in) {
   opacity: 0;
   transform: translateY(36px);
+}
+.motion [data-step]:not(.is-in) {
+  opacity: 0;
+  transform: translateY(40px);
 }
 .motion [data-split] {
   visibility: hidden;
 }
-.motion .mark[data-mark] {
-  --mark-scale: 0;
+/* Regelmaskers voor koppen die regel voor regel binnenkomen (motion.ts) */
+.split-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.split-line-in {
+  display: inline-block;
 }
 
 @media (prefers-reduced-motion: reduce) {

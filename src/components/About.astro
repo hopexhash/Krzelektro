@@ -236,7 +236,7 @@ const values = [
     margin-top: 2.5rem;
   }
 
-  :global(.motion) [data-clip-reveal] {
+  :global(.motion) [data-clip-reveal]:not(:global(.is-in)) {
     clip-path: inset(100% 0 0 0 round var(--radius-lg));
   }
 </style>
