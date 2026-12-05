@@ -22,24 +22,14 @@ if (root.classList.contains('motion')) {
   proc?.setProgress(1);
 }
 
-// Foto's verder op de pagina ruim vóór ze in beeld komen laden (ruim een schermhoogte
-// vooruit), zodat ze er staan wanneer de bezoeker ernaartoe scrolt, zonder de eerste
-// paginalading te belasten.
-const warm = () => {
-  const lazy = [...document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]')];
-  if (!('IntersectionObserver' in window) || !lazy.length) return;
-  const io = new IntersectionObserver(
-    (entries) =>
-      entries.forEach((e) => {
-        if (!e.isIntersecting) return;
-        const img = e.target as HTMLImageElement;
-        img.loading = 'eager';
-        io.unobserve(img);
-      }),
-    { rootMargin: '120% 0px' },
-  );
-  lazy.forEach((img) => io.observe(img));
-};
-// Pas na het laden starten: de eerste weergave (hero-foto, lettertypes) gaat altijd voor.
-if (document.readyState === 'complete') warm();
-else addEventListener('load', warm, { once: true });
+// Foto's verder op de pagina direct na het laden op de achtergrond ophalen, zodat ze er
+// al staan wanneer de bezoeker ernaartoe scrolt (Safari laadt "lazy" pas heel laat).
+// Pas na het laden: de eerste weergave (hero-foto, lettertypes) gaat altijd voor.
+const warm = () =>
+  document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => {
+    img.loading = 'eager';
+  });
+const idle = (cb: () => void) =>
+  'requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 800 }) : setTimeout(cb, 200);
+if (document.readyState === 'complete') idle(warm);
+else addEventListener('load', () => idle(warm), { once: true });

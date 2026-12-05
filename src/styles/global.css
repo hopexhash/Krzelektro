@@ -566,8 +566,9 @@ p {
 .split-line {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.1em;
-  margin-bottom: -0.1em;
+  /* ruimte voor onderstokken (g, j, p) bij krappe regelhoogte */
+  padding-bottom: 0.24em;
+  margin-bottom: -0.24em;
 }
 .split-line-in {
   display: inline-block;

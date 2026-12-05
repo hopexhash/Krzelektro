@@ -16,13 +16,15 @@ import { telHref, phoneLabel, hasPhone } from '../config/site';
 <style>
   .callbar {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    /* Zwevend, niet tegen de schermrand: Safari (iOS) vult anders het gebied achter
+       een vaste balk aan de onderrand op, waardoor tekst erachter wegvalt. */
+    left: 0.85rem;
+    right: 0.85rem;
+    bottom: max(0.85rem, env(safe-area-inset-bottom));
     z-index: 80;
-    padding: 0 0.85rem max(0.85rem, env(safe-area-inset-bottom));
+    padding: 0;
     pointer-events: none;
-    transform: translateY(130%);
+    transform: translateY(calc(100% + 3rem));
     transition: transform 0.6s var(--ease-out);
   }
   .callbar.is-visible {

@@ -105,8 +105,7 @@ const values = [
 
   .about__visual {
     position: relative;
-    padding-right: 18%;
-    padding-bottom: 14%;
+    padding-bottom: 24%;
   }
   .about__img {
     position: relative;
@@ -128,18 +127,19 @@ const values = [
   }
   .about__img--small {
     position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 52%;
+    /* rechterkant van de foto valt precies gelijk met de grote foto; de rand in
+       achtergrondkleur is alleen zichtbaar waar hij over de grote foto ligt */
+    right: -8px;
+    bottom: -8px;
+    width: calc(46% + 16px);
     aspect-ratio: 1;
     border: 8px solid var(--bg);
     border-radius: calc(var(--radius-lg) + 8px);
-    box-shadow: var(--shadow-lg);
   }
   .about__tag {
     position: absolute;
     left: 1rem;
-    bottom: 22%;
+    top: 1rem;
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -155,6 +155,7 @@ const values = [
   @media (min-width: 1080px) {
     .about__tag {
       left: 1.5rem;
+      top: 1.5rem;
     }
   }
   .about__tag-icon {

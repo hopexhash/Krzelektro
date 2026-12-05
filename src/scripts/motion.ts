@@ -141,12 +141,16 @@ function initSplits() {
           fill: 'backwards',
         }),
       );
-      // Daarna de oorspronkelijke opmaak terug, zodat de kop weer vrij meeschaalt
-      Promise.all(anims.map((a) => a.finished))
-        .then(() => {
-          el.innerHTML = s.html;
-        })
-        .catch(() => undefined);
+      // Daarna de oorspronkelijke opmaak terug, zodat de kop weer vrij meeschaalt.
+      // Met een tijdslimiet als vangnet, mocht een browser het einde niet melden.
+      let restored = false;
+      const restore = () => {
+        if (restored) return;
+        restored = true;
+        el.innerHTML = s.html;
+      };
+      Promise.all(anims.map((a) => a.finished)).then(restore, restore);
+      setTimeout(restore, 1200 + anims.length * 100 + 300);
     }),
   );
 }
