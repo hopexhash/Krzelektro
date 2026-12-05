@@ -120,6 +120,12 @@ const jsonLd = [business, website, ...schema];
       (function () {
         var d = document.documentElement;
         d.classList.add('js');
+        // Vernieuwen = altijd terug naar boven (geen onthouden scrollpositie, geen #anker)
+        try {
+          if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+          var nav = performance.getEntriesByType('navigation')[0];
+          if (nav && nav.type === 'reload' && location.hash) history.replaceState(null, '', location.pathname + location.search);
+        } catch (e) {}
         // Thema ("licht uit") vóór de eerste paint toepassen, zonder flits
         try {
           if (localStorage.getItem('krz-theme') === 'dark') d.setAttribute('data-theme', 'dark');

@@ -130,7 +130,8 @@ export function initNav() {
       if (select) select.value = service;
     }
     scrollToImpl(target);
-    history.replaceState(null, '', id === 'top' ? location.pathname : `#${id}`);
+    // geen #anker in de adresbalk, zodat vernieuwen altijd bovenaan begint
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   });
 
   /* ── Scroll-spy + sliding indicator ── */
