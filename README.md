@@ -73,7 +73,7 @@ De themakleuren (`--yellow`, `--orange`, `--grad` in `src/styles/global.css`) zi
 
 ## Foto's
 
-De beelden in `src/assets/images/` komen van [Unsplash](https://unsplash.com/license) (gratis commercieel te gebruiken, geen naamsvermelding verplicht). Ze zijn gekozen omdat ze echt over elektrotechniek gaan. **Eigen projectfoto's werken nog beter voor vertrouwen:** vervang een bestand met dezelfde naam, of pas de imports aan in `src/config/content.ts`, `Hero.astro` en `About.astro`. Astro optimaliseert ze automatisch.
+De beelden in `src/assets/images/` komen van [Unsplash](https://unsplash.com/license) (gratis commercieel te gebruiken, geen naamsvermelding verplicht). Uitzondering: `hero-elektricien.jpg` en `elektricien-storing.jpg` zijn met AI gegenereerde illustratiefoto's met het KRZ-logo op het shirt; dit zijn geen echte medewerkers. **Eigen projectfoto's werken nog beter voor vertrouwen:** vervang een bestand met dezelfde naam, of pas de imports aan in `src/config/content.ts`, `Hero.astro` en `About.astro`. Astro optimaliseert ze automatisch.
 
 ## Structuur
 

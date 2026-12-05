@@ -12,7 +12,7 @@ import woningAvond from '../assets/images/woning-avond.jpg';
 import groepenkastDetail from '../assets/images/groepenkast-detail.jpg';
 import groepenkastBekabeling from '../assets/images/groepenkast-bekabeling.jpg';
 import verlichtingKeuken from '../assets/images/verlichting-keuken.jpg';
-import elektricienMeterkast from '../assets/images/elektricien-meterkast.jpg';
+import elektricienMeterkast from '../assets/images/elektricien-storing.jpg';
 import renovatieRuimte from '../assets/images/renovatie-ruimte.jpg';
 import bouwplaats from '../assets/images/bouwplaats.jpg';
 
@@ -50,8 +50,8 @@ export const services = [
     title: 'Storing & onderhoud',
     short: 'Valt de stroom uit of slaat een groep steeds door? Wij zoeken de oorzaak en lossen het op.',
     image: elektricienMeterkast,
-    alt: 'Elektricien controleert een meterkast op storingen',
-    position: '40% 40%',
+    alt: 'Elektricien van KRZ Elektrotechniek meet een groepenkast door op storingen',
+    position: '50% 18%',
   },
   {
     slug: 'renovatie',
