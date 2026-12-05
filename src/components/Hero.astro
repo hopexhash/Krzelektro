@@ -351,24 +351,26 @@ const assurances = ['Eerlijk advies', 'Heldere afspraken', 'Nette oplevering'];
 
   .hero__badge {
     position: absolute;
-    bottom: -1.6rem;
-    right: 1rem;
+    /* mobiel/tablet: compact in de hoek rechtsboven, binnen de foto */
+    top: 0.85rem;
+    right: 0.85rem;
     z-index: 2;
     display: grid;
     place-items: center;
-    width: clamp(96px, 7vw + 40px, 128px);
+    width: 92px;
     aspect-ratio: 1;
     border-radius: 50%;
     background: var(--yellow);
     color: var(--on-yellow);
-    box-shadow: var(--shadow-yellow), 0 0 0 6px var(--bg);
+    box-shadow: 0 10px 24px -8px rgb(21 21 21 / 0.35), 0 0 0 4px rgb(255 255 255 / 0.75);
     transition: transform 0.6s var(--ease-out);
   }
   @media (min-width: 1080px) {
     .hero__badge {
       top: -1.75rem;
-      bottom: auto;
       right: 1.25rem;
+      width: clamp(96px, 7vw + 40px, 128px);
+      box-shadow: var(--shadow-yellow), 0 0 0 6px var(--bg);
     }
   }
   @media (min-width: 1440px) {
