@@ -8,253 +8,391 @@ const socials = Object.entries(site.socials).filter(([, url]) => url);
 ---
 <footer class="ftr" aria-labelledby="ftr-title">
   <h2 id="ftr-title" class="sr-only">Footer</h2>
+  <div class="ftr__glow" aria-hidden="true"></div>
+
   <div class="container">
+    <!-- Afsluitende oproep -->
     <div class="ftr__cta" data-reveal>
-      <p class="ftr__cta-title">
-        Klaar om uw klus te bespreken? <span class="ftr__cta-accent">Bel ons direct.</span>
-      </p>
-      <a href={telHref} class="ftr__cta-btn" data-magnetic data-call="footer">
-        <span class="ftr__cta-icon"><Icon name="phone" /></span>
-        <span>{hasPhone ? phoneLabel : 'Bel ons direct'}</span>
-      </a>
+      <div class="ftr__cta-text">
+        <p class="ftr__eyebrow"><span></span>Direct contact</p>
+        <p class="ftr__cta-title">Klaar om uw klus te <span class="ftr__accent">bespreken?</span></p>
+        <p class="ftr__cta-sub">Bel ons, dan denken we direct met u mee. Liever schriftelijk? Stuur een aanvraag.</p>
+      </div>
+      <div class="ftr__cta-actions">
+        <a href={telHref} class="ftr__call" data-call="footer">
+          <span class="ftr__call-icon"><Icon name="phone" /></span>
+          <span class="ftr__call-text">
+            <small>Bel ons direct</small>
+            <strong>{hasPhone ? phoneLabel : 'Bel ons'}</strong>
+          </span>
+        </a>
+        <a href="/#contact" class="ftr__mail">
+          Stuur een aanvraag <Icon name="arrow" />
+        </a>
+      </div>
     </div>
 
-    <div class="ftr__cols">
+    <!-- Kolommen -->
+    <div class="ftr__grid">
       <div class="ftr__brand">
         <a href="/#top" class="ftr__logo" aria-label={`${site.name} — naar de homepage`}><Logo /></a>
-        <p>
-          {site.name}: {site.tagline.charAt(0).toLowerCase() + site.tagline.slice(1)}. Vakkundig, veilig en met
-          persoonlijk contact.
-        </p>
+        <p>Vakkundig, veilig en met persoonlijk contact. Voor woning en bedrijf.</p>
+        <ul class="ftr__contact">
+          <li>
+            <a href={telHref} data-call="footer-list"><span class="ftr__ic"><Icon name="phone" /></span>{hasPhone ? phoneLabel : 'Bel ons direct'}</a>
+          </li>
+          {hasEmail && (
+            <li><a href={mailHref}><span class="ftr__ic"><Icon name="mail" /></span>{site.email}</a></li>
+          )}
+          {hasAddress && (
+            <li><span class="ftr__ic"><Icon name="pin" /></span>{site.address.street}, {site.address.postalCode} {site.address.city}</li>
+          )}
+          {site.hours && (
+            <li><span class="ftr__ic"><Icon name="clock" /></span>{site.hours}</li>
+          )}
+        </ul>
       </div>
 
       <nav class="ftr__col" aria-label="Footer navigatie">
         <h3>Navigatie</h3>
         <ul>
-          {navItems.map((n) => <li><a href={n.href} class="link">{n.label}</a></li>)}
+          {navItems.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
         </ul>
       </nav>
 
       <div class="ftr__col">
         <h3>Diensten</h3>
         <ul>
-          {services.map((s) => <li><a href="/#diensten" class="link">{s.title}</a></li>)}
+          {services.map((s) => <li><a href="/#diensten">{s.title}</a></li>)}
         </ul>
-      </div>
-
-      <div class="ftr__col">
-        <h3>Contact</h3>
-        <ul>
-          <li><a href={telHref} class="link" data-call="footer-list">{hasPhone ? phoneLabel : 'Bel ons direct'}</a></li>
-          {hasEmail && <li><a href={mailHref} class="link">{site.email}</a></li>}
-          {hasAddress && <li>{site.address.street}<br />{site.address.postalCode} {site.address.city}</li>}
-          {site.hours && <li>{site.hours}</li>}
-          <li><a href="/#contact" class="link">Contactformulier</a></li>
-        </ul>
-        {socials.length > 0 && (
-          <ul class="ftr__socials">
-            {socials.map(([name, url]) => (
-              <li><a href={url} class="link" rel="noopener" target="_blank">{name.charAt(0).toUpperCase() + name.slice(1)}</a></li>
-            ))}
-          </ul>
-        )}
       </div>
     </div>
 
-    <div class="ftr__word" aria-hidden="true">
-      <span>KRZ</span>
-      <Logo variant="mark" class="ftr__word-mark" title="" />
-    </div>
-
+    <!-- Onderbalk -->
     <div class="ftr__bottom">
-      <p>© {year} {site.name}. Alle rechten voorbehouden.</p>
+      <p>© {year} {site.name}</p>
       <ul>
         {site.kvk && <li>KvK {site.kvk}</li>}
         {site.btw && <li>Btw {site.btw}</li>}
-        <li><a href="/privacyverklaring" class="link">Privacyverklaring</a></li>
-        {site.termsUrl && <li><a href={site.termsUrl} class="link">Algemene voorwaarden</a></li>}
+        <li><a href="/privacyverklaring">Privacyverklaring</a></li>
+        {site.termsUrl && <li><a href={site.termsUrl}>Algemene voorwaarden</a></li>}
+        {socials.map(([name, url]) => (
+          <li><a href={url} rel="noopener" target="_blank">{name.charAt(0).toUpperCase() + name.slice(1)}</a></li>
+        ))}
       </ul>
+      <a href="/#top" class="ftr__top" aria-label="Terug naar boven">
+        <span>Naar boven</span>
+        <span class="ftr__top-icon"><Icon name="arrow" /></span>
+      </a>
     </div>
   </div>
 </footer>
 
 <style>
-  /* Donkere footer: altijd donker, ook in de lichte weergave */
   .ftr {
-    --ink: #f3f2ee;
+    --ink: #f4f3ef;
     --ink-2: #cfcec8;
-    --muted: #9b9a94;
-    --line: rgb(255 255 255 / 0.08);
-    --line-2: rgb(255 255 255 / 0.12);
+    --muted: #8f8e88;
+    --gold-text: #f5b100;
     position: relative;
-    padding-top: clamp(4rem, 3rem + 4vw, 7rem);
+    padding-top: clamp(3rem, 2rem + 4vw, 6rem);
     padding-bottom: 2rem;
-    background:
-      radial-gradient(60rem 30rem at 85% 0%, rgb(245 177 0 / 0.1), transparent 60%),
-      #121212;
+    background: #111111;
     color: var(--ink);
     overflow: hidden;
+    isolation: isolate;
   }
-  .ftr::before {
-    content: '';
+  .ftr__glow {
     position: absolute;
-    inset: 0 0 auto;
-    height: 4px;
-    background: var(--grad);
-  }
-  .ftr__cta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 2rem;
-    padding-bottom: clamp(3rem, 2rem + 3vw, 5rem);
-    border-bottom: 1px solid var(--line-2);
-  }
-  .ftr__cta-title {
-    max-width: 44rem;
-    font-size: clamp(2rem, 1.2rem + 3vw, 4rem);
-    font-weight: 600;
-    letter-spacing: -0.05em;
-    line-height: 1;
-    text-wrap: balance;
-  }
-  .ftr__cta-accent {
-    color: var(--muted);
-  }
-  .ftr__cta-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.6rem 2rem 0.6rem 0.6rem;
-    border-radius: 999px;
-    background: var(--yellow);
-    color: var(--on-yellow);
-    font-size: clamp(1.1rem, 1rem + 0.5vw, 1.4rem);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    box-shadow: var(--shadow-yellow);
-    transition:
-      background 0.4s var(--ease-out),
-      color 0.4s var(--ease-out);
-  }
-  .ftr__cta-btn:hover {
-    background: var(--dark);
-    color: #fff;
-  }
-  .ftr__cta-icon {
-    display: grid;
-    place-items: center;
-    width: 3.75rem;
-    height: 3.75rem;
+    z-index: -1;
+    top: -18rem;
+    right: -12rem;
+    width: 46rem;
+    aspect-ratio: 1;
     border-radius: 50%;
-    background: var(--dark);
-    color: var(--yellow);
-    transition: background 0.4s, color 0.4s;
-  }
-  .ftr__cta-btn:hover .ftr__cta-icon {
-    background: var(--yellow);
-    color: var(--on-yellow);
-  }
-  .ftr__cta-btn:hover .ftr__cta-icon :global(svg) {
-    animation: ring 0.9s var(--ease-out);
-  }
-  .ftr__cta-icon :global(svg) {
-    width: 1.35rem;
-    height: 1.35rem;
+    background: radial-gradient(circle, rgb(245 177 0 / 0.16), transparent 62%);
+    pointer-events: none;
   }
 
-  .ftr__cols {
+  /* ── Oproep ── */
+  .ftr__cta {
     display: grid;
-    gap: 2.5rem 2rem;
-    padding-block: clamp(3rem, 2rem + 3vw, 4.5rem);
+    gap: 2rem;
+    padding: clamp(1.75rem, 1rem + 3vw, 3.5rem);
+    border-radius: clamp(22px, 1rem + 1vw, 32px);
+    background:
+      radial-gradient(28rem 18rem at 100% 100%, rgb(242 140 0 / 0.38), transparent 70%),
+      linear-gradient(160deg, #1f1e1b, #171716);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
   }
-  @media (min-width: 640px) {
-    .ftr__cols {
-      grid-template-columns: 1fr 1fr;
+  @media (min-width: 900px) {
+    .ftr__cta {
+      grid-template-columns: minmax(0, 1.25fr) auto;
+      align-items: center;
+      gap: 3rem;
     }
   }
-  @media (min-width: 1000px) {
-    .ftr__cols {
-      grid-template-columns: 1.5fr 1fr 1.2fr 1.2fr;
+  .ftr__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--yellow);
+  }
+  .ftr__eyebrow span {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--yellow);
+    box-shadow: 0 0 0 4px rgb(245 177 0 / 0.18);
+  }
+  .ftr__cta-title {
+    margin-top: 0.9rem;
+    max-width: 18ch;
+    font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3.4rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
+  .ftr__accent {
+    background: linear-gradient(100deg, #ffc629, #f29a00 60%, #e07800);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .ftr__cta-sub {
+    margin-top: 0.9rem;
+    max-width: 30rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .ftr__cta-actions {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .ftr__call {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.6rem 1.75rem 0.6rem 0.6rem;
+    border-radius: 999px;
+    background: var(--yellow);
+    color: #151515;
+    box-shadow: 0 14px 34px -14px rgb(245 177 0 / 0.7);
+    transition: transform 0.4s var(--ease-out), background 0.3s;
+  }
+  .ftr__call:hover {
+    transform: translateY(-2px);
+    background: #ffc21a;
+  }
+  .ftr__call-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    background: #151515;
+    color: var(--yellow);
+  }
+  .ftr__call-icon :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .ftr__call-text {
+    display: grid;
+    line-height: 1.2;
+  }
+  .ftr__call-text small {
+    font-size: 0.78rem;
+    font-weight: 500;
+    opacity: 0.75;
+  }
+  .ftr__call-text strong {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .ftr__mail {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.95rem 1.5rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+  .ftr__mail:hover {
+    background: rgb(255 255 255 / 0.06);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+  }
+  .ftr__mail :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  /* ── Kolommen ── */
+  .ftr__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem 1.5rem;
+    padding-block: clamp(3rem, 2rem + 3vw, 4.5rem);
+  }
+  .ftr__brand {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 900px) {
+    .ftr__grid {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 1fr);
       gap: 3rem;
+    }
+    .ftr__brand {
+      grid-column: auto;
     }
   }
   .ftr__logo {
     display: inline-block;
   }
   .ftr__logo :global(.krz-logo) {
-    width: 260px;
+    width: 250px;
     max-width: 100%;
   }
-  .ftr__brand p {
+  .ftr__brand > p {
     max-width: 22rem;
-    margin-top: 1.25rem;
+    margin-top: 1rem;
     color: var(--muted);
-    font-size: var(--fs-small);
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+  .ftr__contact {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.95rem;
+  }
+  .ftr__contact li,
+  .ftr__contact a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .ftr__contact a {
+    font-weight: 500;
+    transition: color 0.3s;
+  }
+  .ftr__contact a:hover {
+    color: var(--yellow);
+  }
+  .ftr__ic {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.06);
+    color: var(--yellow);
+  }
+  .ftr__ic :global(svg) {
+    width: 1rem;
+    height: 1rem;
   }
   .ftr__col h3 {
     margin-bottom: 1.1rem;
-    font-family: var(--mono);
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     font-weight: 500;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--muted);
   }
   .ftr__col ul {
     display: grid;
-    gap: 0.6rem;
-    list-style: none;
+    gap: 0.7rem;
     padding: 0;
-    font-size: var(--fs-small);
+    list-style: none;
+    font-size: 0.92rem;
   }
-  .ftr__col .link {
-    font-weight: 500;
+  .ftr__col a {
+    position: relative;
+    color: var(--ink-2);
+    transition: color 0.3s;
   }
-  .ftr__socials {
-    margin-top: 1.25rem;
+  .ftr__col a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1px;
+    background: var(--yellow);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s var(--ease-out);
+  }
+  .ftr__col a:hover {
+    color: #fff;
+  }
+  .ftr__col a:hover::after {
+    transform: scaleX(1);
   }
 
-  .ftr__word {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    gap: 0.06em;
-    font-size: clamp(6rem, 2rem + 22vw, 22rem);
-    font-weight: 800;
-    letter-spacing: -0.035em;
-    line-height: 0.78;
-    color: transparent;
-    -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.14);
-    user-select: none;
-    padding-bottom: 2rem;
-  }
-  .ftr :global(.ftr__word-mark) {
-    width: 0.62em;
-    margin-bottom: 0.03em;
-  }
-
+  /* ── Onderbalk ── */
   .ftr__bottom {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
+    align-items: center;
     gap: 1rem 2rem;
-    padding-top: 1.75rem;
-    border-top: 1px solid var(--line-2);
-    font-size: 0.86rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgb(255 255 255 / 0.09);
+    font-size: 0.85rem;
     color: var(--muted);
   }
   .ftr__bottom ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1.75rem;
-    list-style: none;
+    gap: 0.5rem 1.5rem;
     padding: 0;
+    list-style: none;
   }
-  .ftr__bottom .link {
+  .ftr__bottom ul a:hover {
+    color: #fff;
+  }
+  .ftr__top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-left: auto;
+    color: var(--ink-2);
     font-weight: 500;
   }
+  .ftr__top-icon {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.07);
+    transition: background 0.3s, color 0.3s;
+  }
+  .ftr__top-icon :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    transform: rotate(-90deg);
+  }
+  .ftr__top:hover .ftr__top-icon {
+    background: var(--yellow);
+    color: #151515;
+  }
+
   @media (max-width: 899px) {
     .ftr {
       padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));

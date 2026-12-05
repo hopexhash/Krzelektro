@@ -32,7 +32,7 @@
   --grid-line: rgb(21 21 21 / 0.055);
 
   /* Type */
-  --font: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: 'Poppins', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   --fs-display: clamp(2.9rem, 1.4rem + 6.4vw, 7.4rem);
@@ -170,7 +170,7 @@ h3,
 h4 {
   font-weight: 600;
   line-height: 1.02;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.022em;
   text-wrap: balance;
 }
 p {
@@ -277,7 +277,7 @@ p {
 
 .h2 {
   font-size: var(--fs-h2);
-  letter-spacing: -0.045em;
+  letter-spacing: -0.028em;
   line-height: 1.02;
   text-wrap: balance;
 }
