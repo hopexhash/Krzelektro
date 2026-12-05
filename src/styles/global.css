@@ -306,7 +306,9 @@ p {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  padding-bottom: 0.06em;
+  /* verloop doorlopen tot onder de onderstokken (g, j), anders vallen die weg */
+  padding-bottom: 0.24em;
+  margin-bottom: -0.24em;
 }
 
 .section {

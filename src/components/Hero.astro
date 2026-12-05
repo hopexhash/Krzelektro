@@ -167,8 +167,9 @@ const assurances = ['Eerlijk advies', 'Heldere afspraken', 'Nette oplevering'];
   .hero__line {
     display: block;
     overflow: hidden;
-    padding-bottom: 0.06em;
-    margin-bottom: -0.06em;
+    /* ruimte voor onderstokken (g, j): het masker mag die niet afsnijden */
+    padding-bottom: 0.24em;
+    margin-bottom: -0.24em;
   }
   .hero__line-in {
     display: inline-flex;
