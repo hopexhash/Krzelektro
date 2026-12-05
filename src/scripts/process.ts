@@ -12,6 +12,7 @@ export function initProcess(): ProcessApi | null {
   const base = flow.querySelector<SVGPathElement>('[data-process-base]');
   const live = flow.querySelector<SVGPathElement>('[data-process-path]');
   const spark = flow.querySelector<SVGGElement>('[data-process-spark]');
+  const glow = flow.querySelector<SVGPathElement>('[data-process-glow]');
   if (!svg || !base || !live || !spark) return null;
   const steps = [...flow.querySelectorAll<HTMLElement>('[data-step]')];
   const nodes = steps.map((s) => s.querySelector<HTMLElement>('[data-node]')!);
@@ -66,6 +67,10 @@ export function initProcess(): ProcessApi | null {
     base.setAttribute('d', d);
     live.setAttribute('d', d);
     live.style.strokeDasharray = `${total}`;
+    if (glow) {
+      glow.setAttribute('d', d);
+      glow.style.strokeDasharray = `${total}`;
+    }
     setProgress(progress);
   };
 
@@ -73,6 +78,7 @@ export function initProcess(): ProcessApi | null {
     progress = Math.min(1, Math.max(0, p));
     if (!total) return;
     live.style.strokeDashoffset = `${total * (1 - progress)}`;
+    if (glow) glow.style.strokeDashoffset = live.style.strokeDashoffset;
     const pt = live.getPointAtLength(total * progress);
     spark.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
     spark.style.opacity = progress > 0.001 && progress < 0.999 ? '1' : '0';

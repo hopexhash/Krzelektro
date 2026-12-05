@@ -1,0 +1,83 @@
+---
+import Button from './Button.astro';
+import { telHref } from '../config/site';
+---
+<section class="cta" aria-labelledby="cta-title">
+  <div class="container">
+    <div class="cta__box" data-reveal>
+      <div class="cta__glow" aria-hidden="true"></div>
+      <h2 id="cta-title" class="cta__title">Een klus of een vraag?</h2>
+      <p class="cta__text">
+        Vraag vrijblijvend advies aan, of het nu gaat om een kleine aanpassing of een complete installatie. Liever
+        meteen iemand aan de lijn? Bel ons gerust.
+      </p>
+      <div class="cta__actions">
+        <Button href={telHref} variant="yellow" icon="phone" data-call="cta">Bel ons direct</Button>
+        <Button href="/#contact" variant="ghost" class="cta__ghost">Stuur een aanvraag</Button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta {
+    padding-block: clamp(3rem, 2rem + 4vw, 6rem) clamp(1rem, 0.5rem + 2vw, 2rem);
+  }
+  .cta__box {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    padding: clamp(3rem, 2rem + 5vw, 6.5rem) clamp(1.5rem, 1rem + 3vw, 4rem);
+    border-radius: clamp(24px, 1rem + 1vw, 36px);
+    overflow: hidden;
+    text-align: center;
+    color: #fff;
+    background:
+      radial-gradient(40rem 26rem at 100% 100%, rgb(242 140 0 / 0.75), transparent 70%),
+      radial-gradient(36rem 24rem at 0% 0%, rgb(255 184 0 / 0.22), transparent 70%),
+      linear-gradient(160deg, #262522 0%, #151515 100%);
+  }
+  .cta__glow {
+    position: absolute;
+    inset: auto -10% -60% auto;
+    width: 60%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(255 184 0 / 0.35), transparent 65%);
+    pointer-events: none;
+  }
+  .cta__title,
+  .cta__text,
+  .cta__actions {
+    position: relative;
+  }
+  .cta__title {
+    font-size: clamp(2.2rem, 1.3rem + 3.4vw, 4.5rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+  .cta__text {
+    max-width: 34rem;
+    color: rgb(255 255 255 / 0.78);
+  }
+  .cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+  .cta__box :global(.cta__ghost) {
+    --btn-fg: #fff;
+    --btn-fill: #fff;
+    --btn-fill-fg: #151515;
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.35);
+  }
+  .cta__box :global(.cta__ghost .btn__icon) {
+    background: rgb(255 255 255 / 0.14);
+    color: #fff;
+  }
+</style>

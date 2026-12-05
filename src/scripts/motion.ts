@@ -1,36 +1,23 @@
 /**
- * Motion layer — GSAP + ScrollTrigger + SplitText, Lenis smooth scroll.
+ * Motion layer — GSAP + ScrollTrigger + SplitText. Rustig: alleen eenmalige in-animaties,
+ * geen scroll-gekoppelde parallax (behalve het bliksempad in de werkwijze).
  * Wordt alleen geladen wanneer de gebruiker geen "reduced motion" heeft ingesteld.
  */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { ProcessApi } from './process';
 import { SplitText } from 'gsap/SplitText';
-import Lenis from 'lenis';
-import { setScrollTo, setMenuHooks } from './nav';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
 export async function initMotion(api: ProcessApi | null) {
   const root = document.documentElement;
-  const isDesktop = matchMedia('(min-width: 1080px)').matches;
   const finePointer = matchMedia('(pointer: fine)').matches;
   root.classList.add('motion-ready');
 
-  /* ── Smooth scroll ── */
-  const lenis = new Lenis({ duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4), smoothWheel: true });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((time) => lenis.raf(time * 1000));
-  gsap.ticker.lagSmoothing(0);
-  const headerOffset = () => -((document.querySelector('[data-header]') as HTMLElement)?.offsetHeight || 70) - 8;
-  setScrollTo((target) =>
-    lenis.scrollTo(target as HTMLElement | number, { offset: typeof target === 'number' ? 0 : headerOffset(), duration: 1.4 }),
-  );
-  setMenuHooks({ onOpen: () => lenis.stop(), onClose: () => lenis.start() });
-  if (location.hash.length > 1) {
-    const t = document.getElementById(location.hash.slice(1));
-    if (t) requestAnimationFrame(() => lenis.scrollTo(t, { offset: headerOffset(), immediate: true }));
-  }
+  // Native scroll (geen scroll-kaping): het soepelst op telefoons. Geen herberekening bij
+  // het in- en uitklappen van de adresbalk op iOS, dat gaf schokjes.
+  ScrollTrigger.config({ ignoreMobileResize: true });
 
   await document.fonts.ready.catch(() => undefined);
 
@@ -50,25 +37,6 @@ export async function initMotion(api: ProcessApi | null) {
       .to('.hero [data-mark]', { '--mark-scale': 1, duration: 1, ease: 'power4.inOut' }, 0.75)
       .to('[data-hero-badge], [data-hero-card]', { opacity: 1, scale: 1, duration: 1, stagger: 0.12, ease: 'back.out(1.6)' }, 0.9);
 
-    // Parallax als de hero uit beeld scrolt
-    gsap.to('[data-parallax-img]', {
-      yPercent: 10,
-      ease: 'none',
-      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
-    });
-    if (isDesktop) {
-      gsap.to('[data-hero-card]', {
-        y: -60,
-        ease: 'none',
-        scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
-      });
-      gsap.to(['.hero__head', '.hero__body'], {
-        y: 80,
-        opacity: 0.3,
-        ease: 'none',
-        scrollTrigger: { trigger: hero, start: 'center center', end: 'bottom top', scrub: true },
-      });
-    }
   }
 
   /* ── Koppen: regels schuiven omhoog uit een masker ── */
@@ -108,35 +76,6 @@ export async function initMotion(api: ProcessApi | null) {
     const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 98%', once: true } });
     tl.to(el, { clipPath: 'inset(0% 0 0 0 round 32px)', duration: 0.85, ease: 'expo.out' });
     if (img) tl.from(img, { scale: 1.15, duration: 1.2, ease: 'expo.out' }, 0);
-  });
-
-  /* ── Parallax ── */
-  document.querySelectorAll<HTMLElement>('[data-parallax]').forEach((el) => {
-    const amount = parseFloat(el.dataset.parallax || '10');
-    gsap.fromTo(
-      el,
-      { yPercent: -amount / 2 },
-      {
-        yPercent: amount / 2,
-        ease: 'none',
-        scrollTrigger: { trigger: el.parentElement || el, start: 'top bottom', end: 'bottom top', scrub: true },
-      },
-    );
-  });
-
-  /* ── Over ons: woorden kleuren in tijdens scrollen ── */
-  document.querySelectorAll<HTMLElement>('[data-words]').forEach((el) => {
-    const split = SplitText.create(el, { type: 'words', wordsClass: 'w' });
-    gsap.fromTo(
-      split.words,
-      { opacity: 0.2 },
-      {
-        opacity: 1,
-        stagger: 0.1,
-        ease: 'none',
-        scrollTrigger: { trigger: el, start: 'top 82%', end: 'bottom 50%', scrub: true },
-      },
-    );
   });
 
   /* ── Werkwijze: stroom loopt door de tijdlijn ── */

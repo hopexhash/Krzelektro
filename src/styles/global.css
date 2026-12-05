@@ -119,14 +119,10 @@ html {
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--header-h) + 12px);
 }
-html:not(.lenis) {
+html {
   scroll-behavior: smooth;
 }
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis.lenis-stopped {
+html.menu-open {
   overflow: hidden;
 }
 body {
@@ -305,20 +301,12 @@ p {
 .mark {
   position: relative;
   white-space: nowrap;
-  z-index: 0;
-}
-.mark::after {
-  content: '';
-  position: absolute;
-  left: -0.06em;
-  right: -0.06em;
-  bottom: 0.06em;
-  height: 0.32em;
-  background: var(--grad);
-  border-radius: 0.08em;
-  z-index: -1;
-  transform-origin: left center;
-  transform: scaleX(var(--mark-scale, 1));
+  /* kleurverloop in de tekst zelf, van warm geel naar oranje */
+  background: linear-gradient(100deg, #f5b100 0%, #f29a00 55%, #e07800 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.06em;
 }
 
 .section {
@@ -575,7 +563,7 @@ p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html:not(.lenis) {
+  html {
     scroll-behavior: auto;
   }
   *,
