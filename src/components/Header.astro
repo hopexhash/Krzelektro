@@ -99,6 +99,16 @@ import { navItems, telHref, phoneLabel, hasPhone, site } from '../config/site';
   .hdr__logo :global(.krz-logo) {
     width: clamp(210px, 5vw + 170px, 270px);
   }
+  @media (max-width: 380px) {
+    .hdr__logo :global(.krz-logo) {
+      width: 176px;
+    }
+    .hdr__call-round,
+    .hdr__burger {
+      width: 2.75rem !important;
+      height: 2.75rem !important;
+    }
+  }
 
   .hdr__nav {
     display: none;

@@ -61,7 +61,7 @@ export async function initMotion() {
         ease: 'none',
         scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
       });
-      gsap.to('.hero__copy', {
+      gsap.to(['.hero__head', '.hero__body'], {
         y: 80,
         opacity: 0.3,
         ease: 'none',

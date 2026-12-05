@@ -20,10 +20,13 @@ export function initNav() {
   const callbar = document.querySelector<HTMLElement>('[data-callbar]');
   const hero = document.getElementById('top');
   const contact = document.getElementById('contact');
+  const footer = document.querySelector<HTMLElement>('footer');
+  const heroActions = document.querySelector<HTMLElement>('.hero__actions');
 
   /* ── Header scrolled state ── */
   let ticking = false;
   let contactVisible = false;
+  let footerVisible = false;
   const onScroll = () => {
     if (ticking) return;
     ticking = true;
@@ -31,8 +34,11 @@ export function initNav() {
       const y = window.scrollY;
       header?.classList.toggle('is-scrolled', y > 24);
       if (callbar) {
-        const threshold = hero ? hero.offsetHeight * 0.6 : 400;
-        const show = y > threshold && !contactVisible && !root.classList.contains('menu-open');
+        // pas tonen als de belknop in de hero uit beeld is; verbergen bij contact en footer (eigen belknoppen)
+        const pastHero = heroActions
+          ? heroActions.getBoundingClientRect().bottom < 0
+          : y > (hero ? hero.offsetHeight * 0.6 : 400);
+        const show = pastHero && !contactVisible && !footerVisible && !root.classList.contains('menu-open');
         callbar.classList.toggle('is-visible', show);
       }
       ticking = false;
@@ -49,6 +55,12 @@ export function initNav() {
       },
       { rootMargin: '0px 0px -30% 0px' },
     ).observe(contact);
+  }
+  if (footer && callbar) {
+    new IntersectionObserver(([entry]) => {
+      footerVisible = entry.isIntersecting;
+      onScroll();
+    }).observe(footer);
   }
 
   /* ── Mobile menu ── */
