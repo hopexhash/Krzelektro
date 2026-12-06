@@ -39,7 +39,8 @@ export function initNav() {
         let heroBtnInView = false;
         if (heroActions) {
           const r = heroActions.getBoundingClientRect();
-          heroBtnInView = r.top < window.innerHeight - 90 && r.bottom > 0;
+          // pas tonen als de bezoeker voorbij de belknoppen in de hero is gescrold
+          heroBtnInView = r.bottom > 0;
         }
         const show = !heroBtnInView && !contactVisible && !footerVisible && !root.classList.contains('menu-open');
         callbar.classList.toggle('is-visible', show);

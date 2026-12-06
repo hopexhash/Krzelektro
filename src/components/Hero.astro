@@ -275,11 +275,12 @@ const assurances = ['Particulier & zakelijk', 'Eerlijk advies', 'Heldere afsprak
   }
 
   @media (max-width: 699px) {
+    /* tekst direct onder de header; de bus blijft onderin zichtbaar */
     .hero {
-      align-items: flex-end;
-      min-height: 100svh;
-      padding-top: calc(var(--header-h) + 2.5rem);
-      padding-bottom: 2.5rem;
+      align-items: flex-start;
+      min-height: 0;
+      padding-top: calc(var(--header-h) + 2rem);
+      padding-bottom: 3rem;
     }
     .hero__actions > :global(.btn) {
       width: 100%;
