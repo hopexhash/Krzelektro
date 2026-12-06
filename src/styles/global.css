@@ -33,7 +33,8 @@
 
   /* Type */
   --font: 'Poppins', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  /* alles in Poppins: ook labels en nummers */
+  --mono: var(--font);
 
   --fs-display: clamp(2.6rem, 1.5rem + 4.6vw, 5.6rem);
   --fs-h2: clamp(2rem, 1.35rem + 2.5vw, 3.6rem);
@@ -262,7 +263,7 @@ p {
   font-family: var(--mono);
   font-size: var(--fs-xs);
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--gold-text);
 }
