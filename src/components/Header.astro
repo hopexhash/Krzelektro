@@ -72,6 +72,9 @@ import { navItems, telHref, phoneLabel, hasPhone, site } from '../config/site';
     height: var(--header-h);
     display: flex;
     align-items: center;
+    /* altijd een witte balk: het logo blijft leesbaar boven de donkere hero */
+    background: var(--bg);
+    box-shadow: 0 1px 0 var(--line);
     transition:
       height 0.5s var(--ease-out),
       background-color 0.5s var(--ease-out),

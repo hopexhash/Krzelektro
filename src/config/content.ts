@@ -49,9 +49,9 @@ export const services = [
     enabled: true,
     title: 'Storing & onderhoud',
     short: 'Valt de stroom uit of slaat een groep steeds door? Wij zoeken de oorzaak en lossen het op.',
-    image: elektricienMeterkast,
-    alt: 'Elektricien van KRZ Elektrotechniek meet een groepenkast door op storingen',
-    position: '50% 18%',
+    image: groepenkastBekabeling,
+    alt: 'Professioneel bekabelde groepenkast met overzichtelijk gelabelde installatieautomaten',
+    position: '50% 45%',
   },
   {
     slug: 'renovatie',
@@ -119,8 +119,18 @@ export const steps = [
   },
 ] as const;
 
+/** Werkwijze bij een storing (algemeen; geen beloftes over reactietijd of bereikbaarheid). */
+export const repairSteps = [
+  { nr: '01', title: 'Bel ons', text: 'Vertel kort wat er aan de hand is. We denken direct met u mee.' },
+  { nr: '02', title: 'Afspraak', text: 'We plannen zo snel mogelijk een moment om langs te komen.' },
+  { nr: '03', title: 'Oorzaak opsporen', text: 'Met meetapparatuur zoeken we de oorzaak, bijvoorbeeld kortsluiting of een defecte groep.' },
+  { nr: '04', title: 'Veilig herstellen', text: 'We verhelpen de storing en leggen uit wat er aan de hand was.' },
+] as const;
+
 export const images = {
   groepenkastBekabeling,
+  /** Brede foto tussen diensten en 'Over ons' */
+  elektricienMeterkast,
 };
 
 /**

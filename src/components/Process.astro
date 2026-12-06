@@ -1,48 +1,69 @@
 ---
-import { steps } from '../config/content';
-import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { steps, repairSteps } from '../config/content';
+import { telHref, phoneLabel, hasPhone } from '../config/site';
 ---
-<section class="proc section sheet" id="werkwijze" aria-labelledby="proc-title">
-  <div class="grid-bg proc__grid-bg" aria-hidden="true"></div>
+<section class="proc section" id="werkwijze" aria-labelledby="proc-title">
   <div class="container">
-    <div class="section-head">
-      <p class="eyebrow" data-reveal><span class="eyebrow__nr">04</span>Onze werkwijze</p>
-      <h2 id="proc-title" class="h2 proc__title" data-split>In vier heldere stappen geregeld.</h2>
-      <p class="lead" data-reveal>
-        Geen verrassingen achteraf. U weet vooraf wat er gaat gebeuren en heeft het hele traject één vast
-        aanspreekpunt.
+    <div class="proc__head">
+      <p class="eyebrow" data-reveal><span class="eyebrow__ic"><Icon name="bolt" /></span>Onze werkwijze</p>
+      <h2 id="proc-title" class="h2" data-split>In vier heldere stappen geregeld.</h2>
+      <p class="proc__lead" data-reveal>
+        Geen verrassingen achteraf. Een geplande installatie vraagt om een andere aanpak dan een storing, daarom
+        werken we met twee heldere routes.
       </p>
     </div>
 
-    <ol class="proc__steps" data-process>
-      <li class="proc__track" aria-hidden="true">
-        <svg class="proc__svg" data-process-svg>
-          <defs>
-            <linearGradient id="proc-grad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#FFC629" /><stop offset="1" stop-color="#E07800" />
-            </linearGradient>
-          </defs>
-          <path class="proc__base" data-process-base />
-          <path class="proc__glow" data-process-glow />
-          <path class="proc__live" data-process-path />
-          <g class="proc__spark" data-process-spark><circle r="10" class="proc__spark-glow" /><circle r="3.5" /></g>
-        </svg>
-      </li>
-      {steps.map((s) => (
-        <li class="proc__step" data-step>
-          <span class="proc__node" data-node aria-hidden="true"><span>{s.nr}</span></span>
-          <div class="proc__card">
-            <span class="proc__nr" aria-hidden="true">{s.nr}</span>
-            <h3 class="proc__h3"><span class="sr-only">Stap {s.nr}: </span>{s.title}</h3>
-            <p>{s.text}</p>
-          </div>
-        </li>
-      ))}
-    </ol>
+    <div class="proc__cards">
+      <!-- Route 1: installatie (met het bliksempad tussen de stappen) -->
+      <article class="pcard" data-reveal>
+        <h3 class="pcard__title">Installatie, renovatie &amp; onderhoud</h3>
+        <p class="pcard__sub">Elektrische installaties, groepenkasten, verlichting en renovatie.</p>
+        <ol class="pcard__steps" data-process>
+          <li class="proc__track" aria-hidden="true">
+            <svg class="proc__svg" data-process-svg>
+              <defs>
+                <linearGradient id="proc-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#FFC629" /><stop offset="1" stop-color="#E07800" />
+                </linearGradient>
+              </defs>
+              <path class="proc__base" data-process-base />
+              <path class="proc__glow" data-process-glow />
+              <path class="proc__live" data-process-path />
+              <g class="proc__spark" data-process-spark><circle r="9" class="proc__spark-glow" /><circle r="3.2" /></g>
+            </svg>
+          </li>
+          {steps.map((s) => (
+            <li class="pstep" data-step>
+              <span class="pstep__node" data-node aria-hidden="true">{s.nr}</span>
+              <div>
+                <p class="pstep__title"><span class="sr-only">Stap {s.nr}: </span>{s.title}</p>
+                <p class="pstep__text">{s.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <a href="/#contact" class="pcard__link">Maak een afspraak <Icon name="arrow" /></a>
+      </article>
 
-    <div class="proc__cta" data-reveal>
-      <p>Klaar voor stap 01?</p>
-      <Button href="/#contact" variant="dark">Start met een kennismaking</Button>
+      <!-- Route 2: storing -->
+      <article class="pcard pcard--alert" data-reveal>
+        <span class="pcard__chip"><Icon name="bolt" />Storing?</span>
+        <h3 class="pcard__title">Storingen &amp; reparaties</h3>
+        <p class="pcard__sub">Valt de stroom uit of slaat een groep steeds door? Zo pakken we het aan.</p>
+        <ol class="pcard__steps pcard__steps--plain">
+          {repairSteps.map((s) => (
+            <li class="pstep">
+              <span class="pstep__node pstep__node--plain" aria-hidden="true">{s.nr}</span>
+              <div>
+                <p class="pstep__title"><span class="sr-only">Stap {s.nr}: </span>{s.title}</p>
+                <p class="pstep__text">{s.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <a href={telHref} class="pcard__link" data-call="process"><Icon name="phone" />{hasPhone ? `Bel ${phoneLabel}` : 'Bel ons direct'}</a>
+      </article>
     </div>
   </div>
 </section>
@@ -50,23 +71,138 @@ import Button from './Button.astro';
 <style>
   .proc {
     background: var(--bg-2);
-    overflow: clip;
   }
-  .proc__grid-bg {
-    mask-image: radial-gradient(ellipse 70% 60% at 80% 20%, #000 10%, transparent 70%);
-    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 80% 20%, #000 10%, transparent 70%);
-  }
-  .proc__title {
-    margin-top: 0;
-  }
-  .proc__steps {
-    --node: 3.25rem;
-    position: relative;
+  .proc__head {
     display: grid;
     gap: 1.25rem;
-    list-style: none;
-    padding: 0;
+    max-width: 44rem;
+    margin-bottom: clamp(2.5rem, 2rem + 2vw, 3.75rem);
   }
+  .proc__lead {
+    color: var(--muted);
+    font-size: var(--fs-lead);
+    line-height: 1.6;
+  }
+  .proc__cards {
+    display: grid;
+    gap: clamp(1rem, 0.8rem + 1vw, 1.75rem);
+  }
+  @media (min-width: 960px) {
+    .proc__cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+  .pcard {
+    position: relative;
+    padding: clamp(1.5rem, 1.1rem + 1.5vw, 2.5rem);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .pcard--alert {
+    box-shadow:
+      inset 0 0 0 1px var(--line),
+      inset 0 4px 0 var(--yellow);
+  }
+  .pcard__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: 8px;
+    background: var(--yellow-tint);
+    color: var(--gold-text);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+  }
+  .pcard__chip :global(svg) {
+    width: 0.85rem;
+    height: 0.85rem;
+    fill: currentColor;
+    stroke: none;
+  }
+  .pcard__title {
+    font-size: var(--fs-h3);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .pcard__sub {
+    margin-top: 0.6rem;
+    color: var(--muted);
+    font-size: var(--fs-small);
+  }
+  .pcard__steps {
+    position: relative;
+    display: grid;
+    margin-top: 1.75rem;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .pstep {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 1rem;
+    padding: 1.15rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .pstep__node {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1.5px var(--line-2);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    transition:
+      background 0.5s var(--ease-out),
+      box-shadow 0.5s var(--ease-out);
+  }
+  .pstep.is-active .pstep__node {
+    background: var(--yellow);
+    color: var(--on-yellow);
+    box-shadow: 0 0 0 5px rgb(245 177 0 / 0.18);
+  }
+  .pstep__node--plain {
+    border-radius: 10px;
+    background: var(--yellow-tint);
+    box-shadow: none;
+    color: var(--gold-text);
+  }
+  .pstep__title {
+    font-weight: 600;
+    font-size: 1.02rem;
+    line-height: 1.35;
+  }
+  .pstep__text {
+    margin-top: 0.3rem;
+    color: var(--muted);
+    font-size: var(--fs-small);
+    line-height: 1.6;
+  }
+  .pcard__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    color: var(--gold-text);
+    font-weight: 600;
+    font-size: var(--fs-small);
+  }
+  .pcard__link :global(svg) {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+
+  /* Bliksempad tussen de genummerde stappen (process.ts) */
   .proc__track {
     position: absolute;
     inset: 0;
@@ -80,9 +216,10 @@ import Button from './Button.astro';
     overflow: visible;
   }
   .proc__base,
-  .proc__live {
+  .proc__live,
+  .proc__glow {
     fill: none;
-    stroke-linejoin: bevel;
+    stroke-linejoin: round;
     stroke-linecap: round;
   }
   .proc__base {
@@ -90,11 +227,8 @@ import Button from './Button.astro';
     stroke-width: 2;
   }
   .proc__glow {
-    fill: none;
     stroke: rgb(245 177 0 / 0.28);
-    stroke-width: 10;
-    stroke-linejoin: round;
-    stroke-linecap: round;
+    stroke-width: 9;
   }
   .proc__live {
     stroke: url(#proc-grad);
@@ -105,120 +239,6 @@ import Button from './Button.astro';
     opacity: 0;
   }
   .proc__spark-glow {
-    fill: rgb(245 177 0 / 0.3);
-  }
-  .proc__step {
-    position: relative;
-    display: grid;
-    grid-template-columns: var(--node) 1fr;
-    gap: 1.25rem;
-  }
-  .proc__node {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    place-items: center;
-    width: var(--node);
-    height: var(--node);
-    border-radius: 50%;
-    background: var(--surface);
-    box-shadow: inset 0 0 0 1.5px var(--line-2);
-    font-family: var(--mono);
-    font-size: 0.8rem;
-    font-weight: 600;
-    transition:
-      background 0.5s var(--ease-out),
-      box-shadow 0.5s var(--ease-out),
-      transform 0.5s var(--ease-out);
-  }
-  .proc__step.is-active .proc__node {
-    background: var(--yellow);
-    color: var(--on-yellow);
-    box-shadow:
-      0 0 0 6px rgb(245 177 0 / 0.18),
-      var(--shadow-yellow);
-    transform: scale(1.06);
-  }
-  .proc__card {
-    position: relative;
-    padding: 1.5rem 1.5rem 1.75rem;
-    border-radius: var(--radius);
-    background: var(--surface);
-    box-shadow: inset 0 0 0 1px var(--line);
-    overflow: hidden;
-    transition:
-      box-shadow 0.5s var(--ease-out),
-      translate 0.5s var(--ease-out);
-  }
-  .proc__card:hover {
-    box-shadow: inset 0 0 0 1px var(--line), var(--shadow);
-    translate: 0 -4px;
-  }
-  .proc__nr {
-    display: none;
-    position: absolute;
-    right: 0.75rem;
-    bottom: -0.6rem;
-    pointer-events: none;
-    font-size: 4.5rem;
-    font-weight: 700;
-    letter-spacing: -0.022em;
-    color: transparent;
-    -webkit-text-stroke: 1px var(--line-2);
-    line-height: 1;
-    transition: -webkit-text-stroke-color 0.5s;
-  }
-  .proc__step.is-active .proc__nr {
-    -webkit-text-stroke-color: rgb(224 120 0 / 0.55);
-  }
-  .proc__h3,
-  .proc__card p {
-    position: relative;
-  }
-  .proc__h3 {
-    text-wrap: balance;
-    font-size: var(--fs-h3);
-    letter-spacing: -0.02em;
-  }
-  .proc__card p {
-    margin-top: 0.75rem;
-    max-width: 22rem;
-    color: var(--muted);
-    font-size: var(--fs-small);
-  }
-
-  @media (min-width: 900px) {
-    .proc__steps {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 1.25rem;
-    }
-    .proc__step {
-      grid-template-columns: 1fr;
-      grid-template-rows: var(--node) 1fr;
-      gap: 1.75rem;
-    }
-    .proc__card {
-      min-height: 15rem;
-      padding: 1.75rem 1.75rem 3.5rem;
-    }
-    .proc__nr {
-      display: block;
-      font-size: 5.5rem;
-    }
-  }
-
-  .proc__cta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem 1.5rem;
-    margin-top: clamp(3rem, 2rem + 3vw, 4.5rem);
-    text-align: center;
-  }
-  .proc__cta p {
-    font-size: 1.1rem;
-    font-weight: 500;
-    color: var(--ink-2);
+    fill: rgb(245 177 0 / 0.35);
   }
 </style>

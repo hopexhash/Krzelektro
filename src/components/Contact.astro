@@ -3,68 +3,72 @@ import Icon from './Icon.astro';
 import { services } from '../config/content';
 import { site, telHref, phoneLabel, hasPhone, hasEmail, mailHref, hasAddress } from '../config/site';
 ---
-<section class="contact section sheet" id="contact" aria-labelledby="contact-title">
-  <div class="container">
-    <div class="contact__head">
-      <p class="eyebrow" data-reveal><span class="eyebrow__nr">05</span>Contact</p>
-      <h2 id="contact-title" class="contact__title" data-split>
-        Een elektrotechnische klus?<br /> Wij helpen u graag.
-      </h2>
-    </div>
+<section class="contact section" id="contact" aria-labelledby="contact-title">
+  <div class="contact__glow" aria-hidden="true"></div>
+  <div class="container contact__grid">
+    <div class="contact__side">
+      <p class="eyebrow eyebrow--light" data-reveal><span class="eyebrow__ic"><Icon name="bolt" /></span>Contact</p>
+      <h2 id="contact-title" class="h2 contact__title" data-split>Een elektrotechnische klus? Wij helpen u graag.</h2>
+      <p class="contact__lead" data-reveal>
+        Een kleine klus of een groter project? Vertel wat u nodig heeft. Bellen is het snelst, voor een aanvraag of
+        offerte kunt u ook het formulier gebruiken.
+      </p>
 
-    <div class="contact__grid">
-      <aside class="contact__side">
-        <a href={telHref} class="callcard" data-reveal data-call="contact">
-          <span class="callcard__top">
-            <span class="callcard__label"><span class="live-dot callcard__dot" aria-hidden="true"></span>Bel ons direct</span>
-            <span class="callcard__arrow"><Icon name="arrow" /></span>
-          </span>
-          <span class="callcard__number">{phoneLabel}</span>
-          <span class="callcard__sub">De snelste manier om uw klus te bespreken.</span>
-          <svg class="callcard__bolt" viewBox="0 0 102.7 100" aria-hidden="true"><path d="M72.3 1.0 L58.7 9.4 L25.5 9.4 L1.0 41.1 L20.0 41.1 L20.0 87.9 L44.1 60.4 L31.4 50.0 Z" /><path d="M84.9 19.1 L51.7 49.0 L65.1 59.2 L18.6 98.5 L39.6 88.4 L82.2 88.4 L82.2 41.6 L101.7 41.6 Z" /></svg>
-        </a>
-
-        <ul class="contact__details" data-reveal>
-          {hasEmail && (
-            <li>
-              <span class="contact__ico"><Icon name="mail" /></span>
-              <span><small>E-mail</small><a href={mailHref} class="link">{site.email}</a></span>
-            </li>
-          )}
-          {site.hours && (
-            <li>
-              <span class="contact__ico"><Icon name="clock" /></span>
-              <span><small>Bereikbaar</small>{site.hours}</span>
-            </li>
-          )}
-          {hasAddress && (
-            <li>
-              <span class="contact__ico"><Icon name="pin" /></span>
-              <span><small>Adres</small>{site.address.street}, {site.address.postalCode} {site.address.city}</span>
-            </li>
-          )}
+      <ul class="crow-list" data-reveal>
+        <li>
+          <a href={telHref} class="crow" data-call="contact">
+            <span class="crow__ic"><Icon name="phone" /></span>
+            <span class="crow__txt"><small>Bel ons direct</small><strong>{phoneLabel}</strong></span>
+            <span class="crow__arrow"><Icon name="arrow" /></span>
+          </a>
+        </li>
+        {hasEmail && (
           <li>
-            <span class="contact__ico"><Icon name="chat" /></span>
-            <span><small>Persoonlijk contact</small>Eén vast aanspreekpunt, van aanvraag tot oplevering.</span>
+            <a href={mailHref} class="crow">
+              <span class="crow__ic"><Icon name="mail" /></span>
+              <span class="crow__txt"><small>Stuur een e-mail</small><strong>{site.email}</strong></span>
+              <span class="crow__arrow"><Icon name="arrow" /></span>
+            </a>
           </li>
-        </ul>
-
-        <div class="contact__next" data-reveal>
-          <p class="contact__next-title">Na uw aanvraag</p>
-          <ol>
-            <li><span>01</span>Wij nemen contact met u op.</li>
-            <li><span>02</span>We bespreken uw situatie en wensen.</li>
-            <li><span>03</span>U krijgt vooraf heldere afspraken.</li>
-          </ol>
-        </div>
-      </aside>
+        )}
+        {site.hours && (
+          <li>
+            <span class="crow">
+              <span class="crow__ic"><Icon name="clock" /></span>
+              <span class="crow__txt"><small>Bereikbaar</small><strong>{site.hours}</strong></span>
+            </span>
+          </li>
+        )}
+        {hasAddress && (
+          <li>
+            <span class="crow">
+              <span class="crow__ic"><Icon name="pin" /></span>
+              <span class="crow__txt"><small>Adres</small><strong>{site.address.street}, {site.address.postalCode} {site.address.city}</strong></span>
+            </span>
+          </li>
+        )}
+        <li>
+          <span class="crow">
+            <span class="crow__ic"><Icon name="chat" /></span>
+            <span class="crow__txt"><small>Persoonlijk contact</small><strong>Eén vast aanspreekpunt, van aanvraag tot oplevering</strong></span>
+          </span>
+        </li>
+      </ul>
+    </div>
 
       <div class="formcard" data-reveal>
         <form class="form" data-contact-form novalidate aria-describedby="form-intro">
           <div class="form__head">
-            <h3 class="form__title">Stuur een aanvraag</h3>
+            <h3 class="form__title">Waarmee kunnen we u helpen?</h3>
             <p id="form-intro" class="muted">Vul het formulier in, dan nemen wij contact met u op.</p>
           </div>
+
+          <fieldset class="form__tabs">
+            <legend class="sr-only">Waar gaat het om?</legend>
+            {['Vraag', 'Afspraak', 'Offerte'].map((t, i) => (
+              <label class="form__tab"><input type="radio" name="onderwerp" value={t} checked={i === 2} /><span>{t}</span></label>
+            ))}
+          </fieldset>
 
           <div class="form__grid">
             <div class="field">
@@ -156,218 +160,153 @@ import { site, telHref, phoneLabel, hasPhone, hasEmail, mailHref, hasAddress } f
 
 <style>
   .contact {
-    background: var(--bg);
-    box-shadow: 0 -1px 0 var(--line);
+    position: relative;
+    background: var(--night);
+    color: #fff;
+    overflow: clip;
   }
-  .contact__head {
-    max-width: 62rem;
-    margin-bottom: clamp(3rem, 2rem + 3vw, 4.5rem);
-  }
-  .contact__title {
-    margin-top: 1.5rem;
-    font-size: clamp(2.2rem, 1.1rem + 4.2vw, 5.4rem);
-    letter-spacing: -0.02em;
-    line-height: 1;
-    text-wrap: balance;
+  .contact__glow {
+    position: absolute;
+    left: -15%;
+    bottom: -30%;
+    width: 60vw;
+    height: 60vw;
+    max-width: 800px;
+    max-height: 800px;
+    background: radial-gradient(closest-side, rgb(245 177 0 / 0.12), transparent 70%);
+    pointer-events: none;
   }
   .contact__grid {
+    position: relative;
     display: grid;
-    gap: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    gap: clamp(2.5rem, 2rem + 3vw, 4.5rem);
   }
   @media (min-width: 1000px) {
     .contact__grid {
-      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-      align-items: stretch;
-    }
-    .contact__side {
-      display: flex;
-      flex-direction: column;
-    }
-    .contact__side .callcard {
-      flex: 1;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      align-items: start;
     }
   }
-
-  /* Call card */
-  .callcard {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    padding: clamp(1.6rem, 1.2rem + 1.5vw, 2.5rem);
-    min-height: clamp(260px, 22vw + 120px, 360px);
-    border-radius: var(--radius-lg);
-    background: var(--yellow);
-    color: var(--on-yellow);
-    overflow: hidden;
-    isolation: isolate;
-    box-shadow: var(--shadow-yellow);
-    transition:
-      transform 0.6s var(--ease-out),
-      box-shadow 0.6s var(--ease-out);
-  }
-  .callcard::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: radial-gradient(120% 90% at 100% 100%, var(--orange), transparent 60%);
-    opacity: 0.55;
-    transition: opacity 0.6s var(--ease-out);
-  }
-  .callcard:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 30px 60px -20px rgb(224 120 0 / 0.65);
-  }
-  .callcard:hover::before {
-    opacity: 1;
-  }
-  .callcard__top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: auto;
-  }
-  .callcard__label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.7rem;
-    font-family: var(--mono);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-  .callcard__dot,
-  .callcard__dot::after {
-    background: var(--on-yellow);
-  }
-  .callcard__arrow {
-    display: grid;
-    place-items: center;
-    width: 3.5rem;
-    height: 3.5rem;
-    border-radius: 50%;
-    background: var(--dark);
-    color: var(--yellow);
-    transition: transform 0.6s var(--ease-out);
-  }
-  .callcard__arrow :global(svg) {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
-  .callcard:hover .callcard__arrow {
-    transform: rotate(-45deg) scale(1.05);
-  }
-  .callcard__number {
-    margin-top: 2.5rem;
-    font-size: clamp(2rem, 1.2rem + 2.8vw, 3.5rem);
-    font-weight: 600;
-    letter-spacing: -0.028em;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-  }
-  .callcard__sub {
-    font-size: var(--fs-small);
-    color: rgb(21 21 21 / 0.75);
-  }
-  .callcard__bolt {
-    position: absolute;
-    right: -6%;
-    bottom: -12%;
-    z-index: -1;
-    width: 56%;
-    fill: rgb(255 255 255 / 0.24);
-    transition: transform 0.9s var(--ease-out);
-  }
-  .callcard:hover .callcard__bolt {
-    transform: translate(-6px, -8px) rotate(-4deg);
-  }
-
-  .contact__details {
-    display: grid;
-    gap: 0;
+  .contact__title {
     margin-top: 1.25rem;
-    padding: 0.5rem 1.5rem;
-    list-style: none;
-    border-radius: var(--radius-lg);
-    background: var(--bg-2);
+    font-size: clamp(2rem, 1.4rem + 2vw, 3rem);
   }
-  .contact__details li {
-    display: flex;
-    align-items: flex-start;
-    gap: 1rem;
-    padding: 1.1rem 0;
-    font-size: var(--fs-small);
-  }
-  .contact__details li + li {
-    border-top: 1px solid var(--line);
-  }
-  .contact__details small {
-    display: block;
-    font-family: var(--mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 0.15rem;
-  }
-  .contact__ico {
-    display: grid;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    flex: none;
-    border-radius: 12px;
-    background: var(--surface);
-    box-shadow: inset 0 0 0 1px var(--line);
-  }
-  .contact__ico :global(svg) {
-    width: 1.1rem;
-    height: 1.1rem;
-  }
-
-  .contact__next {
+  .contact__lead {
     margin-top: 1.25rem;
-    padding: 1.4rem 1.5rem 1.5rem;
-    border-radius: var(--radius-lg);
-    box-shadow: inset 0 0 0 1px var(--line);
+    max-width: 34rem;
+    color: var(--night-muted);
+    line-height: 1.7;
   }
-  .contact__next-title {
-    font-family: var(--mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .contact__next ol {
-    display: grid;
-    gap: 0.7rem;
-    margin-top: 1rem;
+  .crow-list {
+    margin-top: 2rem;
     padding: 0;
     list-style: none;
-    font-size: var(--fs-small);
+    border-top: 1px solid var(--night-line);
   }
-  .contact__next li {
+  .crow-list li {
+    border-bottom: 1px solid var(--night-line);
+  }
+  .crow {
     display: flex;
     align-items: center;
-    gap: 0.85rem;
+    gap: 1rem;
+    padding: 1.1rem 0;
   }
-  .contact__next li span {
+  .crow__ic {
     display: grid;
     place-items: center;
-    width: 1.9rem;
-    height: 1.9rem;
+    width: 2.6rem;
+    height: 2.6rem;
     flex: none;
-    border-radius: 50%;
-    background: var(--yellow-tint);
-    box-shadow: inset 0 0 0 1px rgb(245 177 0 / 0.4);
-    font-family: var(--mono);
-    font-size: 0.68rem;
+    border-radius: 10px;
+    background: rgb(245 177 0 / 0.12);
+    color: var(--yellow);
+  }
+  .crow__ic :global(svg) {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+  .crow__txt {
+    display: grid;
+    gap: 0.15rem;
+    flex: 1;
+    min-width: 0;
+  }
+  .crow__txt small {
+    color: var(--night-muted);
+    font-size: var(--fs-xs);
+  }
+  .crow__txt strong {
     font-weight: 600;
+    font-size: 1.02rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  a.crow strong {
+    font-size: 1.2rem;
+  }
+  .crow__arrow {
+    color: var(--night-muted);
+    transition:
+      color 0.3s,
+      transform 0.4s var(--ease-out);
+  }
+  .crow__arrow :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+    transform: rotate(-45deg);
+  }
+  a.crow:hover .crow__arrow {
+    color: var(--yellow);
+    transform: translate(2px, -2px);
   }
 
-  /* Form */
+  /* Formulier: witte kaart op de donkere achtergrond */
+  .formcard {
+    color: var(--ink);
+  }
+  .form__tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 1.5rem 0;
+    padding: 0;
+    border: 0;
+  }
+  .form__tab {
+    position: relative;
+    cursor: pointer;
+  }
+  .form__tab input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .form__tab span {
+    display: grid;
+    place-items: center;
+    min-height: 2.9rem;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px var(--line-2);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    transition:
+      background 0.25s,
+      box-shadow 0.25s,
+      color 0.25s;
+  }
+  .form__tab:hover span {
+    box-shadow: inset 0 0 0 1px var(--ink-2);
+  }
+  .form__tab input:checked + span {
+    background: var(--yellow-tint);
+    box-shadow: inset 0 0 0 1.5px var(--yellow);
+    color: var(--gold-text);
+  }
+  .form__tab input:focus-visible + span {
+    outline: 2.5px solid var(--orange);
+    outline-offset: 2px;
+  }
   .formcard {
     position: relative;
     padding: clamp(1.5rem, 1rem + 2vw, 3rem);

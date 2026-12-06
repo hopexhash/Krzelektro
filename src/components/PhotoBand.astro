@@ -1,81 +1,38 @@
 ---
 import { Picture } from 'astro:assets';
-import Button from './Button.astro';
-import foto from '../assets/images/woning-avond.jpg';
-import { telHref } from '../config/site';
+import { images } from '../config/content';
 ---
-<section class="band" aria-labelledby="band-title">
-  <div class="container">
-    <div class="band__box" data-clip-reveal>
-      <Picture
-        src={foto}
-        alt="Woning in de avond met warme verlichting binnen en buiten"
-        widths={[640, 960, 1400, 1900]}
-        sizes="(min-width: 1440px) 1360px, 94vw"
-        formats={['avif', 'webp']}
-        quality={58}
-        loading="lazy"
-        class="band__img"
-      />
-      <div class="band__shade" aria-hidden="true"></div>
-      <div class="band__body">
-        <h2 id="band-title" class="band__title">Veilig, vakkundig en zonder zorgen.</h2>
-        <p class="band__text">
-          U wilt dat de elektra in huis of in uw pand gewoon werkt. Wij zorgen dat het goed gebeurt, met heldere
-          afspraken en een nette oplevering.
-        </p>
-        <Button href={telHref} variant="yellow" icon="phone" data-call="band">Bel ons direct</Button>
-      </div>
-    </div>
+<div class="band" aria-hidden="false">
+  <div class="band__img" data-clip-reveal>
+    <Picture
+      src={images.elektricienMeterkast}
+      alt="Elektricien van KRZ Elektrotechniek meet een groepenkast door"
+      widths={[640, 960, 1400, 1900]}
+      sizes="100vw"
+      formats={['avif', 'webp']}
+      quality={58}
+      loading="lazy"
+      decoding="async"
+    />
   </div>
-</section>
+</div>
 
 <style>
   .band {
-    padding-block: clamp(1rem, 0.5rem + 2vw, 2.5rem);
+    background: var(--bg-2);
   }
-  .band__box {
+  .band__img {
     position: relative;
-    display: flex;
-    align-items: flex-end;
-    min-height: clamp(26rem, 18rem + 30vw, 40rem);
-    border-radius: clamp(24px, 1rem + 1vw, 36px);
+    height: clamp(17rem, 12rem + 26vw, 36rem);
     overflow: hidden;
-    background: #1b1b1a;
-    color: #fff;
   }
-  .band__box :global(picture),
-  .band__box :global(img) {
-    position: absolute;
-    inset: 0;
+  .band__img :global(picture),
+  .band__img :global(img) {
     width: 100%;
     height: 100%;
+  }
+  .band__img :global(img) {
     object-fit: cover;
-  }
-  .band__shade {
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(180deg, rgb(18 18 18 / 0.05) 20%, rgb(18 18 18 / 0.82) 100%),
-      linear-gradient(90deg, rgb(18 18 18 / 0.55) 0%, transparent 65%);
-  }
-  .band__body {
-    position: relative;
-    display: grid;
-    justify-items: start;
-    gap: 1.1rem;
-    max-width: 40rem;
-    padding: clamp(1.75rem, 1rem + 3vw, 4rem);
-  }
-  .band__title {
-    font-size: clamp(2.1rem, 1.2rem + 3.2vw, 4.25rem);
-    font-weight: 600;
-    letter-spacing: -0.028em;
-    line-height: 1;
-    text-wrap: balance;
-  }
-  .band__text {
-    max-width: 30rem;
-    color: rgb(255 255 255 / 0.82);
+    object-position: 50% 30%;
   }
 </style>

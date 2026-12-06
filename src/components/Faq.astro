@@ -1,0 +1,97 @@
+---
+import Icon from './Icon.astro';
+import { faq } from '../config/faq';
+---
+<section class="faq section" id="vragen" aria-labelledby="faq-title">
+  <div class="container faq__grid">
+    <div class="faq__head">
+      <p class="eyebrow" data-reveal><span class="eyebrow__ic"><Icon name="bolt" /></span>Veelgestelde vragen</p>
+      <h2 id="faq-title" class="h2" data-split>Goed om vooraf te weten.</h2>
+      <p class="faq__lead" data-reveal>Staat uw vraag er niet tussen? Bel ons gerust, we geven graag persoonlijk antwoord.</p>
+    </div>
+    <div class="faq__list" data-reveal>
+      {faq.map((f) => (
+        <details class="faq__item">
+          <summary>
+            <span>{f.q}</span>
+            <span class="faq__ic" aria-hidden="true"><Icon name="arrow-down" /></span>
+          </summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq {
+    background: var(--bg);
+  }
+  .faq__grid {
+    display: grid;
+    gap: clamp(2rem, 1.5rem + 2vw, 3rem);
+  }
+  @media (min-width: 1000px) {
+    .faq__grid {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: 5rem;
+      align-items: start;
+    }
+  }
+  .faq__head {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .faq__lead {
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .faq__list {
+    border-top: 1px solid var(--line);
+  }
+  .faq__item {
+    border-bottom: 1px solid var(--line);
+  }
+  .faq__item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.25rem 0;
+    font-weight: 600;
+    font-size: 1.02rem;
+    line-height: 1.4;
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq__ic {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+    border-radius: 8px;
+    background: var(--bg-2);
+    transition:
+      transform 0.35s var(--ease-out),
+      background 0.3s;
+  }
+  .faq__ic :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  .faq__item[open] .faq__ic {
+    transform: rotate(180deg);
+    background: var(--yellow);
+    color: var(--on-yellow);
+  }
+  .faq__item p {
+    padding: 0 3.5rem 1.4rem 0;
+    color: var(--muted);
+    font-size: var(--fs-small);
+    line-height: 1.7;
+  }
+</style>

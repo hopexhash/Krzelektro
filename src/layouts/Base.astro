@@ -131,10 +131,8 @@ const jsonLd = [business, website, ...schema];
           var nav = performance.getEntriesByType('navigation')[0];
           if (nav && nav.type === 'reload' && location.hash) history.replaceState(null, '', location.pathname + location.search);
         } catch (e) {}
-        // Thema ("licht uit") vóór de eerste paint toepassen, zonder flits
-        try {
-          if (localStorage.getItem('krz-theme') === 'dark') d.setAttribute('data-theme', 'dark');
-        } catch (e) {}
+        // Oude "licht uit"-voorkeur opruimen (het ontwerp heeft nu vaste donkere secties)
+        try { localStorage.removeItem('krz-theme'); } catch (e) {}
         if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
         // Vangnet: toon altijd alle inhoud als scripts niet laden
         setTimeout(function () {

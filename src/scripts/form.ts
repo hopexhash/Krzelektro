@@ -69,6 +69,7 @@ export function initForm() {
   const data = () => {
     const fd = new FormData(form);
     return {
+      onderwerp: String(fd.get('onderwerp') || '').trim(),
       naam: String(fd.get('naam') || '').trim(),
       telefoon: String(fd.get('telefoon') || '').trim(),
       email: String(fd.get('email') || '').trim(),
@@ -148,7 +149,7 @@ export function initForm() {
     e.preventDefault();
     const d = data();
     const to = (e.currentTarget as HTMLElement).dataset.mailFallback!;
-    const body = `Naam: ${d.naam}\nTelefoon: ${d.telefoon}\nE-mail: ${d.email}\nType werkzaamheden: ${d.type || '-'}\n\n${d.bericht}`;
+    const body = `Onderwerp: ${d.onderwerp || '-'}\nNaam: ${d.naam}\nTelefoon: ${d.telefoon}\nE-mail: ${d.email}\nType werkzaamheden: ${d.type || '-'}\n\n${d.bericht}`;
     location.href = `mailto:${to}?subject=${encodeURIComponent('Aanvraag via website')}&body=${encodeURIComponent(body)}`;
   });
 
