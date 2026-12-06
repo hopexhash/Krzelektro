@@ -2,7 +2,7 @@
 import { Picture } from 'astro:assets';
 import Icon from './Icon.astro';
 import { trustItems } from '../config/content';
-import busImg from '../assets/images/krz-bus.jpg';
+import teamImg from '../assets/images/hero-elektricien.jpg';
 
 /*
  * ✏️ OVER ONS — BEWERKBAAR
@@ -39,9 +39,9 @@ const icons = { craft: 'craft', shield: 'shield', chat: 'chat', check: 'check' }
     <div class="about__side">
       <figure class="about__photo" data-clip-reveal>
         <Picture
-          src={busImg}
-          alt="Witte bedrijfsbus van KRZ Elektrotechniek met logo, geparkeerd voor een woning"
-          widths={[480, 720, 960, 1205]}
+          src={teamImg}
+          alt="Elektricien van KRZ Elektrotechniek in bedrijfsshirt werkt aan een groepenkast"
+          widths={[480, 720, 960, 1280]}
           sizes="(min-width: 1080px) 44vw, 100vw"
           formats={['avif', 'webp']} quality={60}
           loading="lazy"
@@ -135,7 +135,7 @@ const icons = { craft: 'craft', shield: 'shield', chat: 'chat', check: 'check' }
   }
   .about__photo :global(img) {
     object-fit: cover;
-    object-position: 55% 62%;
+    object-position: 50% 28%;
   }
   .about__stats {
     display: grid;

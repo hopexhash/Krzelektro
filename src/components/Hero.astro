@@ -2,168 +2,77 @@
 import { Picture } from 'astro:assets';
 import Button from './Button.astro';
 import Icon from './Icon.astro';
-import heroImg from '../assets/images/hero-elektricien.jpg';
+import busImg from '../assets/images/krz-bus.jpg';
+import detailImg from '../assets/images/groepenkast-detail.jpg';
 import { telHref, phoneLabel, hasPhone } from '../config/site';
 
 /* Kernwaarden, gelijk aan 'Over ons' (geen nieuwe beloftes) */
-const assurances = ['Eerlijk advies', 'Heldere afspraken', 'Nette oplevering'];
+const assurances = ['Particulier & zakelijk', 'Eerlijk advies', 'Heldere afspraken'];
 ---
 <section class="hero" id="top" aria-labelledby="hero-title">
-  <div class="hero__glow" aria-hidden="true"></div>
-  <div class="hero__grid-bg" aria-hidden="true"></div>
-
-  <div class="hero__grid container">
-    <div class="hero__head">
-      <p class="eyebrow eyebrow--light hero__eyebrow" data-hero-fade>
-        <span class="eyebrow__ic"><Icon name="bolt" /></span>Uw elektricien voor woning en bedrijf
-      </p>
-      <h1 id="hero-title" class="hero__title">
-        <span class="hero__line"><span class="hero__line-in">Vakkundige</span></span>
-        <span class="hero__line"><span class="hero__line-in">elektrotechniek.</span></span>
-        <span class="hero__line"><span class="hero__line-in"><span class="mark">Zonder zorgen.</span></span></span>
-      </h1>
-      <p class="hero__lead" data-hero-fade>
-        Van elektrische installaties tot technische oplossingen. KRZ Elektrotechniek staat voor kwaliteit,
-        betrouwbaarheid en vakmanschap.
-      </p>
+  <!-- Achtergrond: de eigen bedrijfsbus van KRZ -->
+  <div class="hero__bg" data-hero-frame aria-hidden="true">
+    <div class="hero__img" data-parallax-img>
+      <Picture
+        src={busImg}
+        alt=""
+        widths={[640, 960, 1205]}
+        sizes="100vw"
+        formats={['avif', 'webp']} quality={62}
+        loading="eager"
+        fetchpriority="high"
+      />
     </div>
+    <div class="hero__shade"></div>
+  </div>
 
-    <div class="hero__media">
-      <div class="hero__frame" data-hero-frame>
-        <div class="hero__img" data-parallax-img>
-          <Picture
-            src={heroImg}
-            alt="Elektricien van KRZ Elektrotechniek in bedrijfsshirt werkt aan een groepenkast"
-            widths={[480, 720, 960, 1280]}
-            sizes="(min-width: 1080px) 36vw, 100vw"
-            formats={['avif', 'webp']} quality={58}
-            loading="eager"
-            fetchpriority="high"
-          />
-        </div>
-      </div>
-      <a href={telHref} class="hero__badge" aria-label="Bel ons direct" data-hero-badge data-call="hero-badge">
-        <svg class="hero__badge-ring" viewBox="0 0 120 120" aria-hidden="true">
-          <defs><path id="badge-circle" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0" /></defs>
-          <text><textPath href="#badge-circle" textLength="274" lengthAdjust="spacing">BEL ONS DIRECT • KRZ ELEKTROTECHNIEK •</textPath></text>
-        </svg>
-        <span class="hero__badge-core"><Icon name="phone" /></span>
-      </a>
+  <div class="hero__inner container">
+    <p class="eyebrow eyebrow--light hero__eyebrow" data-hero-fade>
+      <span class="eyebrow__ic"><Icon name="bolt" /></span>Uw elektricien voor woning en bedrijf
+    </p>
+    <h1 id="hero-title" class="hero__title">
+      <span class="hero__line"><span class="hero__line-in">Vakkundige
+        <span class="hero__pill">
+          <Picture src={detailImg} alt="" widths={[160, 320]} sizes="160px" formats={['avif', 'webp']} quality={58} loading="eager" aria-hidden="true" />
+          <button type="button" class="hero__pill-bolt" data-theme-toggle aria-pressed="false" title="Licht uit">
+            <Icon name="bolt" /><span class="sr-only">Donkere weergave</span>
+          </button>
+        </span></span></span>
+      <span class="hero__line"><span class="hero__line-in">elektrotechniek.</span></span>
+      <span class="hero__line"><span class="hero__line-in"><span class="mark">Zonder zorgen.</span></span></span>
+    </h1>
+    <p class="hero__lead" data-hero-fade>
+      KRZ Elektrotechniek voor woningen en bedrijven. Vakkundig werk, persoonlijk contact en duidelijke afspraken.
+    </p>
+    <div class="hero__actions" data-hero-fade>
+      <Button href="/#contact" variant="yellow" icon="arrow">Offerte aanvragen</Button>
+      <Button href={telHref} variant="light" icon="phone" data-call="hero">{hasPhone ? `Bel ${phoneLabel}` : 'Bel ons direct'}</Button>
     </div>
-
-    <div class="hero__body">
-      <div class="hero__actions" data-hero-fade>
-        <Button href={telHref} variant="yellow" icon="phone" data-call="hero">{hasPhone ? `Bel ${phoneLabel}` : 'Bel ons direct'}</Button>
-        <Button href="/#contact" variant="light">Offerte aanvragen</Button>
-      </div>
-      <ul class="hero__assure" data-hero-fade>
-        {assurances.map((a) => (
-          <li><Icon name="check" />{a}</li>
-        ))}
-      </ul>
-    </div>
+    <ul class="hero__assure" data-hero-fade>
+      {assurances.map((a) => (
+        <li><Icon name="check" />{a}</li>
+      ))}
+    </ul>
   </div>
 </section>
 
 <style>
   .hero {
     position: relative;
-    padding-top: calc(var(--header-h) + clamp(2.5rem, 1.5rem + 4vw, 5rem));
+    display: flex;
+    align-items: center;
+    min-height: min(100svh, 56rem);
+    padding-top: calc(var(--header-h) + clamp(3rem, 2rem + 4vw, 6rem));
     padding-bottom: clamp(3.5rem, 2rem + 5vw, 6.5rem);
     background: var(--night);
     color: #fff;
     overflow: clip;
   }
-  /* warme gloed rechtsboven + subtiel raster, zoals een technische tekening */
-  .hero__glow {
-    position: absolute;
-    inset: -20% -10% auto auto;
-    width: 70vw;
-    height: 70vw;
-    max-width: 900px;
-    max-height: 900px;
-    background: radial-gradient(closest-side, rgb(245 177 0 / 0.16), transparent 70%);
-    pointer-events: none;
-  }
-  .hero__grid-bg {
+
+  /* ── achtergrondfoto ── */
+  .hero__bg {
     position: absolute;
     inset: 0;
-    pointer-events: none;
-    background-image:
-      linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px);
-    background-size: 56px 56px;
-    mask-image: radial-gradient(ellipse 80% 70% at 25% 30%, #000 15%, transparent 75%);
-    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 25% 30%, #000 15%, transparent 75%);
-  }
-
-  .hero__grid {
-    position: relative;
-    display: grid;
-    grid-template-areas: 'head' 'media' 'body';
-    row-gap: clamp(1.5rem, 1.1rem + 1.5vw, 2.25rem);
-  }
-  @media (min-width: 1080px) {
-    .hero__grid {
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-      grid-template-rows: auto 1fr;
-      grid-template-areas: 'head media' 'body media';
-      column-gap: clamp(3rem, 6vw, 7rem);
-      row-gap: 2.5rem;
-      align-items: start;
-    }
-  }
-  .hero__head {
-    grid-area: head;
-  }
-  .hero__media {
-    grid-area: media;
-    position: relative;
-  }
-  .hero__body {
-    grid-area: body;
-  }
-
-  .hero__title {
-    margin-top: 1.5rem;
-    font-size: var(--fs-display);
-    line-height: 1;
-    letter-spacing: -0.03em;
-  }
-  @media (max-width: 420px) {
-    .hero__title {
-      font-size: calc(0.4rem + 9.4vw);
-    }
-  }
-  .hero__line {
-    display: block;
-    overflow: hidden;
-    /* ruimte voor onderstokken (g, j): het masker mag die niet afsnijden */
-    padding-bottom: 0.24em;
-    margin-bottom: -0.24em;
-  }
-  .hero__line-in {
-    display: inline-block;
-  }
-  .hero__lead {
-    margin-top: 1.5rem;
-    max-width: 34rem;
-    font-size: var(--fs-lead);
-    line-height: 1.6;
-    color: var(--night-muted);
-  }
-
-  .hero__frame {
-    position: relative;
-    overflow: hidden;
-    border-radius: var(--radius-lg);
-    aspect-ratio: 4 / 5;
-    background: var(--night-2);
-  }
-  @media (min-width: 700px) and (max-width: 1079px) {
-    .hero__frame {
-      aspect-ratio: 16 / 10;
-    }
   }
   .hero__img,
   .hero__img :global(picture) {
@@ -176,83 +85,175 @@ const assurances = ['Eerlijk advies', 'Heldere afspraken', 'Nette oplevering'];
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 30%;
+    object-position: 62% 55%;
+  }
+  /* donkere verloop: tekst links altijd goed leesbaar, de bus rechts blijft zichtbaar */
+  .hero__shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgb(12 13 16 / 0.92) 0%, rgb(12 13 16 / 0.78) 38%, rgb(12 13 16 / 0.35) 70%, rgb(12 13 16 / 0.2) 100%),
+      linear-gradient(0deg, rgb(12 13 16 / 0.7) 0%, transparent 35%);
+  }
+  @media (max-width: 899px) {
+    .hero__img :global(img) {
+      object-position: 70% 60%;
+    }
+    .hero__shade {
+      background: linear-gradient(180deg, rgb(12 13 16 / 0.8) 0%, rgb(12 13 16 / 0.72) 50%, rgb(12 13 16 / 0.9) 100%);
+    }
   }
 
-  /* ronde "Bel ons direct"-knop op de foto */
-  .hero__badge {
+  .hero__inner {
+    position: relative;
+    width: 100%;
+  }
+
+  .hero__title {
+    margin-top: 1.5rem;
+    max-width: 14ch;
+    font-size: var(--fs-display);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  @media (max-width: 420px) {
+    .hero__title {
+      font-size: calc(0.45rem + 8.2vw);
+    }
+  }
+  .hero__line {
+    display: block;
+    overflow: hidden;
+    /* ruimte voor onderstokken (g, j): het masker mag die niet afsnijden */
+    padding-bottom: 0.24em;
+    margin-bottom: -0.24em;
+  }
+  .hero__line-in {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22em;
+    white-space: nowrap;
+  }
+
+  /* ── lichtschakelaar in de kop: rechts = licht aan, links = licht uit ── */
+  .hero__pill {
+    position: relative;
+    display: inline-block;
+    width: 1.55em;
+    height: 0.78em;
+    border-radius: 999px;
+    overflow: hidden;
+    transform: translateY(0.04em);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+  }
+  .hero__pill :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: filter 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .hero__pill-bolt {
+    --bolt-x: 0em;
+    --bolt-s: 1;
+    --bolt-r: 0deg;
     position: absolute;
-    top: 0.85rem;
-    right: 0.85rem;
-    z-index: 2;
+    right: 0.08em;
+    top: 50%;
     display: grid;
     place-items: center;
-    width: 92px;
-    aspect-ratio: 1;
+    width: 0.6em;
+    height: 0.6em;
+    margin-top: -0.3em;
     border-radius: 50%;
     background: var(--yellow);
     color: var(--on-yellow);
-    box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.45), 0 0 0 4px rgb(255 255 255 / 0.18);
-    transition: transform 0.6s var(--ease-out);
+    cursor: pointer;
+    transform: translateX(var(--bolt-x)) scale(var(--bolt-s)) rotate(var(--bolt-r));
+    transition:
+      transform 0.55s cubic-bezier(0.65, 0, 0.35, 1),
+      background 0.4s,
+      color 0.4s,
+      box-shadow 0.4s;
+    -webkit-tap-highlight-color: transparent;
+    will-change: transform;
   }
-  @media (min-width: 1080px) {
-    .hero__badge {
-      top: 2rem;
-      right: auto;
-      left: -3rem;
-      width: 116px;
-      box-shadow: var(--shadow-yellow), 0 0 0 6px var(--night);
-    }
-  }
-  .hero__badge:hover {
-    transform: scale(1.06);
-  }
-  .hero__badge-ring {
+  /* groter tikvlak dan het zichtbare bolletje */
+  .hero__pill-bolt::before {
+    content: '';
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    animation: spin 16s linear infinite;
-  }
-  .hero__badge-ring text {
-    font-family: var(--mono);
-    font-size: 10.2px;
-    font-weight: 600;
-    letter-spacing: 0.9px;
-    fill: var(--on-yellow);
-  }
-  .hero__badge-core {
-    display: grid;
-    place-items: center;
-    width: 42%;
-    aspect-ratio: 1;
+    inset: -0.18em;
     border-radius: 50%;
+  }
+  .hero__pill-bolt:hover {
+    --bolt-s: 1.08;
+    --bolt-r: -8deg;
+    box-shadow: 0 0 0 0.06em rgb(245 177 0 / 0.35), 0 0 0.4em rgb(245 177 0 / 0.7);
+  }
+  .hero__pill-bolt:active {
+    --bolt-s: 0.92;
+  }
+  .hero__pill-bolt:focus-visible {
+    outline: 3px solid var(--orange);
+    outline-offset: 3px;
+  }
+  .hero__pill-bolt :global(svg) {
+    width: 55%;
+    height: 55%;
+    fill: currentColor;
+    stroke: none;
+    pointer-events: none;
+  }
+  :global(html[data-theme='dark']) .hero__pill-bolt,
+  :global(html.to-dark) .hero__pill-bolt {
+    --bolt-x: -0.79em;
+  }
+  :global(html[data-theme='dark'].to-light) .hero__pill-bolt {
+    --bolt-x: 0em;
+  }
+  :global(html[data-theme='dark']) .hero__pill-bolt {
     background: var(--dark);
     color: var(--yellow);
+    box-shadow: inset 0 0 0 0.03em rgb(245 177 0 / 0.5);
   }
-  .hero__badge-core :global(svg) {
-    width: 42%;
-    height: 42%;
+  :global(html[data-theme='dark']) .hero__pill-bolt:hover {
+    box-shadow: inset 0 0 0 0.03em rgb(245 177 0 / 0.8), 0 0 0.4em rgb(245 177 0 / 0.55);
   }
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
+  :global(html[data-theme='dark']) .hero__pill :global(img),
+  :global(html.to-dark) .hero__pill :global(img) {
+    filter: brightness(0.55) saturate(0.8);
+  }
+  :global(html[data-theme='dark'].to-light) .hero__pill :global(img) {
+    filter: none;
+  }
+  /* licht uit: ook de achtergrondfoto wordt iets donkerder */
+  .hero__img :global(img) {
+    transition: filter 0.6s ease;
+  }
+  :global(html[data-theme='dark']) .hero__img :global(img) {
+    filter: brightness(0.7);
   }
 
+  .hero__lead {
+    margin-top: 1.5rem;
+    max-width: 34rem;
+    font-size: var(--fs-lead);
+    line-height: 1.6;
+    color: rgb(255 255 255 / 0.86);
+  }
   .hero__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
+    margin-top: 2rem;
   }
   .hero__assure {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem 1.5rem;
-    margin-top: 1.5rem;
+    margin-top: 2rem;
     padding: 0;
     list-style: none;
-    color: rgb(255 255 255 / 0.82);
+    color: rgb(255 255 255 / 0.88);
     font-size: var(--fs-small);
     font-weight: 500;
   }
@@ -267,46 +268,35 @@ const assurances = ['Eerlijk advies', 'Heldere afspraken', 'Nette oplevering'];
     color: var(--yellow);
   }
 
-  /* Mobiel: kop, foto en belknoppen samen op het eerste scherm */
   @media (max-width: 699px) {
     .hero {
-      padding-top: calc(var(--header-h) + 1.5rem);
-    }
-    .hero__lead,
-    .hero__assure {
-      display: none;
+      align-items: flex-end;
+      min-height: 100svh;
+      padding-top: calc(var(--header-h) + 2.5rem);
+      padding-bottom: 2.5rem;
     }
     .hero__actions > :global(.btn) {
       width: 100%;
       justify-content: space-between;
     }
-    .hero__frame {
-      aspect-ratio: auto;
-      height: clamp(10rem, calc(100svh - 28rem), 22rem);
-    }
-    .hero__img :global(img) {
-      object-position: 50% 22%;
+    .hero__assure {
+      gap: 0.5rem 1.1rem;
+      font-size: var(--fs-xs);
     }
   }
 
-  /* Intro-animatie in pure CSS: start direct bij de eerste weergave, zonder op JavaScript
-     te wachten. Alleen met .motion (geen "reduced motion").
-     fill-mode "backwards": na afloop gelden weer de gewone stijlen (hover e.d.). */
+  /* Intro-animatie in pure CSS (alleen met .motion). fill-mode "backwards". */
   @keyframes hero-up {
     from { transform: translateY(105%); }
   }
   @keyframes hero-fade {
     from { opacity: 0; transform: translateY(18px); }
   }
-  @keyframes hero-clip {
-    from { clip-path: inset(8% 8% 8% 8% round var(--radius-lg)); }
-    to { clip-path: inset(0 0 0 0 round var(--radius-lg)); }
+  @keyframes hero-bg {
+    from { opacity: 0; }
   }
   @keyframes hero-zoom {
-    from { transform: scale(1.2); }
-  }
-  @keyframes hero-pop {
-    from { opacity: 0; transform: scale(0.85); }
+    from { transform: scale(1.12); }
   }
   :global(.motion) .hero__line-in {
     animation: hero-up 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards;
@@ -314,10 +304,10 @@ const assurances = ['Eerlijk advies', 'Heldere afspraken', 'Nette oplevering'];
   :global(.motion) .hero__line:nth-child(2) .hero__line-in { animation-delay: 0.19s; }
   :global(.motion) .hero__line:nth-child(3) .hero__line-in { animation-delay: 0.28s; }
   :global(.motion) [data-hero-frame] {
-    animation: hero-clip 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.15s backwards;
+    animation: hero-bg 1s ease 0s backwards;
   }
   :global(.motion) [data-parallax-img] :global(img) {
-    animation: hero-zoom 2s cubic-bezier(0.22, 1, 0.36, 1) 0.15s backwards;
+    animation: hero-zoom 2.4s cubic-bezier(0.22, 1, 0.36, 1) 0s backwards;
   }
   :global(.motion) [data-hero-fade] {
     animation: hero-fade 1s cubic-bezier(0.22, 1, 0.36, 1) 0.45s backwards;
@@ -325,7 +315,4 @@ const assurances = ['Eerlijk advies', 'Heldere afspraken', 'Nette oplevering'];
   :global(.motion) .hero__lead[data-hero-fade] { animation-delay: 0.55s; }
   :global(.motion) .hero__actions[data-hero-fade] { animation-delay: 0.65s; }
   :global(.motion) .hero__assure[data-hero-fade] { animation-delay: 0.75s; }
-  :global(.motion) [data-hero-badge] {
-    animation: hero-pop 1s cubic-bezier(0.34, 1.56, 0.64, 1) 0.95s backwards;
-  }
 </style>
