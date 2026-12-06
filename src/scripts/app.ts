@@ -22,14 +22,19 @@ if (root.classList.contains('motion')) {
   proc?.setProgress(1);
 }
 
-// Foto's verder op de pagina direct na het laden op de achtergrond ophalen, zodat ze er
-// al staan wanneer de bezoeker ernaartoe scrolt (Safari laadt "lazy" pas heel laat).
-// Pas na het laden: de eerste weergave (hero-foto, lettertypes) gaat altijd voor.
-const warm = () =>
+// Foto's verder op de pagina alvast op de achtergrond ophalen, zodat ze er al staan wanneer de
+// bezoeker ernaartoe scrolt (Safari laadt "lazy" pas heel laat). Pas bij de eerste scroll/aanraking
+// of 3 s na het laden: de eerste weergave (hero, lettertypes, intro) deelt de verbinding met niets.
+let warmed = false;
+const warm = () => {
+  if (warmed) return;
+  warmed = true;
   document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => {
     img.loading = 'eager';
   });
-const idle = (cb: () => void) =>
-  'requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 800 }) : setTimeout(cb, 200);
-if (document.readyState === 'complete') idle(warm);
-else addEventListener('load', () => idle(warm), { once: true });
+};
+const onFirstInput = () => warm();
+['scroll', 'touchstart', 'pointerdown', 'keydown'].forEach((t) => addEventListener(t, onFirstInput, { once: true, passive: true }));
+const later = () => setTimeout(warm, 3000);
+if (document.readyState === 'complete') later();
+else addEventListener('load', later, { once: true });

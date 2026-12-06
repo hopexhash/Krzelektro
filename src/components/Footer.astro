@@ -63,7 +63,7 @@ const socials = Object.entries(site.socials).filter(([, url]) => url);
       <div class="ftr__col">
         <h3>Diensten</h3>
         <ul>
-          {services.map((s) => <li><a href="/#diensten">{s.title}</a></li>)}
+          {services.map((s) => <li><a href={`/diensten/${s.slug}`}>{s.title}</a></li>)}
         </ul>
       </div>
     </div>

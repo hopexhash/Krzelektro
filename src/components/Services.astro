@@ -21,13 +21,13 @@ import { services } from '../config/content';
     <ul class="svcs__grid">
       {services.map((s, i) => (
         <li data-reveal>
-          <a href="/#contact" class="svc" data-service={s.title}>
+          <a href={`/diensten/${s.slug}`} class="svc" data-service={s.title}>
             <span class="svc__media">
               <Picture
                 src={s.image}
                 alt={s.alt}
                 widths={[400, 640, 900]}
-                sizes="(min-width: 1080px) 30vw, (min-width: 560px) 46vw, 92vw"
+                sizes="(min-width: 1080px) 30vw, 46vw"
                 formats={['avif', 'webp']} quality={58}
                 style={`object-position:${s.position}`}
                 loading="lazy"
@@ -41,7 +41,7 @@ import { services } from '../config/content';
               </span>
               <h3 class="svc__title">{s.title}</h3>
               <span class="svc__text">{s.short}</span>
-              <span class="sr-only">Vraag dit aan</span>
+              <span class="sr-only">Lees meer over {s.title.toLowerCase()}</span>
             </span>
           </a>
         </li>
@@ -95,10 +95,7 @@ import { services } from '../config/content';
       box-shadow 0.4s var(--ease-out),
       translate 0.4s var(--ease-out);
   }
-  .svc:hover {
-    box-shadow: inset 0 0 0 1px var(--line), var(--shadow);
-    translate: 0 -4px;
-  }
+
   .svc__media {
     position: relative;
     display: block;
@@ -115,8 +112,24 @@ import { services } from '../config/content';
     object-fit: cover;
     transition: transform 0.8s var(--ease-out);
   }
-  .svc:hover .svc__media :global(img) {
-    transform: scale(1.05);
+
+  /* Hover-effecten alleen op apparaten met een echte muis: op touch blijven ze anders 'hangen' */
+  @media (hover: hover) and (pointer: fine) {
+    .svc:hover {
+      box-shadow: inset 0 0 0 1px var(--line), var(--shadow);
+      translate: 0 -4px;
+    }
+    .svc:hover .svc__media :global(img) {
+      transform: scale(1.04);
+    }
+    .svc:hover .svc__arrow {
+      background: var(--yellow);
+      color: var(--on-yellow);
+    }
+  }
+  .svc:focus-visible .svc__arrow {
+    background: var(--yellow);
+    color: var(--on-yellow);
   }
   .svc__body {
     display: flex;
@@ -152,10 +165,7 @@ import { services } from '../config/content';
     height: 1rem;
     transform: rotate(-45deg);
   }
-  .svc:hover .svc__arrow {
-    background: var(--yellow);
-    color: var(--on-yellow);
-  }
+
   .svc__title {
     font-size: 1.2rem;
     line-height: 1.25;

@@ -1,16 +1,26 @@
 ---
 import Icon from './Icon.astro';
-import { faq } from '../config/faq';
+import { faq as defaultFaq } from '../config/faq';
+interface Props {
+  items?: { q: string; a: string }[];
+  title?: string;
+  lead?: string;
+}
+const {
+  items = defaultFaq,
+  title = 'Goed om vooraf te weten.',
+  lead = 'Staat uw vraag er niet tussen? Bel ons gerust, we geven graag persoonlijk antwoord.',
+} = Astro.props;
 ---
 <section class="faq section" id="vragen" aria-labelledby="faq-title">
   <div class="container faq__grid">
     <div class="faq__head">
       <p class="eyebrow" data-reveal><span class="eyebrow__ic"><Icon name="bolt" /></span>Veelgestelde vragen</p>
-      <h2 id="faq-title" class="h2" data-split>Goed om vooraf te weten.</h2>
-      <p class="faq__lead" data-reveal>Staat uw vraag er niet tussen? Bel ons gerust, we geven graag persoonlijk antwoord.</p>
+      <h2 id="faq-title" class="h2" data-split>{title}</h2>
+      <p class="faq__lead" data-reveal>{lead}</p>
     </div>
     <div class="faq__list" data-reveal>
-      {faq.map((f) => (
+      {items.map((f) => (
         <details class="faq__item">
           <summary>
             <span>{f.q}</span>

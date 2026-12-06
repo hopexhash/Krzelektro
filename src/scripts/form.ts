@@ -6,12 +6,14 @@
  * Werkt direct met o.a. Formspree (https://formspree.io/f/xxxx), Basin,
  * Web3Forms (voeg dan `access_key` toe in `extraFields`) of een eigen API.
  *
- * Zonder endpoint wordt er NIETS verzonden: de bezoeker ziet eerlijk dat het
- * formulier nog niet gekoppeld is en wordt doorverwezen naar telefoon/e-mail.
+ * Standaard: eigen Vercel-functie /api/contact (zie api/contact.js). Is die niet
+ * geconfigureerd (503) of niet bereikbaar (404), dan wordt er NIETS verzonden: de bezoeker
+ * ziet eerlijk dat het formulier nog niet gekoppeld is en wordt naar telefoon/e-mail verwezen.
  */
 import { site } from '../config/site';
 
-const ENDPOINT = site.formEndpoint;
+/** Eigen serverfunctie (api/contact.js) tenzij er een extern endpoint is ingesteld. */
+const ENDPOINT = site.formEndpoint || '/api/contact';
 /** Extra velden die met elke aanvraag mee moeten (bv. { access_key: '...' } voor Web3Forms). */
 const extraFields: Record<string, string> = {};
 
@@ -53,6 +55,8 @@ export function initForm() {
   const status = form.querySelector<HTMLElement>('[data-form-status]');
   const submit = form.querySelector<HTMLButtonElement>('[data-submit]');
   const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]');
+  const started = Date.now();
+  let sending = false;
   const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[required], textarea[required]')];
 
   const show = (el: HTMLInputElement | HTMLTextAreaElement, msg: string) => {
@@ -88,6 +92,7 @@ export function initForm() {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (sending) return; // dubbel versturen voorkomen
     if (status) status.textContent = '';
 
     let firstInvalid: HTMLElement | null = null;
@@ -101,19 +106,11 @@ export function initForm() {
       return;
     }
 
-    // Honeypot ingevuld → stil negeren (bot)
     const hp = form.querySelector<HTMLInputElement>('[name="website"]');
-    if (hp && hp.value) {
-      swap(done);
-      return;
-    }
 
-    if (!ENDPOINT) {
-      swap(offline);
-      return;
-    }
-
+    sending = true;
     submit?.setAttribute('disabled', '');
+    submit?.setAttribute('aria-busy', 'true');
     if (submitLabel) submitLabel.textContent = 'Bezig met verzenden…';
     try {
       const res = await fetch(ENDPOINT, {
@@ -122,19 +119,50 @@ export function initForm() {
         body: JSON.stringify({
           ...data(),
           ...extraFields,
+          website: hp?.value || '',
+          _elapsed: Date.now() - started,
           _subject: `Nieuwe aanvraag via website — ${data().naam}`,
           bron: location.href,
         }),
       });
-      if (!res.ok) throw new Error(String(res.status));
-      form.reset();
-      swap(done);
+      const body = await res.json().catch(() => ({}) as Record<string, unknown>);
+      // Alleen een bevestiging tonen als de server de aanvraag echt heeft afgeleverd
+      if (res.ok && (body as { ok?: boolean }).ok !== false) {
+        form.reset();
+        swap(done);
+        return;
+      }
+      // Formulier (nog) niet gekoppeld → eerlijk zeggen en naar telefoon/e-mail verwijzen
+      if (res.status === 503 || res.status === 404) {
+        swap(offline);
+        return;
+      }
+      const err = (body as { error?: string; fields?: Record<string, string> }) || {};
+      if (res.status === 422 && err.fields) {
+        let first: HTMLElement | null = null;
+        fields.forEach((el) => {
+          const msg = err.fields![el.name] || '';
+          show(el, msg);
+          if (msg && !first) first = el;
+        });
+        (first as HTMLElement | null)?.focus();
+        if (status) status.textContent = 'Controleer de gemarkeerde velden.';
+        return;
+      }
+      if (status) {
+        status.textContent =
+          err.error === 'too_fast' || err.error === 'rate_limited'
+            ? 'Even geduld: probeer het over een paar seconden opnieuw, of bel ons direct.'
+            : 'Er ging iets mis bij het verzenden. Uw aanvraag is niet verstuurd. Probeer het opnieuw of bel ons direct.';
+      }
     } catch {
       if (status) {
-        status.textContent = 'Er ging iets mis bij het verzenden. Probeer het opnieuw of bel ons direct.';
+        status.textContent = 'Geen verbinding met de server. Uw aanvraag is niet verstuurd. Probeer het opnieuw of bel ons direct.';
       }
     } finally {
+      sending = false;
       submit?.removeAttribute('disabled');
+      submit?.removeAttribute('aria-busy');
       if (submitLabel) submitLabel.textContent = 'Verstuur aanvraag';
     }
   });

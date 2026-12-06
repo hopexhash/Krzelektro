@@ -1,0 +1,315 @@
+/**
+ * Automatische QA voor de KRZ-website (Playwright).
+ *
+ *   npm run build && npx astro preview --port 4340 &
+ *   node tests/qa.cjs [baseUrl] [outDir]
+ *
+ * Controleert per pagina en per schermbreedte: JS-fouten, mislukte requests, layout shift (CLS)
+ * tijdens het scrollen, of alle scroll-reveals echt zichtbaar worden, horizontale overloop,
+ * kapotte afbeeldingen en ontbrekende alt-teksten. Daarnaast: SEO-basis (title, description,
+ * één H1, canonical, JSON-LD), interne links, reduced motion, de intro, toetsenbordnavigatie,
+ * de belbalk en alle toestanden van het contactformulier (met gesimuleerde server-antwoorden).
+ * Exit-code 1 bij fouten.
+ */
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+
+const BASE = (process.argv[2] || 'http://localhost:4340').replace(/\/$/, '');
+const OUT = process.argv[3] || path.join(__dirname, '..', 'qa-output');
+fs.mkdirSync(OUT, { recursive: true });
+
+const PAGES = [
+  '/',
+  '/diensten',
+  '/diensten/elektrische-installaties',
+  '/diensten/groepenkasten',
+  '/diensten/verlichting',
+  '/diensten/storing-en-onderhoud',
+  '/diensten/renovatie',
+  '/diensten/elektrotechnische-werkzaamheden',
+  '/privacyverklaring',
+];
+const WIDTHS = [375, 390, 430, 768, 1024, 1440, 1920];
+const HEIGHT = { 375: 667, 390: 844, 430: 932, 768: 1024, 1024: 768, 1440: 900, 1920: 1080 };
+
+const failures = [];
+const fail = (where, msg) => failures.push(`${where}: ${msg}`);
+const slug = (p) => (p === '/' ? 'home' : p.replace(/^\//, '').replace(/\//g, '_'));
+
+async function newPage(browser, width, opts = {}) {
+  const ctx = await browser.newContext({
+    viewport: { width, height: HEIGHT[width] || 900 },
+    deviceScaleFactor: 1,
+    isMobile: width < 768,
+    hasTouch: width < 1024,
+    reducedMotion: opts.reducedMotion || 'no-preference',
+  });
+  if (!opts.intro) await ctx.addInitScript(() => sessionStorage.setItem('krz-intro', '1'));
+  await ctx.addInitScript(() => {
+    window.__cls = 0;
+    new PerformanceObserver((l) => {
+      for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value;
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push('console: ' + m.text()));
+  page.on('requestfailed', (r) => {
+    const f = r.failure()?.errorText || '';
+    if (!/ERR_ABORTED/.test(f)) errors.push(`requestfailed: ${r.url()} ${f}`);
+  });
+  page.on('response', (r) => {
+    if (r.status() >= 400 && !r.url().includes('/api/contact')) errors.push(`HTTP ${r.status()}: ${r.url()}`);
+  });
+  return { ctx, page, errors };
+}
+
+async function scrollThrough(page) {
+  await page.evaluate(async () => {
+    const step = Math.round(innerHeight * 0.6);
+    for (let y = 0; y <= document.documentElement.scrollHeight; y += step) {
+      scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 120));
+    }
+    scrollTo(0, document.documentElement.scrollHeight);
+  });
+  await page.waitForTimeout(1600); // laatste reveals (max. 760 ms + 5 × 90 ms stagger) laten aflopen
+}
+
+async function checkLayout(page, where) {
+  const r = await page.evaluate(() => {
+    const hidden = [...document.querySelectorAll('[data-reveal], [data-step], [data-split], [data-hero-fade]')]
+      .filter((el) => {
+        const cs = getComputedStyle(el);
+        return +cs.opacity < 0.99 || cs.visibility === 'hidden' || (cs.transform !== 'none' && !/matrix\(1, 0, 0, 1, 0, 0\)/.test(cs.transform));
+      })
+      .map((el) => el.tagName + '.' + [...el.classList].join('.'));
+    const overflow = document.documentElement.scrollWidth - innerWidth;
+    const imgs = [...document.images];
+    const broken = imgs.filter((i) => i.complete && i.naturalWidth === 0 && i.loading !== 'lazy').map((i) => i.currentSrc || i.src);
+    const noAlt = imgs.filter((i) => !i.hasAttribute('alt')).map((i) => i.src);
+    // elementen die buiten het scherm uitsteken (oorzaak van horizontale overloop)
+    const wide = overflow > 0
+      ? [...document.querySelectorAll('body *')].filter((el) => el.getBoundingClientRect().right > innerWidth + 1 && getComputedStyle(el).position !== 'fixed').slice(0, 5).map((el) => el.className || el.tagName)
+      : [];
+    return { hidden, overflow, broken, noAlt, wide, cls: window.__cls };
+  });
+  if (r.hidden.length) fail(where, `niet zichtbaar na scrollen: ${r.hidden.slice(0, 5).join(', ')}`);
+  if (r.overflow > 0) fail(where, `horizontale overloop ${r.overflow}px (${r.wide.join(' | ')})`);
+  if (r.broken.length) fail(where, `kapotte afbeeldingen: ${r.broken.join(', ')}`);
+  if (r.noAlt.length) fail(where, `img zonder alt: ${r.noAlt.join(', ')}`);
+  if (r.cls > 0.1) fail(where, `CLS ${r.cls.toFixed(3)} > 0.1`);
+  return r;
+}
+
+async function seoCheck(page, p, seen) {
+  const s = await page.evaluate(() => {
+    const meta = (n) => document.querySelector(`meta[name="${n}"], meta[property="${n}"]`)?.getAttribute('content') || '';
+    let ld = [];
+    let ldError = '';
+    document.querySelectorAll('script[type="application/ld+json"]').forEach((sc) => {
+      try {
+        const j = JSON.parse(sc.textContent);
+        ld = ld.concat(Array.isArray(j) ? j : [j]);
+      } catch (e) {
+        ldError = e.message;
+      }
+    });
+    const headings = [...document.querySelectorAll('h1,h2,h3,h4')].map((h) => +h.tagName[1]);
+    let skip = '';
+    for (let i = 1; i < headings.length; i++) if (headings[i] > headings[i - 1] + 1) skip = `h${headings[i - 1]}→h${headings[i]}`;
+    return {
+      title: document.title,
+      desc: meta('description'),
+      robots: meta('robots'),
+      canonical: document.querySelector('link[rel=canonical]')?.href || '',
+      h1: document.querySelectorAll('h1').length,
+      lang: document.documentElement.lang,
+      og: !!meta('og:title') && !!meta('og:description') && !!meta('og:image'),
+      twitter: !!meta('twitter:card'),
+      types: ld.map((x) => x['@type']),
+      ldError,
+      skip,
+      links: [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')),
+    };
+  });
+  const w = `SEO ${p}`;
+  if (!s.title || s.title.length > 70) fail(w, `title ontbreekt of te lang (${s.title.length})`);
+  if (s.desc.length < 70 || s.desc.length > 170) fail(w, `meta description lengte ${s.desc.length}`);
+  if (s.h1 !== 1) fail(w, `${s.h1} × h1`);
+  if (!s.canonical.endsWith(p === '/' ? '/' : p)) fail(w, `canonical ${s.canonical}`);
+  if (s.lang !== 'nl') fail(w, 'lang ≠ nl');
+  if (!s.og || !s.twitter) fail(w, 'OG/Twitter-tags ontbreken');
+  if (s.ldError) fail(w, 'JSON-LD ongeldig: ' + s.ldError);
+  if (!s.types.includes('Electrician')) fail(w, 'Electrician-schema ontbreekt');
+  if (p.startsWith('/diensten/') && !['Service', 'BreadcrumbList', 'FAQPage'].every((t) => s.types.includes(t)))
+    fail(w, `schema's: ${s.types.join(', ')}`);
+  if (s.skip) fail(w, `kopniveau overgeslagen ${s.skip}`);
+  if (seen.titles.has(s.title)) fail(w, 'title niet uniek');
+  if (seen.descs.has(s.desc)) fail(w, 'description niet uniek');
+  seen.titles.add(s.title);
+  seen.descs.add(s.desc);
+  s.links.forEach((l) => seen.links.add(l));
+  return s;
+}
+
+async function formChecks(browser) {
+  const where = 'formulier 390';
+  const { ctx, page } = await newPage(browser, 390);
+  let calls = 0;
+  let reply = { status: 503, body: { ok: false, error: 'not_configured' } };
+  await page.route('**/api/contact', async (route) => {
+    calls++;
+    await new Promise((r) => setTimeout(r, 400));
+    await route.fulfill({ status: reply.status, contentType: 'application/json', body: JSON.stringify(reply.body) });
+  });
+  const open = async () => {
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await page.locator('#contact').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1200);
+  };
+  const fill = async () => {
+    await page.fill('#f-naam', 'Test Persoon');
+    await page.fill('#f-tel', '06 12345678');
+    await page.fill('#f-mail', 'test@voorbeeld.nl');
+    await page.fill('#f-bericht', 'Dit is een testbericht van de QA.');
+    await page.waitForTimeout(2600); // tijdval
+  };
+
+  await open();
+  await page.click('[data-submit]');
+  const invalid = await page.$$eval('[aria-invalid="true"]', (els) => els.length);
+  if (invalid < 4) fail(where, `lege verzending: ${invalid} velden gemarkeerd (verwacht 4)`);
+  if (calls) fail(where, 'lege verzending deed toch een request');
+
+  await fill();
+  await page.click('[data-submit]');
+  await page.click('[data-submit]', { force: true }).catch(() => {});
+  await page.waitForTimeout(900);
+  if (calls !== 1) fail(where, `dubbelklik gaf ${calls} requests`);
+  if (!(await page.isVisible('[data-form-offline]'))) fail(where, '503 → offline-paneel niet zichtbaar');
+  if (await page.isVisible('[data-form-done]')) fail(where, '503 → toch succesmelding');
+
+  reply = { status: 502, body: { ok: false, error: 'send_failed' } };
+  await open();
+  await fill();
+  await page.click('[data-submit]');
+  await page.waitForTimeout(800);
+  const st = await page.textContent('[data-form-status]');
+  if (!/niet verstuurd/.test(st || '')) fail(where, `502 → foutmelding ontbreekt ("${st}")`);
+  if (await page.isVisible('[data-form-done]')) fail(where, '502 → toch succesmelding');
+  if ((await page.inputValue('#f-naam')) !== 'Test Persoon') fail(where, '502 → ingevulde gegevens gewist');
+
+  reply = { status: 200, body: { ok: true } };
+  await page.click('[data-submit]');
+  await page.waitForTimeout(800);
+  if (!(await page.isVisible('[data-form-done]'))) fail(where, '200 → succesmelding niet zichtbaar');
+  await page.screenshot({ path: path.join(OUT, 'form-success-390.png') });
+  await ctx.close();
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const seen = { titles: new Set(), descs: new Set(), links: new Set() };
+  const report = [];
+
+  for (const p of PAGES) {
+    for (const w of WIDTHS) {
+      const where = `${p} @${w}`;
+      const { ctx, page, errors } = await newPage(browser, w);
+      const res = await page.goto(BASE + p, { waitUntil: 'networkidle' });
+      if (!res || res.status() !== 200) fail(where, `status ${res && res.status()}`);
+      if (w === 390 || w === 1440) await page.screenshot({ path: path.join(OUT, `${slug(p)}-${w}-top.png`) });
+      if (w === 1440) await seoCheck(page, p, seen);
+      // Belbalk mag bovenaan de pagina nooit over de eigen belknoppen (hero/dienstkop) liggen
+      if (w < 1080) {
+        const bar = await page.evaluate(
+          () => !!document.querySelector('.hero__actions, .dh__actions') && document.querySelector('[data-callbar]')?.classList.contains('is-visible'),
+        );
+        if (bar) fail(where, 'belbalk zichtbaar bovenaan de pagina');
+      }
+      await scrollThrough(page);
+      const r = await checkLayout(page, where);
+      if ((w === 390 || w === 1440) && p === '/') await page.screenshot({ path: path.join(OUT, `${slug(p)}-${w}-full.png`), fullPage: true });
+      errors.forEach((e) => fail(where, e));
+      report.push({ page: p, width: w, cls: +r.cls.toFixed(4), errors: errors.length });
+      await ctx.close();
+    }
+  }
+
+  // Reduced motion: alles direct zichtbaar, zonder scrollen
+  for (const p of ['/', '/diensten/groepenkasten']) {
+    const { ctx, page, errors } = await newPage(browser, 390, { reducedMotion: 'reduce', intro: true });
+    await page.goto(BASE + p, { waitUntil: 'networkidle' });
+    const r = await page.evaluate(() => ({
+      motion: document.documentElement.classList.contains('motion'),
+      intro: document.documentElement.classList.contains('intro'),
+      hidden: [...document.querySelectorAll('[data-reveal], [data-step], [data-split]')].filter((el) => +getComputedStyle(el).opacity < 0.99 || getComputedStyle(el).visibility === 'hidden').length,
+    }));
+    if (r.motion || r.intro || r.hidden) fail(`reduced motion ${p}`, JSON.stringify(r));
+    errors.forEach((e) => fail(`reduced motion ${p}`, e));
+    await ctx.close();
+  }
+
+  // Intro bij eerste bezoek: logo verschijnt en verdwijnt weer, daarna is de pagina bruikbaar
+  {
+    const { ctx, page } = await newPage(browser, 390, { intro: true });
+    await page.goto(BASE + '/');
+    await page.waitForTimeout(400);
+    const during = await page.evaluate(() => getComputedStyle(document.querySelector('.splash')).display);
+    await page.waitForTimeout(1700);
+    const after = await page.evaluate(() => ({
+      done: document.documentElement.classList.contains('intro-done'),
+      display: getComputedStyle(document.querySelector('.splash')).display,
+      overflow: getComputedStyle(document.documentElement).overflow,
+    }));
+    if (during === 'none') fail('intro', 'splash niet getoond bij eerste bezoek');
+    if (!after.done || after.display !== 'none' || after.overflow === 'hidden') fail('intro', 'splash niet netjes afgesloten: ' + JSON.stringify(after));
+    await page.reload();
+    await page.waitForTimeout(200);
+    if ((await page.evaluate(() => getComputedStyle(document.querySelector('.splash')).display)) !== 'none') fail('intro', 'splash opnieuw getoond in dezelfde sessie');
+    await ctx.close();
+  }
+
+  // Toetsenbord: eerste Tab = skip-link, menu met Escape te sluiten
+  {
+    const { ctx, page } = await newPage(browser, 390);
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await page.keyboard.press('Tab');
+    const first = await page.evaluate(() => document.activeElement?.className);
+    if (!/skip-link/.test(first || '')) fail('toetsenbord', `eerste focus: ${first}`);
+    await page.click('[data-menu-toggle]');
+    await page.waitForTimeout(500);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(800);
+    if (await page.evaluate(() => document.documentElement.classList.contains('menu-open'))) fail('toetsenbord', 'menu sluit niet met Escape');
+    await ctx.close();
+  }
+
+  await formChecks(browser);
+
+  // Interne links (inclusief sitemap en robots)
+  const ctx = await browser.newContext();
+  const req = ctx.request;
+  const internal = [...seen.links].filter((l) => l.startsWith('/') && !l.startsWith('//')).map((l) => l.split('#')[0] || '/');
+  for (const l of new Set([...internal, '/sitemap.xml', '/robots.txt'])) {
+    const r = await req.get(BASE + l);
+    if (r.status() !== 200) fail('links', `${l} → ${r.status()}`);
+  }
+  const sitemap = await (await req.get(BASE + '/sitemap.xml')).text();
+  PAGES.forEach((p) => {
+    if (!sitemap.includes(`<loc>https://krzelektrotechniek.nl${p === '/' ? '/' : p}</loc>`)) fail('sitemap', `${p} ontbreekt`);
+  });
+  await browser.close();
+
+  const maxCls = Math.max(...report.map((r) => r.cls));
+  fs.writeFileSync(path.join(OUT, 'qa-report.json'), JSON.stringify({ base: BASE, failures, maxCls, report }, null, 2));
+  console.log(`Pagina's: ${PAGES.length} × breedtes: ${WIDTHS.length} = ${report.length} runs · interne links: ${new Set(internal).size} · max CLS tijdens scrollen: ${maxCls}`);
+  if (failures.length) {
+    console.log(`\n✗ ${failures.length} probleem/problemen:\n - ` + failures.join('\n - '));
+    process.exit(1);
+  }
+  console.log('✓ Alle controles geslaagd');
+})();

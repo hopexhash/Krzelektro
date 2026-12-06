@@ -602,13 +602,10 @@ p {
 }
 
 /* ── Motion initial states (only when JS + motion allowed) ─────────────── */
-.motion [data-reveal]:not(.is-in) {
-  opacity: 0;
-  transform: translateY(36px);
-}
+.motion [data-reveal]:not(.is-in),
 .motion [data-step]:not(.is-in) {
   opacity: 0;
-  transform: translateY(40px);
+  transform: translateY(26px);
 }
 .motion [data-split] {
   visibility: hidden;
@@ -653,5 +650,5 @@ p {
 
 /* Na de intro (Splash.astro) start de hero-animatie pas als het scherm omhoog schuift */
 html.intro {
-  --intro-delay: 1.6s;
+  --intro-delay: 0.95s;
 }

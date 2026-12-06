@@ -6,8 +6,13 @@
  */
 import type { ProcessApi } from './process';
 
-const EXPO_OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
-const POWER3_OUT = 'cubic-bezier(0.33, 1, 0.68, 1)';
+/* Eén bewegingstaal voor de hele site (gelijk aan --ease-out in global.css). */
+const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const DUR = 760; // ms — reveals
+const RISE = 26; // px — afstand waarover elementen binnenkomen (gelijk aan de CSS-beginstand)
+const STAGGER = 90; // ms tussen elementen die samen binnenkomen
+const MAX_STAGGER = 5; // nooit langer wachten dan 5 × STAGGER, ook niet bij snel scrollen
+const delayFor = (i: number) => Math.min(i, MAX_STAGGER) * STAGGER;
 
 /** Roep cb één keer aan zodra el binnen het venster komt (bottom-offset in % van de hoogte). */
 function onEnter(els: Element[], bottomPct: number, cb: (batch: HTMLElement[]) => void) {
@@ -135,9 +140,9 @@ function initSplits() {
       s.done = true;
       const anims = s.lines.map((line, i) =>
         line.animate([{ transform: 'translateY(110%)' }, { transform: 'translateY(0)' }], {
-          duration: 1200,
-          delay: i * 100,
-          easing: EXPO_OUT,
+          duration: 850,
+          delay: delayFor(i),
+          easing: EASE,
           fill: 'backwards',
         }),
       );
@@ -150,7 +155,7 @@ function initSplits() {
         el.innerHTML = s.html;
       };
       Promise.all(anims.map((a) => a.finished)).then(restore, restore);
-      setTimeout(restore, 1200 + anims.length * 100 + 300);
+      setTimeout(restore, 850 + delayFor(anims.length) + 300);
     }),
   );
 }
@@ -162,10 +167,10 @@ function initReveals() {
       el.classList.add('is-in');
       el.animate(
         [
-          { opacity: 0, transform: 'translateY(36px)' },
+          { opacity: 0, transform: `translateY(${RISE}px)` },
           { opacity: 1, transform: 'translateY(0)' },
         ],
-        { duration: 1100, delay: i * 90, easing: POWER3_OUT, fill: 'backwards' },
+        { duration: DUR, delay: delayFor(i), easing: EASE, fill: 'backwards' },
       );
     }),
   );
@@ -180,7 +185,7 @@ function initClipReveals() {
       if (from && from !== 'none') {
         el.animate([{ clipPath: from }, { clipPath: from.replace(/inset\(\s*100%/, 'inset(0%') }], {
           duration: 850,
-          easing: EXPO_OUT,
+          easing: EASE,
           fill: 'backwards',
         });
       }
@@ -199,10 +204,10 @@ function initProcessFlow(api: ProcessApi | null) {
       el.classList.add('is-in');
       el.animate(
         [
-          { opacity: 0, transform: 'translateY(40px)' },
+          { opacity: 0, transform: `translateY(${RISE}px)` },
           { opacity: 1, transform: 'translateY(0)' },
         ],
-        { duration: 1000, delay: i * 120, easing: POWER3_OUT, fill: 'backwards' },
+        { duration: 820, delay: delayFor(i) + Math.min(i, MAX_STAGGER) * 10, easing: EASE, fill: 'backwards' },
       );
     }),
   );

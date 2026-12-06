@@ -43,21 +43,30 @@ Er zijn bewust **geen** telefoonnummers, adressen, werkgebieden, jaartallen, kla
 
 ## Contactformulier koppelen
 
-Het formulier (`src/scripts/form.ts`) valideert in het Nederlands en POST bij verzenden JSON naar `formEndpoint`:
+Het formulier (`src/scripts/form.ts`) valideert in het Nederlands en POST JSON naar de eigen serverfunctie
+**`api/contact.js`** (Vercel Function, `POST /api/contact`). Die valideert opnieuw op de server, filtert spam
+(honeypot-veld, tijdval, rate-limit per IP, alleen aanvragen vanaf de eigen site) en verstuurt de aanvraag als
+e-mail via **[Resend](https://resend.com)**. Het antwoordadres (reply-to) is het e-mailadres van de bezoeker.
 
-```json
-{ "naam": "", "telefoon": "", "email": "", "type": "", "bericht": "", "_subject": "", "bron": "" }
-```
+### Benodigde environment variables (Vercel → Project → Settings → Environment Variables)
 
-Zonder endpoint wordt **niets verzonden**. De bezoeker krijgt dan eerlijk te zien dat het formulier nog niet gekoppeld is, met een belknop (en, als `email` is ingevuld, een "Verstuur per e-mail"-knop met de gegevens alvast ingevuld).
+| Variabele | Voorbeeld | Toelichting |
+|---|---|---|
+| `RESEND_API_KEY` | `re_xxxxxxxx` | API-sleutel uit het Resend-dashboard. **Nooit** in de code of met `PUBLIC_`-prefix. |
+| `CONTACT_TO_EMAIL` | `info@krzelektrotechniek.nl` | Waar aanvragen naartoe gaan (meerdere: komma-gescheiden). |
+| `CONTACT_FROM_EMAIL` | `KRZ Website <formulier@krzelektrotechniek.nl>` | Afzender. Het domein moet in Resend geverifieerd zijn (DNS-records bij GoDaddy toevoegen). |
 
-Koppelen, bijvoorbeeld met **Formspree**:
+Na het instellen: **Redeploy** in Vercel. Daarna werkt het formulier direct.
 
-1. Maak een formulier aan op formspree.io en kopieer de URL (`https://formspree.io/f/xxxxxxx`).
-2. Zet die als `PUBLIC_FORM_ENDPOINT` bij uw hostingpartij, of in `site.formEndpoint`.
-3. Opnieuw builden. Klaar: succes- en foutmeldingen werken direct.
+### Gedrag
 
-Ook geschikt: Basin, Getform, Web3Forms (zet `access_key` in `extraFields` in `form.ts`) of een eigen serverless functie die JSON accepteert en een 2xx teruggeeft. Er zit een honeypot-veld tegen spam in.
+- **Niet geconfigureerd** (variabelen ontbreken): de functie antwoordt `503 not_configured`. De bezoeker ziet eerlijk dat het
+  formulier nog niet gekoppeld is, met belknop. Er wordt **niets** als verzonden gemeld.
+- **Gelukt**: alleen als Resend de e-mail heeft geaccepteerd, verschijnt de bevestiging.
+- **Fout** (validatie, provider, netwerk): duidelijke melding dat de aanvraag *niet* is verstuurd; de ingevulde gegevens blijven staan.
+- Dubbel versturen wordt voorkomen (knop uitgeschakeld tijdens verzenden).
+
+Liever een externe dienst (Formspree, Basin, Web3Forms)? Zet die URL als `PUBLIC_FORM_ENDPOINT`; dan wordt die gebruikt in plaats van `/api/contact`.
 
 ## Logo
 
@@ -85,14 +94,18 @@ src/
   layouts/Base.astro    ← <head>, SEO, JSON-LD, fonts
   scripts/              ← nav (menu, scroll-spy, belbalk), form, motion (GSAP/Lenis, lazy geladen)
   styles/global.css     ← design tokens en basisstijlen
-  pages/                ← index, privacyverklaring, 404, sitemap.xml, robots.txt
+  config/diensten.ts    ← teksten, FAQ's en SEO-titels van de dienstpagina's
+  pages/                ← index, diensten/ (overzicht + 6 dienstpagina's), privacyverklaring, 404, sitemap.xml, robots.txt
+api/contact.js          ← serverfunctie voor het contactformulier (Resend)
 public/                 ← favicon, iconen, manifest, OG-afbeelding
 ```
 
 ## Deployen
 
 Statische output in `dist/`. Werkt op Netlify, Vercel, Cloudflare Pages of elke webhost.
-Build command `npm run build`, output directory `dist`. Zet `SITE_URL` (en eventueel `PUBLIC_FORM_ENDPOINT`) als environment variable.
+Build command `npm run build`, output directory `dist`. Zet `SITE_URL` en de formulier-variabelen hierboven als environment variables.
+Caching (`vercel.json`): bestanden in `/_astro/` hebben een hash in de naam en worden een jaar gecachet; HTML wordt
+door Vercel altijd opnieuw gevalideerd, zodat bezoekers nooit een verouderde pagina zien.
 Pagina's worden als `pagina.html` gebouwd (`/privacyverklaring` → `privacyverklaring.html`); de genoemde hosts serveren die automatisch zonder `.html`.
 
 ## Licht uit (donkere modus)
@@ -106,6 +119,20 @@ Klik op de bliksemschicht in de hero-kop: die werkt als lichtschakelaar en schui
 ## Motion & performance
 
 - Animaties draaien alleen met JavaScript én zonder `prefers-reduced-motion`; anders is alle inhoud direct zichtbaar. Een vangnet toont de inhoud ook als scripts niet laden.
-- GSAP en Lenis worden pas ingeladen na de eerste render (dynamische import).
+- Eén bewegingstaal (`src/scripts/motion.ts`): reveals 760 ms, 26 px, stagger 90 ms (max. 5 stappen), easing `cubic-bezier(0.22, 1, 0.36, 1)`; alleen `transform`/`opacity`, elk element animeert één keer.
+- Geen externe animatiebibliotheek: IntersectionObserver + Web Animations API.
+- Hover-effecten met beweging alleen op apparaten met een muis (`@media (hover: hover)`).
 - Hero-afbeelding: `fetchpriority="high"`; overige beelden lazy.
 - Paginaovergangen via native cross-document View Transitions (progressive enhancement).
+
+## SEO & Google Bedrijfsprofiel
+
+- Elke dienst heeft een eigen pagina (`/diensten/<slug>`) met unieke title, meta description, één H1, FAQ, kruimelpad
+  en JSON-LD (`Service`, `BreadcrumbList`, `FAQPage`). Teksten staan in `src/config/diensten.ts`.
+- Sitewide JSON-LD: `Electrician` (LocalBusiness) en `WebSite` in `Base.astro` — alleen met gegevens die in `site.ts` staan.
+- **Google Bedrijfsprofiel voorbereiden**: vul in `src/config/site.ts` het echte adres (of laat leeg als u geen
+  bezoekadres toont), `areaServed` (alleen plaatsen waar KRZ echt werkt), `hours`, `email`, `kvk` en de URL van het
+  bedrijfsprofiel/socials in `socials` in. De structured data en footer worden dan automatisch aangevuld.
+  Gebruik in het bedrijfsprofiel exact dezelfde naam en hetzelfde telefoonnummer als op de website (NAP-consistentie)
+  en verwijs naar `https://krzelektrotechniek.nl`.
+- Dien `https://krzelektrotechniek.nl/sitemap.xml` in bij Google Search Console.

@@ -21,7 +21,7 @@ export function initNav() {
   const hero = document.getElementById('top');
   const contact = document.getElementById('contact');
   const footer = document.querySelector<HTMLElement>('footer');
-  const heroActions = document.querySelector<HTMLElement>('.hero__actions');
+  const heroActions = document.querySelector<HTMLElement>('.hero__actions, .dh__actions');
 
   /* ── Header scrolled state ── */
   let ticking = false;

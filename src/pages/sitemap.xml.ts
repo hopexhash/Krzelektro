@@ -1,8 +1,14 @@
 import type { APIRoute } from 'astro';
 import { site } from '../config/site';
+import { services } from '../config/content';
+import { diensten } from '../config/diensten';
 
 const pages = [
   { path: '/', priority: '1.0', changefreq: 'monthly' },
+  { path: '/diensten', priority: '0.8', changefreq: 'monthly' },
+  ...diensten
+    .filter((d) => services.some((s) => s.slug === d.slug))
+    .map((d) => ({ path: `/diensten/${d.slug}`, priority: '0.8', changefreq: 'monthly' })),
   { path: '/privacyverklaring', priority: '0.3', changefreq: 'yearly' },
 ];
 

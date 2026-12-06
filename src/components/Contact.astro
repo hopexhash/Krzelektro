@@ -2,6 +2,11 @@
 import Icon from './Icon.astro';
 import { services } from '../config/content';
 import { site, telHref, phoneLabel, hasPhone, hasEmail, mailHref, hasAddress } from '../config/site';
+interface Props {
+  /** Vooraf gekozen 'type werkzaamheden' (dienstpagina's) */
+  dienst?: string;
+}
+const { dienst = '' } = Astro.props;
 ---
 <section class="contact section" id="contact" aria-labelledby="contact-title">
   <div class="contact__glow" aria-hidden="true"></div>
@@ -91,7 +96,7 @@ import { site, telHref, phoneLabel, hasPhone, hasEmail, mailHref, hasAddress } f
               <div class="field__select">
                 <select id="f-type" name="type">
                   <option value="">Maak een keuze (optioneel)</option>
-                  {services.map((s) => <option value={s.title}>{s.title}</option>)}
+                  {services.map((s) => <option value={s.title} selected={s.title === dienst}>{s.title}</option>)}
                   <option value="Anders">Anders / weet ik nog niet</option>
                 </select>
                 <Icon name="arrow-down" />

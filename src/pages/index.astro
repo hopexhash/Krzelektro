@@ -25,6 +25,7 @@ const serviceSchema = {
       '@type': 'Service',
       name: s.title,
       description: s.short,
+      url: `${base}/diensten/${s.slug}`,
       provider: { '@id': `${base}/#bedrijf` },
     },
   })),

@@ -34,7 +34,6 @@ if (import.meta.env.SSR && path === '/') {
     !hasPhone && 'telefoonnummer (site.phone)',
     !hasEmail && 'e-mailadres (site.email)',
     site.url.includes('jouwdomein') && 'domein (site.url / SITE_URL)',
-    !site.formEndpoint && 'formulier-endpoint (site.formEndpoint / PUBLIC_FORM_ENDPOINT)',
   ].filter(Boolean);
   if (missing.length) {
     console.warn(`\n⚠️  KRZ — nog in te vullen in src/config/site.ts:\n   • ${missing.join('\n   • ')}\n`);
@@ -89,7 +88,7 @@ const jsonLd = [business, website, ...schema];
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
     <meta name="theme-color" content="#121316" id="theme-color" />
     <meta name="color-scheme" content="light dark" />
     <meta name="format-detection" content="telephone=no" />
@@ -147,7 +146,7 @@ const jsonLd = [business, website, ...schema];
           if (motionOk && !sessionStorage.getItem('krz-intro')) {
             sessionStorage.setItem('krz-intro', '1');
             d.classList.add('intro');
-            setTimeout(function () { d.classList.add('intro-done'); }, 2250);
+            setTimeout(function () { d.classList.add('intro-done'); }, 1750);
           }
         } catch (e) {}
         // Vangnet: toon altijd alle inhoud als scripts niet laden

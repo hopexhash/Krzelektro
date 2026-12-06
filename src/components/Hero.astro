@@ -19,8 +19,8 @@ const srcset = async (src: ImageMetadata, widths: number[], format: 'avif' | 'we
 const mob = [480, 768];
 const wide = [960, 1205];
 const bg = {
-  mobAvif: await srcset(busStaandImg, mob, 'avif'),
-  mobWebp: await srcset(busStaandImg, mob, 'webp'),
+  mobAvif: await srcset(busStaandImg, mob, 'avif', 48),
+  mobWebp: await srcset(busStaandImg, mob, 'webp', 55),
   wideAvif: await srcset(busImg, wide, 'avif'),
   wideWebp: await srcset(busImg, wide, 'webp'),
   fallback: await getImage({ src: busImg, width: 1205, format: 'jpg', quality: 62 }),
@@ -339,17 +339,17 @@ const bg = {
     from { transform: translateY(105%); }
   }
   @keyframes hero-fade {
-    from { opacity: 0; transform: translateY(18px); }
+    from { opacity: 0; transform: translateY(22px); }
   }
   :global(.motion) .hero__line-in {
-    animation: hero-up 1.2s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--intro-delay, 0s) + 0.1s) backwards;
+    animation: hero-up 0.85s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--intro-delay, 0s) + 0.05s) backwards;
   }
-  :global(.motion) .hero__line:nth-child(2) .hero__line-in { animation-delay: calc(var(--intro-delay, 0s) + 0.19s); }
-  :global(.motion) .hero__line:nth-child(3) .hero__line-in { animation-delay: calc(var(--intro-delay, 0s) + 0.28s); }
+  :global(.motion) .hero__line:nth-child(2) .hero__line-in { animation-delay: calc(var(--intro-delay, 0s) + 0.12s); }
+  :global(.motion) .hero__line:nth-child(3) .hero__line-in { animation-delay: calc(var(--intro-delay, 0s) + 0.19s); }
   :global(.motion) [data-hero-fade] {
-    animation: hero-fade 1s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--intro-delay, 0s) + 0.45s) backwards;
+    animation: hero-fade 0.75s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--intro-delay, 0s) + 0.2s) backwards;
   }
-  :global(.motion) .hero__lead[data-hero-fade] { animation-delay: calc(var(--intro-delay, 0s) + 0.55s); }
-  :global(.motion) .hero__actions[data-hero-fade] { animation-delay: calc(var(--intro-delay, 0s) + 0.65s); }
-  :global(.motion) .hero__assure[data-hero-fade] { animation-delay: calc(var(--intro-delay, 0s) + 0.75s); }
+  :global(.motion) .hero__lead[data-hero-fade] { animation-delay: calc(var(--intro-delay, 0s) + 0.2s); }
+  :global(.motion) .hero__actions[data-hero-fade] { animation-delay: calc(var(--intro-delay, 0s) + 0.3s); }
+  :global(.motion) .hero__assure[data-hero-fade] { animation-delay: calc(var(--intro-delay, 0s) + 0.38s); }
 </style>

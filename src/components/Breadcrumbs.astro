@@ -1,0 +1,57 @@
+---
+/** Kruimelpad (zichtbaar) — de BreadcrumbList JSON-LD wordt door de pagina zelf meegegeven. */
+interface Props {
+  items: { label: string; href?: string }[];
+  light?: boolean;
+}
+const { items, light = false } = Astro.props;
+---
+<nav class:list={['crumbs', { 'crumbs--light': light }]} aria-label="Kruimelpad">
+  <ol>
+    {items.map((it, i) => (
+      <li>
+        {it.href && i < items.length - 1 ? <a href={it.href}>{it.label}</a> : <span aria-current="page">{it.label}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .crumbs li:not(:last-child)::after {
+    content: '/';
+    margin: 0 0.55rem;
+    opacity: 0.5;
+  }
+  .crumbs a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition: color 0.25s, text-decoration-color 0.25s;
+  }
+  .crumbs a:hover {
+    color: var(--ink);
+    text-decoration-color: currentColor;
+  }
+  .crumbs [aria-current] {
+    color: var(--ink);
+  }
+  .crumbs--light ol {
+    color: rgb(255 255 255 / 0.72);
+  }
+  .crumbs--light a:hover,
+  .crumbs--light [aria-current] {
+    color: #fff;
+  }
+</style>
