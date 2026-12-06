@@ -72,6 +72,9 @@
 /* ── Dark theme: "licht uit" ───────────────────────────────────────────── */
 html[data-theme='dark'] {
   color-scheme: dark;
+  /* donkere secties vallen samen met de achtergrond: geen zichtbare naden */
+  --night: #0c0c0b;
+  --night-2: #161615;
   --yellow-tint: rgb(245 177 0 / 0.13);
   --gold-text: #f5b100;
   --bg: #0c0c0b;
