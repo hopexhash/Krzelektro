@@ -294,10 +294,13 @@ const assurances = ['Particulier & zakelijk', 'Eerlijk advies', 'Heldere afsprak
        de vinkjes onderaan het scherm */
     .hero {
       align-items: stretch;
+      /* tot onder de zwevende werkbalk van Safari doorlopen (lvh), zodat daar nooit
+         de witte sectie doorheen schemert; de inhoud blijft boven de balk (svh) */
       min-height: 100vh;
-      min-height: 100svh;
+      min-height: 100lvh;
       padding-top: calc(var(--header-h) + 2rem);
       padding-bottom: 2rem;
+      padding-bottom: calc(2rem + 100lvh - 100svh);
     }
     .hero__inner {
       display: flex;
