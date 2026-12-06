@@ -104,6 +104,21 @@ const assurances = ['Particulier & zakelijk', 'Eerlijk advies', 'Heldere afsprak
     }
   }
 
+  /* Telefoon: de liggende foto vult alleen het bovenste deel en loopt over in zwart,
+     zodat hij niet sterk ingezoomd wordt en de hele bus zichtbaar blijft */
+  @media (max-width: 699px) {
+    .hero__bg {
+      bottom: auto;
+      height: min(64%, 34rem);
+    }
+    .hero__img :global(img) {
+      object-position: 62% 55%;
+    }
+    .hero__shade {
+      background: linear-gradient(180deg, rgb(12 13 16 / 0.7) 0%, rgb(12 13 16 / 0.55) 45%, rgb(12 13 16 / 0.75) 75%, var(--night) 100%);
+    }
+  }
+
   .hero__inner {
     position: relative;
     width: 100%;
