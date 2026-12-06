@@ -11,8 +11,8 @@ const assurances = ['Particulier & zakelijk', 'Eerlijk advies', 'Heldere afsprak
 ---
 <section class="hero" id="top" aria-labelledby="hero-title">
   <!-- Achtergrond: de eigen bedrijfsbus van KRZ -->
-  <div class="hero__bg" data-hero-frame aria-hidden="true">
-    <div class="hero__img" data-parallax-img>
+  <div class="hero__bg" aria-hidden="true">
+    <div class="hero__img">
       <Picture
         src={busImg}
         alt=""
@@ -225,12 +225,18 @@ const assurances = ['Particulier & zakelijk', 'Eerlijk advies', 'Heldere afsprak
   :global(html[data-theme='dark'].to-light) .hero__pill :global(img) {
     filter: none;
   }
-  /* licht uit: ook de achtergrondfoto wordt iets donkerder */
-  .hero__img :global(img) {
-    transition: filter 0.6s ease;
+  /* licht uit: de achtergrondfoto wordt iets donkerder via een extra laag
+     (geen filter op de grote foto: dat is zwaar voor de telefoon) */
+  .hero__shade::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(0 0 0 / 0.3);
+    opacity: 0;
+    transition: opacity 0.6s ease;
   }
-  :global(html[data-theme='dark']) .hero__img :global(img) {
-    filter: brightness(0.7);
+  :global(html[data-theme='dark']) .hero__shade::after {
+    opacity: 1;
   }
 
   .hero__lead {
@@ -285,30 +291,18 @@ const assurances = ['Particulier & zakelijk', 'Eerlijk advies', 'Heldere afsprak
     }
   }
 
-  /* Intro-animatie in pure CSS (alleen met .motion). fill-mode "backwards". */
+  /* Intro-animatie in pure CSS (alleen met .motion). De achtergrondfoto staat bewust stil. */
   @keyframes hero-up {
     from { transform: translateY(105%); }
   }
   @keyframes hero-fade {
     from { opacity: 0; transform: translateY(18px); }
   }
-  @keyframes hero-bg {
-    from { opacity: 0; }
-  }
-  @keyframes hero-zoom {
-    from { transform: scale(1.12); }
-  }
   :global(.motion) .hero__line-in {
     animation: hero-up 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards;
   }
   :global(.motion) .hero__line:nth-child(2) .hero__line-in { animation-delay: 0.19s; }
   :global(.motion) .hero__line:nth-child(3) .hero__line-in { animation-delay: 0.28s; }
-  :global(.motion) [data-hero-frame] {
-    animation: hero-bg 1s ease 0s backwards;
-  }
-  :global(.motion) [data-parallax-img] :global(img) {
-    animation: hero-zoom 2.4s cubic-bezier(0.22, 1, 0.36, 1) 0s backwards;
-  }
   :global(.motion) [data-hero-fade] {
     animation: hero-fade 1s cubic-bezier(0.22, 1, 0.36, 1) 0.45s backwards;
   }
