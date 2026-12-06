@@ -65,6 +65,23 @@ import { navItems, telHref, phoneLabel, hasPhone, site } from '../config/site';
 </div>
 
 <style>
+  /* Header en mobiel menu: altijd donker, in de lichte én de donkere weergave */
+  .hdr,
+  .mmenu {
+    --bg: #121316;
+    --surface: #24262b;
+    --ink: #f3f2ee;
+    --ink-2: #c9cad0;
+    --muted: #9a9ca3;
+    --line: rgb(255 255 255 / 0.09);
+    --line-2: rgb(255 255 255 / 0.16);
+    --glass: rgb(18 19 22 / 0.95);
+    --glass-2: rgb(255 255 255 / 0.05);
+    --dark: #2a2c31;
+    --gold-text: #f5b100;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 8px rgb(0 0 0 / 0.25);
+    color: var(--ink);
+  }
   .hdr {
     position: fixed;
     inset: 0 0 auto;
@@ -72,7 +89,7 @@ import { navItems, telHref, phoneLabel, hasPhone, site } from '../config/site';
     height: var(--header-h);
     display: flex;
     align-items: center;
-    /* altijd een witte balk: het logo blijft leesbaar boven de donkere hero */
+    /* altijd een donkere balk */
     background: var(--bg);
     box-shadow: 0 1px 0 var(--line);
     transition:
@@ -197,7 +214,8 @@ import { navItems, telHref, phoneLabel, hasPhone, site } from '../config/site';
     height: 1.2rem;
   }
   .hdr__burger {
-    background: var(--dark);
+    background: rgb(255 255 255 / 0.1);
+    box-shadow: inset 0 0 0 1px var(--line);
     color: #fff;
   }
   .hdr__burger-lines {
@@ -364,6 +382,6 @@ import { navItems, telHref, phoneLabel, hasPhone, site } from '../config/site';
   }
   .mmenu__phone small {
     font-size: 0.95rem;
-    color: var(--ink-2);
+    color: rgb(21 21 21 / 0.72);
   }
 </style>

@@ -5,7 +5,7 @@
  * De keuze wordt onthouden (localStorage) en vóór de eerste paint toegepast in Base.astro.
  */
 const KEY = 'krz-theme';
-const COLORS = { light: '#ffffff', dark: '#0c0c0b' };
+const COLORS = { light: '#121316', dark: '#0c0c0b' };
 const SLIDE_MS = 560; // gelijk aan de transform-transition van .hero__pill-bolt
 
 type ViewTransition = { ready: Promise<void>; finished: Promise<void> };
