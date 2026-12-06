@@ -184,10 +184,7 @@ function initClipReveals() {
           fill: 'backwards',
         });
       }
-      el.querySelector('img')?.animate([{ transform: 'scale(1.15)' }, { transform: 'scale(1)' }], {
-        duration: 1200,
-        easing: EXPO_OUT,
-      });
+      // Bewust geen zoom op de foto zelf: grote foto's schalen liep schokkerig op iPhone.
     }),
   );
 }
