@@ -1,6 +1,8 @@
 ---
+import { Picture } from 'astro:assets';
 import Icon from './Icon.astro';
 import { trustItems } from '../config/content';
+import busImg from '../assets/images/krz-bus.jpg';
 
 /*
  * ✏️ OVER ONS — BEWERKBAAR
@@ -35,6 +37,16 @@ const icons = { craft: 'craft', shield: 'shield', chat: 'chat', check: 'check' }
     </div>
 
     <div class="about__side">
+      <figure class="about__photo" data-clip-reveal>
+        <Picture
+          src={busImg}
+          alt="Witte bedrijfsbus van KRZ Elektrotechniek met logo, geparkeerd voor een woning"
+          widths={[480, 720, 960, 1205]}
+          sizes="(min-width: 1080px) 44vw, 100vw"
+          formats={['avif', 'webp']} quality={60}
+          loading="lazy"
+        />
+      </figure>
       <ul class="about__stats">
         {trustItems.map((t) => (
           <li data-reveal>
@@ -109,6 +121,22 @@ const icons = { craft: 'craft', shield: 'shield', chat: 'chat', check: 'check' }
     height: 1.05rem;
   }
 
+  .about__photo {
+    margin: 0 0 1.5rem;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    aspect-ratio: 16 / 10;
+    background: var(--night-2);
+  }
+  .about__photo :global(picture),
+  .about__photo :global(img) {
+    width: 100%;
+    height: 100%;
+  }
+  .about__photo :global(img) {
+    object-fit: cover;
+    object-position: 55% 62%;
+  }
   .about__stats {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
