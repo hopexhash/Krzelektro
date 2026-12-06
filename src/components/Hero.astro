@@ -1,27 +1,42 @@
 ---
-import { Picture } from 'astro:assets';
+import { Picture, getImage } from 'astro:assets';
 import Button from './Button.astro';
 import Icon from './Icon.astro';
 import busImg from '../assets/images/krz-bus.jpg';
+import busStaandImg from '../assets/images/krz-bus-staand.jpg';
 import detailImg from '../assets/images/groepenkast-detail.jpg';
 import { telHref, phoneLabel, hasPhone } from '../config/site';
 
 /* Kernwaarden, gelijk aan 'Over ons' (geen nieuwe beloftes) */
 const assurances = ['Particulier & zakelijk', 'Eerlijk advies', 'Heldere afspraken'];
+
+/* Achtergrond met 'art direction': staande busfoto op telefoons, liggende op bredere schermen */
+const MOBILE = '(max-width: 699px)';
+const srcset = async (src: ImageMetadata, widths: number[], format: 'avif' | 'webp' | 'jpg', quality = 62) =>
+  (await Promise.all(widths.map((w) => getImage({ src, width: w, format, quality }))))
+    .map((img, i) => `${img.src} ${widths[i]}w`)
+    .join(', ');
+const mob = [480, 768];
+const wide = [960, 1205];
+const bg = {
+  mobAvif: await srcset(busStaandImg, mob, 'avif'),
+  mobWebp: await srcset(busStaandImg, mob, 'webp'),
+  wideAvif: await srcset(busImg, wide, 'avif'),
+  wideWebp: await srcset(busImg, wide, 'webp'),
+  fallback: await getImage({ src: busImg, width: 1205, format: 'jpg', quality: 62 }),
+};
 ---
 <section class="hero" id="top" aria-labelledby="hero-title">
   <!-- Achtergrond: de eigen bedrijfsbus van KRZ -->
   <div class="hero__bg" aria-hidden="true">
     <div class="hero__img">
-      <Picture
-        src={busImg}
-        alt=""
-        widths={[640, 960, 1205]}
-        sizes="100vw"
-        formats={['avif', 'webp']} quality={62}
-        loading="eager"
-        fetchpriority="high"
-      />
+      <picture>
+        <source media={MOBILE} type="image/avif" srcset={bg.mobAvif} sizes="100vw" />
+        <source media={MOBILE} type="image/webp" srcset={bg.mobWebp} sizes="100vw" />
+        <source type="image/avif" srcset={bg.wideAvif} sizes="100vw" />
+        <source type="image/webp" srcset={bg.wideWebp} sizes="100vw" />
+        <img src={bg.fallback.src} alt="" width="1205" height="880" loading="eager" fetchpriority="high" decoding="async" />
+      </picture>
     </div>
     <div class="hero__shade"></div>
   </div>
@@ -104,18 +119,13 @@ const assurances = ['Particulier & zakelijk', 'Eerlijk advies', 'Heldere afsprak
     }
   }
 
-  /* Telefoon: de liggende foto vult alleen het bovenste deel en loopt over in zwart,
-     zodat hij niet sterk ingezoomd wordt en de hele bus zichtbaar blijft */
+  /* Telefoon: staande busfoto over het hele scherm; donkerder boven (kop) en onder (knoppen) */
   @media (max-width: 699px) {
-    .hero__bg {
-      bottom: auto;
-      height: min(64%, 34rem);
-    }
     .hero__img :global(img) {
-      object-position: 62% 55%;
+      object-position: 50% 58%;
     }
     .hero__shade {
-      background: linear-gradient(180deg, rgb(12 13 16 / 0.7) 0%, rgb(12 13 16 / 0.55) 45%, rgb(12 13 16 / 0.75) 75%, var(--night) 100%);
+      background: linear-gradient(180deg, rgb(12 13 16 / 0.78) 0%, rgb(12 13 16 / 0.62) 40%, rgb(12 13 16 / 0.55) 58%, rgb(12 13 16 / 0.85) 82%, rgb(12 13 16 / 0.92) 100%);
     }
   }
 
