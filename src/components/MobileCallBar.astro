@@ -39,9 +39,8 @@ import { telHref, phoneLabel, hasPhone } from '../config/site';
     margin-inline: auto;
     padding: 0.45rem 0.45rem 0.45rem 0.45rem;
     border-radius: 999px;
-    background: var(--glass);
-    backdrop-filter: saturate(1.6) blur(18px);
-    -webkit-backdrop-filter: saturate(1.6) blur(18px);
+    /* effen achtergrond (geen blur): blijft soepel tijdens scrollen op iPhone */
+    background: var(--surface);
     box-shadow:
       inset 0 0 0 1px rgb(21 21 21 / 0.06),
       0 18px 40px -12px rgb(21 21 21 / 0.28);

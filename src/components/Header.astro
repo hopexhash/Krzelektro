@@ -95,21 +95,14 @@ import { navItems, telHref, phoneLabel, hasPhone, site } from '../config/site';
     height: var(--header-h);
     display: flex;
     align-items: center;
-    /* altijd een donkere balk */
+    /* altijd een donkere, effen balk met vaste hoogte. Geen hoogtewissel en geen
+       blur-effect bij scrollen: beide gaven op iPhone (Safari) schokkerig scrollen. */
     background: var(--bg);
     box-shadow: 0 1px 0 var(--line);
-    transition:
-      height 0.5s var(--ease-out),
-      background-color 0.5s var(--ease-out),
-      box-shadow 0.5s var(--ease-out),
-      backdrop-filter 0.5s;
+    transition: box-shadow 0.4s var(--ease-out);
   }
   .hdr.is-scrolled {
-    --header-h: 70px;
-    background: var(--glass);
-    backdrop-filter: saturate(1.6) blur(16px);
-    -webkit-backdrop-filter: saturate(1.6) blur(16px);
-    box-shadow: 0 1px 0 var(--line);
+    box-shadow: 0 1px 0 var(--line), 0 10px 30px -18px rgb(0 0 0 / 0.6);
   }
   .hdr__inner {
     display: flex;
@@ -260,7 +253,6 @@ import { navItems, telHref, phoneLabel, hasPhone, site } from '../config/site';
   :global(.menu-open) .hdr {
     background: transparent;
     box-shadow: none;
-    backdrop-filter: none;
   }
 
   @media (min-width: 1080px) {
