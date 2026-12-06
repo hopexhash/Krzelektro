@@ -10,6 +10,7 @@ import poppins600 from '@fontsource/poppins/files/poppins-latin-600-normal.woff2
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import MobileCallBar from '../components/MobileCallBar.astro';
+import Splash from '../components/Splash.astro';
 import { site, hasPhone, hasEmail, hasAddress } from '../config/site';
 
 interface Props {
@@ -131,7 +132,24 @@ const jsonLd = [business, website, ...schema];
         } catch (e) {}
         // "Licht uit"-voorkeur (schakelaar in de hero) vóór de eerste weergave toepassen
         try { if (localStorage.getItem('krz-theme') === 'dark') d.setAttribute('data-theme', 'dark'); } catch (e) {}
-        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
+        var motionOk = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (motionOk) d.classList.add('motion');
+        // Vaste schermhoogte voor de hero, één keer gemeten: de achtergrondfoto verspringt
+        // niet meer als de adresbalk van de telefoon tijdens het scrollen in- of uitklapt.
+        var setH = function () { d.style.setProperty('--app-h', window.innerHeight + 'px'); };
+        setH();
+        var lastW = window.innerWidth;
+        window.addEventListener('resize', function () {
+          if (window.innerWidth !== lastW) { lastW = window.innerWidth; setH(); }
+        });
+        // Intro met logo + bliksem: alleen bij het eerste bezoek in deze sessie
+        try {
+          if (motionOk && !sessionStorage.getItem('krz-intro')) {
+            sessionStorage.setItem('krz-intro', '1');
+            d.classList.add('intro');
+            setTimeout(function () { d.classList.add('intro-done'); }, 2250);
+          }
+        } catch (e) {}
         // Vangnet: toon altijd alle inhoud als scripts niet laden
         setTimeout(function () {
           if (!d.classList.contains('motion-ready')) d.classList.remove('motion');
@@ -140,6 +158,7 @@ const jsonLd = [business, website, ...schema];
     </script>
   </head>
   <body>
+    <Splash />
     <a href="#main" class="skip-link">Direct naar de inhoud</a>
     <Header />
     <main id="main">

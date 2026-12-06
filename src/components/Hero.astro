@@ -306,11 +306,11 @@ const bg = {
       align-items: stretch;
       /* tot onder de zwevende werkbalk van Safari doorlopen (lvh), zodat daar nooit
          de witte sectie doorheen schemert; de inhoud blijft boven de balk (svh) */
-      min-height: 100vh;
-      min-height: 100lvh;
+      /* vaste hoogte (één keer gemeten in Base.astro): geen verspringende foto bij scrollen.
+         5rem extra loopt door onder de zwevende werkbalk van Safari. */
+      min-height: calc(var(--app-h, 100svh) + 5rem);
       padding-top: calc(var(--header-h) + 2rem);
-      padding-bottom: 2rem;
-      padding-bottom: calc(2rem + 100lvh - 100svh);
+      padding-bottom: 7rem;
     }
     .hero__inner {
       display: flex;
@@ -342,14 +342,14 @@ const bg = {
     from { opacity: 0; transform: translateY(18px); }
   }
   :global(.motion) .hero__line-in {
-    animation: hero-up 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards;
+    animation: hero-up 1.2s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--intro-delay, 0s) + 0.1s) backwards;
   }
-  :global(.motion) .hero__line:nth-child(2) .hero__line-in { animation-delay: 0.19s; }
-  :global(.motion) .hero__line:nth-child(3) .hero__line-in { animation-delay: 0.28s; }
+  :global(.motion) .hero__line:nth-child(2) .hero__line-in { animation-delay: calc(var(--intro-delay, 0s) + 0.19s); }
+  :global(.motion) .hero__line:nth-child(3) .hero__line-in { animation-delay: calc(var(--intro-delay, 0s) + 0.28s); }
   :global(.motion) [data-hero-fade] {
-    animation: hero-fade 1s cubic-bezier(0.22, 1, 0.36, 1) 0.45s backwards;
+    animation: hero-fade 1s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--intro-delay, 0s) + 0.45s) backwards;
   }
-  :global(.motion) .hero__lead[data-hero-fade] { animation-delay: 0.55s; }
-  :global(.motion) .hero__actions[data-hero-fade] { animation-delay: 0.65s; }
-  :global(.motion) .hero__assure[data-hero-fade] { animation-delay: 0.75s; }
+  :global(.motion) .hero__lead[data-hero-fade] { animation-delay: calc(var(--intro-delay, 0s) + 0.55s); }
+  :global(.motion) .hero__actions[data-hero-fade] { animation-delay: calc(var(--intro-delay, 0s) + 0.65s); }
+  :global(.motion) .hero__assure[data-hero-fade] { animation-delay: calc(var(--intro-delay, 0s) + 0.75s); }
 </style>

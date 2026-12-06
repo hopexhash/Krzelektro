@@ -650,3 +650,8 @@ p {
   width: 100%;
   height: 100%;
 }
+
+/* Na de intro (Splash.astro) start de hero-animatie pas als het scherm omhoog schuift */
+html.intro {
+  --intro-delay: 1.6s;
+}
