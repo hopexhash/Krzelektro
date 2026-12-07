@@ -755,3 +755,8 @@ html.intro {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/* Taalhint niet over het geopende mobiele menu */
+html.menu-open .langhint {
+  display: none;
+}
