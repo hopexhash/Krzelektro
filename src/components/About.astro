@@ -1,4 +1,5 @@
 ---
+import Logo from './Logo.astro';
 import { Picture } from 'astro:assets';
 import Icon from './Icon.astro';
 import { getContent } from '../i18n/content';
@@ -32,7 +33,7 @@ const icons = { craft: 'craft', shield: 'shield', chat: 'chat', check: 'check' }
 <section class="about section" id="over-ons" aria-labelledby="about-title">
   <div class="container about__grid">
     <div class="about__copy">
-      <p class="eyebrow eyebrow--light" data-reveal><span class="eyebrow__ic"><Icon name="bolt" /></span>{t.eyebrow}</p>
+      <p class="eyebrow eyebrow--light" data-reveal><span class="eyebrow__ic"><Logo variant="mark" title="" /></span>{t.eyebrow}</p>
       <h2 id="about-title" class="h2 about__title" data-split>{t.title}</h2>
       <p class="about__text" data-reveal>{t.text}</p>
       <ul class="about__values">

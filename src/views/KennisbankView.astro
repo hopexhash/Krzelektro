@@ -1,4 +1,5 @@
 ---
+import Logo from '../components/Logo.astro';
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Icon from '../components/Icon.astro';
@@ -34,7 +35,7 @@ const serviceName = (slug: string) => services.find((s) => s.slug === slug)?.tit
   <section class="kh" aria-labelledby="kh-title">
     <div class="container">
       <Breadcrumbs light items={[{ label: 'Home', href: homeHref(lang) }, { label: name }]} />
-      <p class="eyebrow eyebrow--light kh__eyebrow"><span class="eyebrow__ic"><Icon name="bolt" /></span>{name}</p>
+      <p class="eyebrow eyebrow--light kh__eyebrow"><span class="eyebrow__ic"><Logo variant="mark" title="" /></span>{name}</p>
       <h1 id="kh-title" class="kh__title">{en ? 'Electrical guides for your home and business' : 'Kennisbank: alles over elektra in huis en bedrijf'}</h1>
       <p class="kh__lead">
         {en

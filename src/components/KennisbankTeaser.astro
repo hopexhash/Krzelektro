@@ -1,4 +1,5 @@
 ---
+import Logo from './Logo.astro';
 /** Homepage: de drie meest gezochte onderwerpen uit de kennisbank (interne links naar ondersteunende content). */
 import Icon from './Icon.astro';
 import Button from './Button.astro';
@@ -15,7 +16,7 @@ const t = en
 <section class="kt section" id="kennisbank" aria-labelledby="kt-title">
   <div class="container">
     <div class="kt__head">
-      <p class="eyebrow" data-reveal><span class="eyebrow__ic"><Icon name="bolt" /></span>{t.eyebrow}</p>
+      <p class="eyebrow" data-reveal><span class="eyebrow__ic"><Logo variant="mark" title="" /></span>{t.eyebrow}</p>
       <h2 id="kt-title" class="h2" data-split>{t.title}</h2>
       <p class="kt__lead" data-reveal>{t.lead}</p>
     </div>

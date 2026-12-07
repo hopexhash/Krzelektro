@@ -1,4 +1,5 @@
 ---
+import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import { site } from '../config/site';
 import { getLang, localize } from '../i18n';
@@ -20,7 +21,7 @@ const area = site.areaServed;
 <section class="aud" aria-labelledby="aud-title">
   <div class:list={["container aud__grid", { "aud__grid--two": area.length > 0 }]}>
     <div class="aud__block" data-reveal>
-      <p class="eyebrow"><span class="eyebrow__ic"><Icon name="bolt" /></span>{t.eyebrow}</p>
+      <p class="eyebrow"><span class="eyebrow__ic"><Logo variant="mark" title="" /></span>{t.eyebrow}</p>
       <div class="aud__row">
         <h2 id="aud-title" class="aud__title">{t.title}</h2>
         <span class="aud__ic" aria-hidden="true"><Icon name="chat" /></span>
@@ -33,7 +34,7 @@ const area = site.areaServed;
 
     {area.length > 0 && (
       <div class="aud__block" data-reveal>
-        <p class="eyebrow"><span class="eyebrow__ic"><Icon name="bolt" /></span>{t.area}</p>
+        <p class="eyebrow"><span class="eyebrow__ic"><Logo variant="mark" title="" /></span>{t.area}</p>
         <div class="aud__row">
           <h2 class="aud__title">{t.active} {area.join(', ')}.</h2>
           <span class="aud__ic" aria-hidden="true"><Icon name="pin" /></span>

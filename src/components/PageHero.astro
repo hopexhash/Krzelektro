@@ -1,8 +1,8 @@
 ---
+import Logo from './Logo.astro';
 /** Donkere paginakop (zonder foto) met kruimelpad, H1, intro en belknoppen. */
 import Breadcrumbs from './Breadcrumbs.astro';
 import Button from './Button.astro';
-import Icon from './Icon.astro';
 import { telHref, phoneLabel, hasPhone } from '../config/site';
 interface Props {
   crumbs: { label: string; href?: string }[];
@@ -19,7 +19,7 @@ import { getLang } from '../i18n';
 <section class="ph" aria-labelledby="ph-title">
   <div class="container">
     <Breadcrumbs light items={crumbs} />
-    <p class="eyebrow eyebrow--light ph__eyebrow"><span class="eyebrow__ic"><Icon name="bolt" /></span>{eyebrow}</p>
+    <p class="eyebrow eyebrow--light ph__eyebrow"><span class="eyebrow__ic"><Logo variant="mark" title="" /></span>{eyebrow}</p>
     <h1 id="ph-title" class="ph__title">{h1}</h1>
     <p class="ph__lead">{lead}</p>
     {actions && (

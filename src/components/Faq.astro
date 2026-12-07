@@ -1,4 +1,5 @@
 ---
+import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import { getContent } from '../i18n/content';
 import { getLang } from '../i18n';
@@ -19,7 +20,7 @@ const {
 <section class="faq section" id="vragen" aria-labelledby="faq-title">
   <div class="container faq__grid">
     <div class="faq__head">
-      <p class="eyebrow" data-reveal><span class="eyebrow__ic"><Icon name="bolt" /></span>{en ? 'Frequently asked questions' : 'Veelgestelde vragen'}</p>
+      <p class="eyebrow" data-reveal><span class="eyebrow__ic"><Logo variant="mark" title="" /></span>{en ? 'Frequently asked questions' : 'Veelgestelde vragen'}</p>
       <h2 id="faq-title" class="h2" data-split>{title}</h2>
       <p class="faq__lead" data-reveal>{lead}</p>
     </div>

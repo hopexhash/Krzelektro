@@ -1,4 +1,5 @@
 ---
+import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import { getContent } from '../i18n/content';
 import { getLang, localize } from '../i18n';
@@ -48,7 +49,7 @@ const t = en
   <div class="contact__glow" aria-hidden="true"></div>
   <div class="container contact__grid">
     <div class="contact__side">
-      <p class="eyebrow eyebrow--light" data-reveal><span class="eyebrow__ic"><Icon name="bolt" /></span>Contact</p>
+      <p class="eyebrow eyebrow--light" data-reveal><span class="eyebrow__ic"><Logo variant="mark" title="" /></span>Contact</p>
       <h2 id="contact-title" class="h2 contact__title" data-split>{t.title}</h2>
       <p class="contact__lead" data-reveal>{t.lead}</p>
 

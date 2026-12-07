@@ -315,10 +315,8 @@ p {
   color: var(--orange);
 }
 .eyebrow__ic svg {
-  width: 0.9rem;
-  height: 0.9rem;
-  fill: currentColor;
-  stroke: none;
+  width: 1rem;
+  height: auto;
 }
 .eyebrow--light {
   color: var(--yellow);

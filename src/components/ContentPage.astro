@@ -1,4 +1,5 @@
 ---
+import Logo from './Logo.astro';
 /**
  * Sjabloon voor inhoudspagina's (diensten, doelgroepen, elektricien, over ons, kennisbank-artikelen).
  * Zelfde beeldtaal als de homepage: donkere kop met kruimelpad, daarna leesbare secties,
@@ -56,7 +57,7 @@ const asideCard = aside ?? {
   <div class:list={['container dh__grid', { 'dh__grid--text': !image }]}>
     <div class="dh__text">
       <Breadcrumbs light items={crumbs} />
-      <p class="eyebrow eyebrow--light dh__eyebrow"><span class="eyebrow__ic"><Icon name="bolt" /></span>{eyebrow}</p>
+      <p class="eyebrow eyebrow--light dh__eyebrow"><span class="eyebrow__ic"><Logo variant="mark" title="" /></span>{eyebrow}</p>
       <h1 id="dh-title" class="dh__title">{h1}</h1>
       {meta && <p class="dh__meta">{meta}</p>}
       {intro.map((p) => <p class="dh__lead" set:html={rich(p)} />)}

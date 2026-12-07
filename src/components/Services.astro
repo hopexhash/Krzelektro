@@ -1,4 +1,5 @@
 ---
+import Logo from './Logo.astro';
 import { Picture } from 'astro:assets';
 import Icon from './Icon.astro';
 import Button from './Button.astro';
@@ -15,7 +16,7 @@ const t = en
 <section class="svcs section" id="diensten" aria-labelledby="svcs-title">
   <div class="container">
     <div class="svcs__head">
-      <p class="eyebrow" data-reveal><span class="eyebrow__ic"><Icon name="bolt" /></span>{t.eyebrow}</p>
+      <p class="eyebrow" data-reveal><span class="eyebrow__ic"><Logo variant="mark" title="" /></span>{t.eyebrow}</p>
       <h2 id="svcs-title" class="h2" data-split>{t.title}</h2>
       <p class="svcs__lead" data-reveal>{t.lead}</p>
       <div data-reveal>
