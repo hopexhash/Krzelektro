@@ -2,29 +2,33 @@
 import { Picture } from 'astro:assets';
 import Icon from './Icon.astro';
 import Button from './Button.astro';
-import { services } from '../config/content';
-const onOverview = Astro.url.pathname.replace(/\/$/, '') === '/diensten';
+import { getContent } from '../i18n/content';
+import { getLang, localize, serviceHref } from '../i18n';
+const lang = getLang(Astro.url);
+const en = lang === 'en';
+const { services } = getContent(lang);
+const onOverview = Astro.url.pathname.replace(/\/$/, '') === localize('/diensten', lang);
+const t = en
+  ? { eyebrow: 'Our services', title: 'How we can help you.', lead: 'From a single fault to a complete installation: we think along with you and do the job properly. Is your job not listed? Feel free to get in touch.', advice: 'Ask for advice', all: 'View all services', more: 'Read more about' }
+  : { eyebrow: 'Onze diensten', title: 'Waar wij u mee helpen.', lead: 'Van een enkele storing tot een complete installatie: wij denken mee en voeren het vakkundig uit. Staat uw klus er niet tussen? Neem gerust contact op.', advice: 'Vraag advies aan', all: 'Bekijk alle diensten', more: 'Lees meer over' };
 ---
 <section class="svcs section" id="diensten" aria-labelledby="svcs-title">
   <div class="container">
     <div class="svcs__head">
-      <p class="eyebrow" data-reveal><span class="eyebrow__ic"><Icon name="bolt" /></span>Onze diensten</p>
-      <h2 id="svcs-title" class="h2" data-split>Waar wij u mee helpen.</h2>
-      <p class="svcs__lead" data-reveal>
-        Van een enkele storing tot een complete installatie: wij denken mee en voeren het vakkundig uit. Staat uw
-        klus er niet tussen? Neem gerust contact op.
-      </p>
+      <p class="eyebrow" data-reveal><span class="eyebrow__ic"><Icon name="bolt" /></span>{t.eyebrow}</p>
+      <h2 id="svcs-title" class="h2" data-split>{t.title}</h2>
+      <p class="svcs__lead" data-reveal>{t.lead}</p>
       <div data-reveal>
         {onOverview
-          ? <Button href="#contact" variant="ghost" size="sm">Vraag advies aan</Button>
-          : <Button href="/diensten" variant="ghost" size="sm">Bekijk alle diensten</Button>}
+          ? <Button href="#contact" variant="ghost" size="sm">{t.advice}</Button>
+          : <Button href={localize('/diensten', lang)} variant="ghost" size="sm">{t.all}</Button>}
       </div>
     </div>
 
     <ul class="svcs__grid">
       {services.map((s, i) => (
         <li data-reveal>
-          <a href={`/diensten/${s.slug}`} class="svc" data-service={s.title}>
+          <a href={serviceHref(s.slug, lang)} class="svc" data-service={s.title}>
             <span class="svc__media">
               <Picture
                 src={s.image}
@@ -44,7 +48,7 @@ const onOverview = Astro.url.pathname.replace(/\/$/, '') === '/diensten';
               </span>
               <h3 class="svc__title">{s.title}</h3>
               <span class="svc__text">{s.short}</span>
-              <span class="sr-only">Lees meer over {s.title.toLowerCase()}</span>
+              <span class="sr-only">{t.more} {s.title.toLowerCase()}</span>
             </span>
           </a>
         </li>

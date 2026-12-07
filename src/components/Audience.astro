@@ -1,27 +1,31 @@
 ---
 import Icon from './Icon.astro';
 import { site } from '../config/site';
+import { getLang, localize } from '../i18n';
+const lang = getLang(Astro.url);
+const en = lang === 'en';
+const l = (p: string) => localize(p, lang);
+const t = en
+  ? { eyebrow: 'Who we work for', title: 'For your home and your business.', text: 'From a small adjustment to a complete installation. We work for homeowners, tenants and business clients, in homes and commercial premises.', area: 'Service area', active: 'Active in' }
+  : { eyebrow: 'Voor wie wij werken', title: 'Voor thuis en voor uw bedrijf.', text: 'Van een kleine aanpassing tot een complete installatie. Wij werken voor particulieren en zakelijke opdrachtgevers, in woningen en in bedrijfspanden.', area: 'Werkgebied', active: 'Actief in' };
 /* Alleen wat al elders op de site staat: woningen en bedrijfspanden, particulier en zakelijk. */
 const groups = [
-  { label: 'Particulieren', href: '/elektricien-voor-particulieren' },
-  { label: 'Bedrijven', href: '/elektricien-voor-bedrijven' },
-  { label: 'Woningen', href: '/elektricien-voor-particulieren' },
-  { label: 'Bedrijfspanden', href: '/elektricien-voor-bedrijven' },
+  { label: en ? 'Homeowners' : 'Particulieren', href: l('/elektricien-voor-particulieren') },
+  { label: en ? 'Businesses' : 'Bedrijven', href: l('/elektricien-voor-bedrijven') },
+  { label: en ? 'Homes' : 'Woningen', href: l('/elektricien-voor-particulieren') },
+  { label: en ? 'Commercial premises' : 'Bedrijfspanden', href: l('/elektricien-voor-bedrijven') },
 ];
 const area = site.areaServed;
 ---
 <section class="aud" aria-labelledby="aud-title">
   <div class:list={["container aud__grid", { "aud__grid--two": area.length > 0 }]}>
     <div class="aud__block" data-reveal>
-      <p class="eyebrow"><span class="eyebrow__ic"><Icon name="bolt" /></span>Voor wie wij werken</p>
+      <p class="eyebrow"><span class="eyebrow__ic"><Icon name="bolt" /></span>{t.eyebrow}</p>
       <div class="aud__row">
-        <h2 id="aud-title" class="aud__title">Voor thuis en voor uw bedrijf.</h2>
+        <h2 id="aud-title" class="aud__title">{t.title}</h2>
         <span class="aud__ic" aria-hidden="true"><Icon name="chat" /></span>
       </div>
-      <p class="aud__text">
-        Van een kleine aanpassing tot een complete installatie. Wij werken voor particulieren en zakelijke
-        opdrachtgevers, in woningen en in bedrijfspanden.
-      </p>
+      <p class="aud__text">{t.text}</p>
       <ul class="aud__chips">
         {groups.map((g) => <li><a href={g.href}>{g.label}</a></li>)}
       </ul>
@@ -29,9 +33,9 @@ const area = site.areaServed;
 
     {area.length > 0 && (
       <div class="aud__block" data-reveal>
-        <p class="eyebrow"><span class="eyebrow__ic"><Icon name="bolt" /></span>Werkgebied</p>
+        <p class="eyebrow"><span class="eyebrow__ic"><Icon name="bolt" /></span>{t.area}</p>
         <div class="aud__row">
-          <h2 class="aud__title">Actief in {area.join(', ')}.</h2>
+          <h2 class="aud__title">{t.active} {area.join(', ')}.</h2>
           <span class="aud__ic" aria-hidden="true"><Icon name="pin" /></span>
         </div>
       </div>

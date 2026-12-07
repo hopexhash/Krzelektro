@@ -2,13 +2,15 @@
 /** Projectengalerij: verschijnt alleen als er echte projecten in content.ts staan. */
 import { Picture } from 'astro:assets';
 import { projects } from '../config/content';
+import { getLang } from '../i18n';
+const en = getLang(Astro.url) === 'en';
 ---
 {projects.length > 0 && (
   <section class="projects section" id="projecten" aria-labelledby="projects-title">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow" data-reveal>Projecten</p>
-        <h2 id="projects-title" class="h2" data-split>Recent opgeleverd werk.</h2>
+        <p class="eyebrow" data-reveal>{en ? 'Projects' : 'Projecten'}</p>
+        <h2 id="projects-title" class="h2" data-split>{en ? 'Recently completed work.' : 'Recent opgeleverd werk.'}</h2>
       </div>
       <ul class="projects__grid">
         {projects.map((p, i) => (

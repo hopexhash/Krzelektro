@@ -13,6 +13,13 @@ import Contact from './Contact.astro';
 import { telHref, phoneLabel, hasPhone } from '../config/site';
 import { rich } from '../lib/rich';
 import type { Section, LinkCard } from '../config/types';
+import { getLang, localize } from '../i18n';
+const lang = getLang(Astro.url);
+const en = lang === 'en';
+const t = en
+  ? { related: 'Related services', faq: 'Frequently asked questions', asideTitle: 'Need advice or a quote?', asideText: 'Briefly tell us what you need. We discuss your situation and make clear agreements in advance.', quote: 'Request a quote', call: 'Call', callNow: 'Call us now', contact: 'Get in touch', orSend: 'Or send a request', readAlso: 'Read also', more: 'Read more', all: 'View all services' }
+  : { related: 'Gerelateerde diensten', faq: 'Veelgestelde vragen', asideTitle: 'Advies of een offerte nodig?', asideText: 'Vertel ons kort wat u nodig heeft. We bespreken uw situatie en maken vooraf heldere afspraken.', quote: 'Offerte aanvragen', call: 'Bel', callNow: 'Bel ons direct', contact: 'Contact opnemen', orSend: 'Of stuur een aanvraag', readAlso: 'Lees ook', more: 'Lees meer', all: 'Bekijk alle diensten' };
+const callText = hasPhone ? `${t.call} ${phoneLabel}` : t.callNow;
 
 interface Props {
   crumbs: { label: string; href?: string }[];
@@ -37,12 +44,12 @@ interface Props {
 }
 
 const {
-  crumbs, eyebrow, h1, intro, image, sections, aside, related = [], relatedTitle = 'Gerelateerde diensten',
-  articles = [], faq = [], faqTitle = 'Veelgestelde vragen', dienst = '', callId, meta,
+  crumbs, eyebrow, h1, intro, image, sections, aside, related = [], relatedTitle = t.related,
+  articles = [], faq = [], faqTitle = t.faq, dienst = '', callId, meta,
 } = Astro.props;
 const asideCard = aside ?? {
-  title: 'Advies of een offerte nodig?',
-  text: 'Vertel ons kort wat u nodig heeft. We bespreken uw situatie en maken vooraf heldere afspraken.',
+  title: t.asideTitle,
+  text: t.asideText,
 };
 ---
 <section class="dh" aria-labelledby="dh-title">
@@ -54,8 +61,8 @@ const asideCard = aside ?? {
       {meta && <p class="dh__meta">{meta}</p>}
       {intro.map((p) => <p class="dh__lead" set:html={rich(p)} />)}
       <div class="dh__actions">
-        <Button href="#contact" variant="yellow" icon="arrow">Offerte aanvragen</Button>
-        <Button href={telHref} variant="light" icon="phone" data-call={callId}>{hasPhone ? `Bel ${phoneLabel}` : 'Bel ons direct'}</Button>
+        <Button href="#contact" variant="yellow" icon="arrow">{t.quote}</Button>
+        <Button href={telHref} variant="light" icon="phone" data-call={callId}>{callText}</Button>
       </div>
     </div>
     {image && (
@@ -105,16 +112,16 @@ const asideCard = aside ?? {
       <slot />
     </div>
 
-    <aside class="db__aside" aria-label="Contact opnemen">
+    <aside class="db__aside" aria-label={t.contact}>
       <div class="db__card">
         <p class="db__card-title">{asideCard.title}</p>
         <p class="db__card-text">{asideCard.text}</p>
-        <Button href={telHref} variant="yellow" icon="phone" data-call={`${callId}-aside`}>{hasPhone ? `Bel ${phoneLabel}` : 'Bel ons direct'}</Button>
-        <a href="#contact" class="link db__card-link">Of stuur een aanvraag</a>
+        <Button href={telHref} variant="yellow" icon="phone" data-call={`${callId}-aside`}>{callText}</Button>
+        <a href="#contact" class="link db__card-link">{t.orSend}</a>
       </div>
       {articles.length > 0 && (
-        <nav class="db__more" aria-label="Lees ook">
-          <p class="db__more-title">Lees ook</p>
+        <nav class="db__more" aria-label={t.readAlso}>
+          <p class="db__more-title">{t.readAlso}</p>
           <ul>
             {articles.map((a) => <li><a href={a.href}>{a.title}</a></li>)}
           </ul>
@@ -134,12 +141,12 @@ const asideCard = aside ?? {
             <a href={r.href} class="dr__card">
               <span class="dr__name">{r.title}</span>
               <span class="dr__text">{r.text}</span>
-              <span class="dr__more">{r.more ?? 'Lees meer'} <Icon name="arrow" /></span>
+              <span class="dr__more">{r.more ?? t.more} <Icon name="arrow" /></span>
             </a>
           </li>
         ))}
       </ul>
-      <p class="dr__all" data-reveal><a href="/diensten" class="link">Bekijk alle diensten</a></p>
+      <p class="dr__all" data-reveal><a href={localize('/diensten', lang)} class="link">{t.all}</a></p>
     </div>
   </section>
 )}

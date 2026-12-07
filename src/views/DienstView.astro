@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import ContentPage from '../components/ContentPage.astro';
+import type { Dienst } from '../config/diensten';
+import { site } from '../config/site';
+import { getContent, getArtikelen } from '../i18n/content';
+import { getLang, homeHref, localize, serviceHref, articleHref } from '../i18n';
+
+interface Props { dienst: Dienst }
+const { dienst } = Astro.props;
+const lang = getLang(Astro.url);
+const en = lang === 'en';
+const { services } = getContent(lang);
+const artikelen = getArtikelen(lang);
+const service = services.find((s) => s.slug === dienst.slug)!;
+const base = site.url.replace(/\/$/, '');
+const path = serviceHref(dienst.slug, lang);
+const url = base + path;
+
+const related = dienst.related
+  .map((slug) => services.find((s) => s.slug === slug))
+  .filter((s): s is (typeof services)[number] => Boolean(s))
+  .map((r) => ({ href: serviceHref(r.slug, lang), title: r.title, text: r.short, more: `${en ? 'More about' : 'Meer over'} ${r.title.toLowerCase()}` }));
+const articles = dienst.articles
+  .map((slug) => artikelen.find((a) => a.slug === slug))
+  .filter((a): a is (typeof artikelen)[number] => Boolean(a))
+  .map((a) => ({ href: articleHref(a.slug, lang), title: a.h1, text: a.summary }));
+
+const serviceSchema: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  '@id': `${url}#dienst`,
+  name: service.title,
+  serviceType: service.title,
+  description: dienst.metaDescription,
+  url,
+  mainEntityOfPage: { '@id': `${url}#webpage` },
+  provider: { '@id': `${base}/#bedrijf` },
+  audience: [
+    { '@type': 'Audience', audienceType: en ? 'Homeowners and tenants' : 'Particulieren' },
+    { '@type': 'BusinessAudience', audienceType: en ? 'Business clients' : 'Zakelijke opdrachtgevers' },
+  ],
+};
+if (site.areaServed.length) serviceSchema.areaServed = site.areaServed.map((c) => ({ '@type': 'City', name: c }));
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: dienst.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Base
+  title={dienst.seoTitle}
+  description={dienst.metaDescription}
+  path={path}
+  breadcrumbs={[{ name: en ? 'Services' : 'Diensten', path: localize('/diensten', lang) }, { name: service.title, path }]}
+  ogImage={service.image}
+  ogImageAlt={service.alt}
+  schema={[serviceSchema, faqSchema]}
+>
+  <ContentPage
+    crumbs={[{ label: 'Home', href: homeHref(lang) }, { label: en ? 'Services' : 'Diensten', href: localize('/diensten', lang) }, { label: service.title }]}
+    eyebrow={en ? 'Our services' : 'Onze diensten'}
+    h1={dienst.h1}
+    intro={dienst.intro}
+    image={{ src: service.image, alt: service.alt, position: service.position }}
+    sections={dienst.sections}
+    aside={en
+      ? { title: `Advice or a quote for ${service.title.toLowerCase()}?`, text: 'Briefly tell us what you need. We discuss your situation and make clear agreements in advance.' }
+      : { title: `Advies of een offerte voor ${service.title.toLowerCase()}?`, text: 'Vertel ons kort wat u nodig heeft. We bespreken uw situatie en maken vooraf heldere afspraken.' }}
+    related={related}
+    relatedTitle={en ? 'Other services' : 'Andere diensten'}
+    articles={articles}
+    faq={dienst.faq}
+    faqTitle={en ? `Questions about ${service.title.toLowerCase()}` : `Vragen over ${service.title.toLowerCase()}`}
+    dienst={service.title}
+    callId={`dienst-${dienst.slug}`}
+  />
+</Base>

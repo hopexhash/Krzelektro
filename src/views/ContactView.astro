@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Contact from '../components/Contact.astro';
+import Faq from '../components/Faq.astro';
+import { site } from '../config/site';
+import { getContent } from '../i18n/content';
+import { getLang, homeHref, localize } from '../i18n';
+const lang = getLang(Astro.url);
+const en = lang === 'en';
+const { faq } = getContent(lang);
+const items = faq.filter((f) => (en ? /quote|fault|point of contact|English/i : /offerte|storing|aanspreekpunt/i).test(f.q));
+const path = localize('/contact', lang);
+const t = en
+  ? {
+      title: 'Contact an electrician in Amsterdam | KRZ Elektrotechniek',
+      description: `Contact ${site.name}: call ${site.phoneDisplay} or send a request for advice, an appointment or a quote. We are happy to help, in English or Dutch.`,
+      h1: 'Contact KRZ Elektrotechniek',
+      lead: 'Do you have a question, want to make an appointment or request a quote? Call us directly or send a request using the form. Calling is quickest, and we are happy to help in English.',
+      faq: 'Good to know',
+    }
+  : {
+      title: 'Contact | Offerte aanvragen bij KRZ Elektrotechniek',
+      description: `Neem contact op met ${site.name}: bel ${site.phoneDisplay} of stuur een aanvraag voor advies, een afspraak of een offerte. We denken graag met u mee.`,
+      h1: 'Contact opnemen met KRZ Elektrotechniek',
+      lead: 'Heeft u een vraag, wilt u een afspraak maken of een offerte aanvragen? Bel ons direct of stuur een aanvraag via het formulier. Bellen is het snelst.',
+      faq: 'Goed om te weten',
+    };
+---
+<Base
+  title={t.title}
+  description={t.description}
+  path={path}
+  pageType="ContactPage"
+  breadcrumbs={[{ name: 'Contact', path }]}
+>
+  <PageHero
+    crumbs={[{ label: 'Home', href: homeHref(lang) }, { label: 'Contact' }]}
+    eyebrow="Contact"
+    h1={t.h1}
+    lead={t.lead}
+    callId="contactpagina"
+    actions={false}
+  />
+  <Contact />
+  <Faq items={items} title={t.faq} />
+</Base>

@@ -5,16 +5,22 @@
  * Tags (GTM / GA4 / Google Ads) laden pas na 'Accepteren'. Keuze wordt onthouden;
  * opnieuw kiezen via 'Cookie-instellingen' in de footer.
  */
+import { getLang, localize } from '../i18n';
+const lang = getLang(Astro.url);
+const en = lang === 'en';
+const t = en
+  ? { text: 'May we use cookies to measure how our website is used? This helps us improve the site. More information in our', link: 'privacy policy', deny: 'Decline', accept: 'Accept' }
+  : { text: 'Mogen wij met cookies meten hoe onze website wordt gebruikt? Zo kunnen we de site verbeteren. Meer informatie in onze', link: 'privacyverklaring', deny: 'Weigeren', accept: 'Accepteren' };
 ---
 <div class="cb" data-consent hidden role="dialog" aria-modal="false" aria-labelledby="cb-title" aria-describedby="cb-text">
   <p id="cb-title" class="cb__title">Cookies</p>
   <p id="cb-text" class="cb__text">
-    Mogen wij met cookies meten hoe onze website wordt gebruikt? Zo kunnen we de site verbeteren. Meer informatie in onze
-    <a href="/privacyverklaring" class="link">privacyverklaring</a>.
+    {t.text}
+    <a href={localize('/privacyverklaring', lang)} class="link">{t.link}</a>.
   </p>
   <div class="cb__actions">
-    <button type="button" class="cb__btn" data-consent-choice="denied">Weigeren</button>
-    <button type="button" class="cb__btn" data-consent-choice="granted">Accepteren</button>
+    <button type="button" class="cb__btn" data-consent-choice="denied">{t.deny}</button>
+    <button type="button" class="cb__btn" data-consent-choice="granted">{t.accept}</button>
   </div>
 </div>
 
@@ -100,7 +106,7 @@
     display: none;
   }
   .cb__title {
-    font-weight: 700;
+    font-weight: 600;
   }
   .cb__text {
     margin-top: 0.4rem;

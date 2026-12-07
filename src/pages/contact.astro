@@ -1,27 +1,4 @@
 ---
-import Base from '../layouts/Base.astro';
-import PageHero from '../components/PageHero.astro';
-import Contact from '../components/Contact.astro';
-import Faq from '../components/Faq.astro';
-import { faq } from '../config/faq';
-import { site } from '../config/site';
-const items = faq.filter((f) => /offerte|storing|aanspreekpunt/i.test(f.q));
+import ContactView from '../views/ContactView.astro';
 ---
-<Base
-  title="Contact | Offerte aanvragen bij KRZ Elektrotechniek"
-  description={`Neem contact op met ${site.name}: bel ${site.phoneDisplay} of stuur een aanvraag voor advies, een afspraak of een offerte. We denken graag met u mee.`}
-  path="/contact"
-  pageType="ContactPage"
-  breadcrumbs={[{ name: 'Contact', path: '/contact' }]}
->
-  <PageHero
-    crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
-    eyebrow="Contact"
-    h1="Contact opnemen met KRZ Elektrotechniek"
-    lead="Heeft u een vraag, wilt u een afspraak maken of een offerte aanvragen? Bel ons direct of stuur een aanvraag via het formulier. Bellen is het snelst."
-    callId="contactpagina"
-    actions={false}
-  />
-  <Contact />
-  <Faq items={items} title="Goed om te weten" />
-</Base>
+<ContactView />

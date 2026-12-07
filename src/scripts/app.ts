@@ -4,11 +4,13 @@ import { initTheme } from './theme';
 import { initProcess } from './process';
 import { initMotion } from './motion';
 import { initTracking } from './track';
+import { initLang } from './lang';
 
 initNav();
 initForm();
 initTheme();
 initTracking();
+initLang();
 const proc = initProcess();
 
 const root = document.documentElement;

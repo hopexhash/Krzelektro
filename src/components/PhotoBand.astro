@@ -1,12 +1,14 @@
 ---
 import { Picture } from 'astro:assets';
 import { images } from '../config/content';
+import { getLang } from '../i18n';
+const en = getLang(Astro.url) === 'en';
 ---
 <div class="band" aria-hidden="false">
   <div class="band__img" data-clip-reveal>
     <Picture
       src={images.elektricienMeterkast}
-      alt="Elektricien van KRZ Elektrotechniek meet een groepenkast door"
+      alt={en ? 'KRZ Elektrotechniek electrician testing an electrical panel' : 'Elektricien van KRZ Elektrotechniek meet een groepenkast door'}
       widths={[640, 960, 1400, 1900]}
       sizes="100vw"
       formats={['avif', 'webp']}

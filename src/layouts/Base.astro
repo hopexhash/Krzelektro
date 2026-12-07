@@ -1,8 +1,6 @@
 ---
-import '@fontsource/poppins/latin-400.css';
 import '@fontsource/poppins/latin-500.css';
 import '@fontsource/poppins/latin-600.css';
-import '@fontsource/poppins/latin-700.css';
 import '../styles/global.css';
 import poppins400 from '@fontsource/poppins/files/poppins-latin-400-normal.woff2?url';
 import poppins600 from '@fontsource/poppins/files/poppins-latin-600-normal.woff2?url';
@@ -14,7 +12,8 @@ import Splash from '../components/Splash.astro';
 import ConsentBanner from '../components/ConsentBanner.astro';
 import { getImage } from 'astro:assets';
 import { site, hasPhone, hasEmail, hasAddress } from '../config/site';
-import { services } from '../config/content';
+import { getContent } from '../i18n/content';
+import { getLang, alternatesOf, HREFLANG, OG_LOCALE, serviceHref, homeHref } from '../i18n';
 import { tracking, hasTracking } from '../config/tracking';
 
 interface Props {
@@ -39,12 +38,17 @@ const {
   title, description, path = Astro.url.pathname, noindex = false, schema = [], breadcrumbs = [],
   pageType = 'WebPage', ogImage: ogSrc, ogImageAlt, ogType = 'website',
 } = Astro.props;
+const lang = getLang(Astro.url);
+const { services } = getContent(lang);
+const en = lang === 'en';
 const base = site.url.replace(/\/$/, '');
 const canonical = base + (path === '/' ? '/' : path.replace(/\/$/, ''));
 const ogImage = ogSrc
   ? base + (await getImage({ src: ogSrc, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 72 })).src
   : `${base}/og-image.jpg`;
-const ogAlt = ogImageAlt || `${site.name} — ${site.tagline}`;
+const ogAlt = ogImageAlt || (en ? `${site.name}: electrician for homes and businesses` : `${site.name} — ${site.tagline}`);
+const alternates = noindex ? null : alternatesOf(path);
+const altUrl = (p: string) => base + (p === '/' ? '/' : p);
 
 /* Build-time waarschuwingen voor ontbrekende bedrijfsgegevens (alleen in de terminal). */
 if (import.meta.env.SSR && path === '/') {
@@ -65,18 +69,21 @@ const business: Record<string, unknown> = {
   '@id': `${base}/#bedrijf`,
   name: site.name,
   slogan: site.tagline,
-  description:
-    'KRZ Elektrotechniek is uw specialist in elektrotechniek: elektrische installaties en technische oplossingen met kwaliteit, betrouwbaarheid en vakmanschap.',
+  description: en
+    ? 'KRZ Elektrotechniek is an electrician for homes and businesses: electrical installations, fuse box replacement, lighting, fault repairs and renovations.'
+    : 'KRZ Elektrotechniek is uw specialist in elektrotechniek: elektrische installaties en technische oplossingen met kwaliteit, betrouwbaarheid en vakmanschap.',
   url: `${base}/`,
   logo: { '@type': 'ImageObject', '@id': `${base}/#logo`, url: `${base}/logo.png`, caption: site.name },
   image: `${base}/og-image.jpg`,
-  knowsAbout: ['Elektrotechniek', 'Elektrische installaties', 'Groepenkasten', 'Verlichting', 'Elektrische storingen', 'Elektra renovatie'],
+  knowsAbout: en
+    ? ['Electrical engineering', 'Electrical installations', 'Electrical panels', 'Lighting', 'Electrical faults', 'Electrical renovation']
+    : ['Elektrotechniek', 'Elektrische installaties', 'Groepenkasten', 'Verlichting', 'Elektrische storingen', 'Elektra renovatie'],
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
-    name: 'Diensten',
+    name: en ? 'Services' : 'Diensten',
     itemListElement: services.map((sv) => ({
       '@type': 'Offer',
-      itemOffered: { '@type': 'Service', name: sv.title, url: `${base}/diensten/${sv.slug}` },
+      itemOffered: { '@type': 'Service', name: sv.title, url: base + serviceHref(sv.slug, lang) },
     })),
   },
 };
@@ -86,21 +93,18 @@ if (hasPhone) {
     '@type': 'ContactPoint',
     telephone: site.phone,
     contactType: 'customer service',
-    availableLanguage: ['nl'],
+    availableLanguage: ['nl', 'en'],
   };
 }
 if (site.hoursSpec.length) business.openingHoursSpecification = site.hoursSpec;
 if (site.geo) business.geo = { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng };
 if (site.mapsUrl) business.hasMap = site.mapsUrl;
 if (hasEmail) business.email = site.email;
-if (hasAddress) {
-  business.address = {
-    '@type': 'PostalAddress',
-    streetAddress: site.address.street,
-    postalCode: site.address.postalCode,
-    addressLocality: site.address.city,
-    addressCountry: site.address.country,
-  };
+if (hasAddress || site.address.city) {
+  const addr: Record<string, unknown> = { '@type': 'PostalAddress', addressLocality: site.address.city, addressCountry: site.address.country };
+  if (hasAddress) addr.streetAddress = site.address.street;
+  if (site.address.postalCode) addr.postalCode = site.address.postalCode;
+  business.address = addr;
 }
 if (site.areaServed.length) business.areaServed = site.areaServed.map((c) => ({ '@type': 'City', name: c }));
 const sameAs = Object.values(site.socials).filter(Boolean);
@@ -112,7 +116,7 @@ const website = {
   '@id': `${base}/#website`,
   name: site.name,
   url: `${base}/`,
-  inLanguage: 'nl-NL',
+  inLanguage: ['nl-NL', 'en-NL'],
   publisher: { '@id': `${base}/#bedrijf` },
 };
 
@@ -121,7 +125,7 @@ const crumbs = breadcrumbs.length
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       '@id': `${canonical}#breadcrumb`,
-      itemListElement: [{ name: 'Home', path: '/' }, ...breadcrumbs].map((b, i) => ({
+      itemListElement: [{ name: 'Home', path: homeHref(lang) }, ...breadcrumbs].map((b, i) => ({
         '@type': 'ListItem',
         position: i + 1,
         name: b.name,
@@ -136,7 +140,7 @@ const webpage: Record<string, unknown> = {
   url: canonical,
   name: title,
   description,
-  inLanguage: 'nl-NL',
+  inLanguage: HREFLANG[lang],
   isPartOf: { '@id': `${base}/#website` },
   about: { '@id': `${base}/#bedrijf` },
   primaryImageOfPage: { '@type': 'ImageObject', url: ogImage },
@@ -146,13 +150,20 @@ if (crumbs) webpage.breadcrumb = { '@id': `${canonical}#breadcrumb` };
 const jsonLd = noindex ? [business, website] : [business, website, webpage, ...(crumbs ? [crumbs] : []), ...schema];
 ---
 <!doctype html>
-<html lang="nl">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {!noindex && <link rel="canonical" href={canonical} />}
+    {alternates && (
+      <>
+        <link rel="alternate" hreflang={HREFLANG.nl} href={altUrl(alternates.nl)} />
+        <link rel="alternate" hreflang={HREFLANG.en} href={altUrl(alternates.en)} />
+        <link rel="alternate" hreflang="x-default" href={altUrl(alternates.nl)} />
+      </>
+    )}
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
     <meta name="theme-color" content="#121316" id="theme-color" />
     <meta name="color-scheme" content="light dark" />
@@ -163,11 +174,16 @@ const jsonLd = noindex ? [business, website] : [business, website, webpage, ...(
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href={poppins400} as="font" type="font/woff2" crossorigin />
+    <!-- Broodtekst (400): 'optional' — wordt vóór de eerste weergave geladen (preload) en springt daarna nooit
+         meer om, dus geen verschuivende alinea's. Bij een heel trage eerste verbinding blijft die ene pagina in het
+         passende systeemfont; vanaf de volgende pagina komt Poppins uit de cache. -->
+    <style is:inline set:html={`@font-face{font-family:'Poppins';font-style:normal;font-weight:400;font-display:optional;src:url(${poppins400}) format('woff2')}`}></style>
     <link rel="preload" href={poppins600} as="font" type="font/woff2" crossorigin />
 
     <!-- Open Graph / social -->
     <meta property="og:type" content={ogType} />
-    <meta property="og:locale" content="nl_NL" />
+    <meta property="og:locale" content={OG_LOCALE[lang]} />
+    {alternates && <meta property="og:locale:alternate" content={OG_LOCALE[en ? 'nl' : 'en']} />}
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -221,7 +237,7 @@ const jsonLd = noindex ? [business, website] : [business, website, webpage, ...(
         // Intro met logo + bliksem: alleen op de homepage, bij het eerste bezoek in deze sessie.
         // Wie via Google op een dienst- of kennisbankpagina landt, ziet direct de inhoud.
         try {
-          if (motionOk && location.pathname === '/' && !sessionStorage.getItem('krz-intro')) {
+          if (motionOk && (location.pathname === '/' || location.pathname === '/en') && !sessionStorage.getItem('krz-intro')) {
             sessionStorage.setItem('krz-intro', '1');
             d.classList.add('intro');
             setTimeout(function () { d.classList.add('intro-done'); }, 1750);
@@ -236,7 +252,7 @@ const jsonLd = noindex ? [business, website] : [business, website, webpage, ...(
   </head>
   <body>
     <Splash />
-    <a href="#main" class="skip-link">Direct naar de inhoud</a>
+    <a href="#main" class="skip-link">{en ? 'Skip to content' : 'Direct naar de inhoud'}</a>
     <Header />
     <main id="main">
       <slot />

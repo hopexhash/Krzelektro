@@ -1,0 +1,90 @@
+---
+import Base from '../layouts/Base.astro';
+import ContentPage from '../components/ContentPage.astro';
+import type { Artikel } from '../config/kennisbank';
+import { site } from '../config/site';
+import { plain } from '../lib/rich';
+import { getContent, getArtikelen } from '../i18n/content';
+import { getLang, homeHref, localize, serviceHref, articleHref, HREFLANG } from '../i18n';
+
+interface Props { artikel: Artikel }
+const { artikel: a } = Astro.props;
+const lang = getLang(Astro.url);
+const en = lang === 'en';
+const { services } = getContent(lang);
+const artikelen = getArtikelen(lang);
+const kb = en ? 'Guides' : 'Kennisbank';
+const kbPath = localize('/kennisbank', lang);
+const base = site.url.replace(/\/$/, '');
+const path = articleHref(a.slug, lang);
+const url = base + path;
+
+const linked = a.services
+  .map((slug) => services.find((s) => s.slug === slug))
+  .filter((s): s is (typeof services)[number] => Boolean(s));
+const image = linked[0]?.image ?? services[0].image;
+const imageAlt = linked[0]?.alt ?? services[0].alt;
+const related = linked.map((r) => ({ href: serviceHref(r.slug, lang), title: r.title, text: r.short, more: `${en ? 'More about' : 'Meer over'} ${r.title.toLowerCase()}` }));
+// Andere artikelen: eerst die over dezelfde diensten
+const others = artikelen
+  .filter((o) => o.slug !== a.slug)
+  .sort((x, y) => Number(y.services.some((s) => a.services.includes(s))) - Number(x.services.some((s) => a.services.includes(s))))
+  .slice(0, 3)
+  .map((o) => ({ href: articleHref(o.slug, lang), title: o.h1, text: o.summary }));
+
+const fmt = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString(en ? 'en-GB' : 'nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+const meta = en
+  ? a.updated !== a.published ? `Updated on ${fmt(a.updated)}` : `Published on ${fmt(a.published)}`
+  : a.updated !== a.published ? `Bijgewerkt op ${fmt(a.updated)}` : `Gepubliceerd op ${fmt(a.published)}`;
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  '@id': `${url}#artikel`,
+  headline: a.h1,
+  description: a.metaDescription,
+  datePublished: a.published,
+  dateModified: a.updated,
+  inLanguage: HREFLANG[lang],
+  mainEntityOfPage: { '@id': `${url}#webpage` },
+  author: { '@id': `${base}/#bedrijf` },
+  publisher: { '@id': `${base}/#bedrijf` },
+  about: linked.map((s) => ({ '@type': 'Service', name: s.title, url: base + serviceHref(s.slug, lang) })),
+  articleSection: kb,
+};
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  '@id': `${url}#faq`,
+  mainEntity: a.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: plain(f.a) } })),
+};
+---
+<Base
+  title={a.seoTitle}
+  description={a.metaDescription}
+  path={path}
+  ogType="article"
+  ogImage={image}
+  ogImageAlt={imageAlt}
+  breadcrumbs={[{ name: kb, path: kbPath }, { name: a.h1, path }]}
+  schema={[articleSchema, faqSchema]}
+>
+  <ContentPage
+    crumbs={[{ label: 'Home', href: homeHref(lang) }, { label: kb, href: kbPath }, { label: a.h1 }]}
+    eyebrow={kb}
+    h1={a.h1}
+    meta={meta}
+    intro={a.intro}
+    sections={a.sections}
+    aside={en
+      ? { title: 'Rather have an electrician take a look?', text: 'Call us or send a request. We discuss your situation and give honest advice on what is needed.' }
+      : { title: 'Liever een vakman laten kijken?', text: 'Bel ons of stuur een aanvraag. We bespreken uw situatie en adviseren eerlijk wat er nodig is.' }}
+    related={related}
+    relatedTitle={en ? 'Need help? See our services' : 'Hulp nodig? Bekijk onze diensten'}
+    articles={others}
+    faq={a.faq}
+    faqTitle={en ? 'Frequently asked questions' : 'Veelgestelde vragen'}
+    dienst={linked[0]?.title}
+    callId={`kennisbank-${a.slug}`}
+  />
+</Base>

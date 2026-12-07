@@ -1,29 +1,63 @@
 ---
 import Icon from './Icon.astro';
-import { services } from '../config/content';
+import { getContent } from '../i18n/content';
+import { getLang, localize } from '../i18n';
+const lang = getLang(Astro.url);
+const en = lang === 'en';
+const { services } = getContent(lang);
 import { site, telHref, phoneLabel, hasPhone, hasEmail, mailHref, hasAddress } from '../config/site';
 interface Props {
   /** Vooraf gekozen 'type werkzaamheden' (dienstpagina's) */
   dienst?: string;
 }
 const { dienst = '' } = Astro.props;
+const t = en
+  ? {
+      title: 'Electrical job? We are happy to help.',
+      lead: 'A small job or a larger project? Tell us what you need. Calling is quickest; for a request or quote you can also use the form. We are happy to help in English.',
+      call: 'Call us now', mail: 'Send an email', hours: 'Available', address: 'Address', base: 'Based in',
+      personal: 'Personal contact', personalText: 'One point of contact, from request to completion',
+      formTitle: 'How can we help you?', formIntro: 'Fill in the form and we will get back to you.',
+      about: 'What is it about?', tabs: ['Question', 'Appointment', 'Quote'],
+      name: 'Name', phone: 'Phone number', email: 'Email address', type: 'Type of work', choose: 'Choose an option (optional)', other: 'Other / not sure yet',
+      message: 'Message', placeholder: 'Briefly describe your job or question',
+      privacy: 'We only use your details to contact you. Read our', privacyLink: 'privacy policy',
+      submit: 'Send request',
+      doneTitle: 'Thank you for your request!', doneText: 'We have received your message and will contact you as soon as possible.', hurry: 'In a hurry? Call us directly:',
+      offTitle: 'Your request has not been sent yet', offText: 'The online form will be connected soon. Until then, please contact us directly and we will help you right away.',
+      byMail: 'Send by email', back: 'Back to the form',
+    }
+  : {
+      title: 'Een elektrotechnische klus? Wij helpen u graag.',
+      lead: 'Een kleine klus of een groter project? Vertel wat u nodig heeft. Bellen is het snelst, voor een aanvraag of offerte kunt u ook het formulier gebruiken.',
+      call: 'Bel ons direct', mail: 'Stuur een e-mail', hours: 'Bereikbaar', address: 'Adres', base: 'Gevestigd in',
+      personal: 'Persoonlijk contact', personalText: 'Eén vast aanspreekpunt, van aanvraag tot oplevering',
+      formTitle: 'Waarmee kunnen we u helpen?', formIntro: 'Vul het formulier in, dan nemen wij contact met u op.',
+      about: 'Waar gaat het om?', tabs: ['Vraag', 'Afspraak', 'Offerte'],
+      name: 'Naam', phone: 'Telefoonnummer', email: 'E-mailadres', type: 'Type werkzaamheden', choose: 'Maak een keuze (optioneel)', other: 'Anders / weet ik nog niet',
+      message: 'Bericht', placeholder: 'Beschrijf kort uw klus of vraag',
+      privacy: 'Wij gebruiken uw gegevens alleen om contact met u op te nemen. Lees onze', privacyLink: 'privacyverklaring',
+      submit: 'Verstuur aanvraag',
+      doneTitle: 'Bedankt voor uw aanvraag!', doneText: 'Wij hebben uw bericht ontvangen en nemen zo snel mogelijk contact met u op.', hurry: 'Haast? Bel ons direct:',
+      offTitle: 'Uw aanvraag is nog niet verzonden', offText: 'Het online formulier wordt binnenkort gekoppeld. Neem tot die tijd direct contact met ons op, dan helpen wij u meteen verder.',
+      byMail: 'Verstuur per e-mail', back: 'Terug naar het formulier',
+    };
+/* Verzonden waarden blijven Nederlands (vast in api/contact.js); alleen de labels zijn vertaald */
+const subjects = ['Vraag', 'Afspraak', 'Offerte'];
 ---
 <section class="contact section" id="contact" aria-labelledby="contact-title">
   <div class="contact__glow" aria-hidden="true"></div>
   <div class="container contact__grid">
     <div class="contact__side">
       <p class="eyebrow eyebrow--light" data-reveal><span class="eyebrow__ic"><Icon name="bolt" /></span>Contact</p>
-      <h2 id="contact-title" class="h2 contact__title" data-split>Een elektrotechnische klus? Wij helpen u graag.</h2>
-      <p class="contact__lead" data-reveal>
-        Een kleine klus of een groter project? Vertel wat u nodig heeft. Bellen is het snelst, voor een aanvraag of
-        offerte kunt u ook het formulier gebruiken.
-      </p>
+      <h2 id="contact-title" class="h2 contact__title" data-split>{t.title}</h2>
+      <p class="contact__lead" data-reveal>{t.lead}</p>
 
       <ul class="crow-list" data-reveal>
         <li>
           <a href={telHref} class="crow" data-call="contact">
             <span class="crow__ic"><Icon name="phone" /></span>
-            <span class="crow__txt"><small>Bel ons direct</small><strong>{phoneLabel}</strong></span>
+            <span class="crow__txt"><small>{t.call}</small><strong>{phoneLabel}</strong></span>
             <span class="crow__arrow"><Icon name="arrow" /></span>
           </a>
         </li>
@@ -31,7 +65,7 @@ const { dienst = '' } = Astro.props;
           <li>
             <a href={mailHref} class="crow">
               <span class="crow__ic"><Icon name="mail" /></span>
-              <span class="crow__txt"><small>Stuur een e-mail</small><strong>{site.email}</strong></span>
+              <span class="crow__txt"><small>{t.mail}</small><strong>{site.email}</strong></span>
               <span class="crow__arrow"><Icon name="arrow" /></span>
             </a>
           </li>
@@ -40,22 +74,29 @@ const { dienst = '' } = Astro.props;
           <li>
             <span class="crow">
               <span class="crow__ic"><Icon name="clock" /></span>
-              <span class="crow__txt"><small>Bereikbaar</small><strong>{site.hours}</strong></span>
+              <span class="crow__txt"><small>{t.hours}</small><strong>{site.hours}</strong></span>
             </span>
           </li>
         )}
-        {hasAddress && (
+        {hasAddress ? (
           <li>
             <span class="crow">
               <span class="crow__ic"><Icon name="pin" /></span>
-              <span class="crow__txt"><small>Adres</small><strong>{site.address.street}, {site.address.postalCode} {site.address.city}</strong></span>
+              <span class="crow__txt"><small>{t.address}</small><strong>{site.address.street}, {site.address.postalCode} {site.address.city}</strong></span>
+            </span>
+          </li>
+        ) : site.address.city && (
+          <li>
+            <span class="crow">
+              <span class="crow__ic"><Icon name="pin" /></span>
+              <span class="crow__txt"><small>{t.base}</small><strong>{site.address.city}</strong></span>
             </span>
           </li>
         )}
         <li>
           <span class="crow">
             <span class="crow__ic"><Icon name="chat" /></span>
-            <span class="crow__txt"><small>Persoonlijk contact</small><strong>Eén vast aanspreekpunt, van aanvraag tot oplevering</strong></span>
+            <span class="crow__txt"><small>{t.personal}</small><strong>{t.personalText}</strong></span>
           </span>
         </li>
       </ul>
@@ -64,47 +105,47 @@ const { dienst = '' } = Astro.props;
       <div class="formcard" data-reveal>
         <form class="form" data-contact-form novalidate aria-describedby="form-intro">
           <div class="form__head">
-            <h3 class="form__title">Waarmee kunnen we u helpen?</h3>
-            <p id="form-intro" class="muted">Vul het formulier in, dan nemen wij contact met u op.</p>
+            <h3 class="form__title">{t.formTitle}</h3>
+            <p id="form-intro" class="muted">{t.formIntro}</p>
           </div>
 
           <fieldset class="form__tabs">
-            <legend class="sr-only">Waar gaat het om?</legend>
-            {['Vraag', 'Afspraak', 'Offerte'].map((t, i) => (
-              <label class="form__tab"><input type="radio" name="onderwerp" value={t} checked={i === 2} /><span>{t}</span></label>
+            <legend class="sr-only">{t.about}</legend>
+            {subjects.map((v, i) => (
+              <label class="form__tab"><input type="radio" name="onderwerp" value={v} checked={i === 2} /><span>{t.tabs[i]}</span></label>
             ))}
           </fieldset>
 
           <div class="form__grid">
             <div class="field">
-              <label for="f-naam">Naam <span aria-hidden="true">*</span></label>
+              <label for="f-naam">{t.name} <span aria-hidden="true">*</span></label>
               <input id="f-naam" name="naam" type="text" autocomplete="name" required minlength="2" aria-describedby="e-naam" />
               <p class="field__err" id="e-naam" aria-live="polite"></p>
             </div>
             <div class="field">
-              <label for="f-tel">Telefoonnummer <span aria-hidden="true">*</span></label>
+              <label for="f-tel">{t.phone} <span aria-hidden="true">*</span></label>
               <input id="f-tel" name="telefoon" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="e-tel" />
               <p class="field__err" id="e-tel" aria-live="polite"></p>
             </div>
             <div class="field field--full">
-              <label for="f-mail">E-mailadres <span aria-hidden="true">*</span></label>
+              <label for="f-mail">{t.email} <span aria-hidden="true">*</span></label>
               <input id="f-mail" name="email" type="email" autocomplete="email" required aria-describedby="e-mail" />
               <p class="field__err" id="e-mail" aria-live="polite"></p>
             </div>
             <div class="field field--full">
-              <label for="f-type">Type werkzaamheden</label>
+              <label for="f-type">{t.type}</label>
               <div class="field__select">
                 <select id="f-type" name="type">
-                  <option value="">Maak een keuze (optioneel)</option>
+                  <option value="">{t.choose}</option>
                   {services.map((s) => <option value={s.title} selected={s.title === dienst}>{s.title}</option>)}
-                  <option value="Anders">Anders / weet ik nog niet</option>
+                  <option value={en ? 'Other' : 'Anders'}>{t.other}</option>
                 </select>
                 <Icon name="arrow-down" />
               </div>
             </div>
             <div class="field field--full">
-              <label for="f-bericht">Bericht <span aria-hidden="true">*</span></label>
-              <textarea id="f-bericht" name="bericht" rows="5" required minlength="10" placeholder="Beschrijf kort uw klus of vraag" aria-describedby="e-bericht"></textarea>
+              <label for="f-bericht">{t.message} <span aria-hidden="true">*</span></label>
+              <textarea id="f-bericht" name="bericht" rows="5" required minlength="10" placeholder={t.placeholder} aria-describedby="e-bericht"></textarea>
               <p class="field__err" id="e-bericht" aria-live="polite"></p>
             </div>
             <!-- honeypot tegen spam -->
@@ -116,11 +157,11 @@ const { dienst = '' } = Astro.props;
 
           <div class="form__foot">
             <p class="form__privacy">
-              Wij gebruiken uw gegevens alleen om contact met u op te nemen. Lees onze
-              <a href="/privacyverklaring" class="link">privacyverklaring</a>.
+              {t.privacy}
+              <a href={localize('/privacyverklaring', lang)} class="link">{t.privacyLink}</a>.
             </p>
             <button type="submit" class="btn btn--yellow form__submit" data-submit>
-              <span class="btn__label" data-submit-label>Verstuur aanvraag</span>
+              <span class="btn__label" data-submit-label>{t.submit}</span>
               <span class="btn__icon"><Icon name="send" /></span>
             </button>
           </div>
@@ -132,31 +173,28 @@ const { dienst = '' } = Astro.props;
           <span class="form__done-icon" aria-hidden="true">
             <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" /><path d="m15 27 7.5 7.5L38 19" /></svg>
           </span>
-          <h3>Bedankt voor uw aanvraag!</h3>
-          <p class="muted">Wij hebben uw bericht ontvangen en nemen zo snel mogelijk contact met u op.</p>
-          {hasPhone && <a href={telHref} class="link">Haast? Bel ons direct: {phoneLabel} <Icon name="arrow" /></a>}
+          <h3>{t.doneTitle}</h3>
+          <p class="muted">{t.doneText}</p>
+          {hasPhone && <a href={telHref} class="link">{t.hurry} {phoneLabel} <Icon name="arrow" /></a>}
         </div>
 
         <div class="form__offline" data-form-offline hidden tabindex="-1">
           <span class="form__offline-icon" aria-hidden="true"><Icon name="phone" /></span>
-          <h3>Uw aanvraag is nog niet verzonden</h3>
-          <p class="muted">
-            Het online formulier wordt binnenkort gekoppeld. Neem tot die tijd direct contact met ons op, dan helpen
-            wij u meteen verder.
-          </p>
+          <h3>{t.offTitle}</h3>
+          <p class="muted">{t.offText}</p>
           <div class="form__offline-actions">
             <a href={telHref} class="btn btn--yellow btn--phone" data-call="form-fallback">
-              <span class="btn__label">Bel ons direct</span>
+              <span class="btn__label">{t.call}</span>
               <span class="btn__icon"><Icon name="phone" /></span>
             </a>
             {hasEmail && (
               <a href="#" class="btn btn--ghost" data-mail-fallback={site.email}>
-                <span class="btn__label">Verstuur per e-mail</span>
+                <span class="btn__label">{t.byMail}</span>
                 <span class="btn__icon"><Icon name="mail" /></span>
               </a>
             )}
           </div>
-          <button type="button" class="link form__back" data-form-back>Terug naar het formulier</button>
+          <button type="button" class="link form__back" data-form-back>{t.back}</button>
         </div>
       </div>
     </div>

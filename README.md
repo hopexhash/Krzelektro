@@ -142,6 +142,24 @@ Klik op de bliksemschicht in de hero-kop: die werkt als lichtschakelaar en schui
 - Hero-afbeelding: `fetchpriority="high"`; overige beelden lazy.
 - Paginaovergangen via native cross-document View Transitions (progressive enhancement).
 
+## Meertalig (Nederlands + Engels)
+
+- Nederlands is de hoofdtaal (zonder prefix), Engels staat onder `/en` met eigen, Engelse URL's
+  (`/en/services/electrical-panel-replacement`, `/en/guides/…`, `/en/electrician`, …).
+- **Koppeling tussen de talen:** `src/i18n/index.ts` (PAGES, SERVICE_SLUGS, ARTICLE_SLUGS). Daaruit komen hreflang
+  (`nl-NL`, `en-NL`, `x-default` → Nederlands), de taalwisselaar en de sitemap.
+- **Engelse teksten:** `src/config/en/` (content, faq, diensten, paginas, kennisbank) met dezelfde structuur als de
+  Nederlandse bestanden. Korte interface-teksten staan per component (`const t = en ? {...} : {...}`).
+- **Pagina's:** de inhoud staat in `src/views/*View.astro` en wordt door zowel `src/pages/…` (NL) als
+  `src/pages/en/…` (EN) gebruikt.
+- **Nieuwe pagina/artikel/dienst:** voeg de Nederlandse én Engelse versie toe en het URL-paar in `src/i18n/index.ts`.
+  De QA-test faalt als een pagina geen wederzijdse hreflang heeft of als het aantal NL- en EN-pagina's verschilt.
+- **Taalwisselaar:** NL/EN in de header (vanaf tablet) en groot in het mobiele menu, plus een link in de footer.
+  Altijd naar dezelfde pagina in de andere taal. Nooit automatisch doorsturen; de keuze wordt onthouden en
+  bezoekers met een andere voorkeur (of een Engelstalige browser) zien een kleine, wegklikbare suggestie.
+- **Formulier:** meldingen in de taal van de pagina; de e-mail aan KRZ vermeldt "Taal bezoeker" en krijgt `[EN]`
+  in het onderwerp bij aanvragen via de Engelse site.
+
 ## SEO
 
 Zie `docs/seo/` voor de keywordstrategie, de handleiding voor Search Console/GA4/GTM/Ads en het plan voor lokale SEO.

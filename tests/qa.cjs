@@ -21,7 +21,8 @@ fs.mkdirSync(OUT, { recursive: true });
 
 // Pagina's komen uit de sitemap (zo test de suite automatisch elke nieuwe pagina mee)
 let PAGES = [];
-const FULL = ['/', '/diensten/groepenkast-vervangen', '/kennisbank/kortsluiting-wat-te-doen', '/contact'];
+const FULL = ['/', '/diensten/groepenkast-vervangen', '/kennisbank/kortsluiting-wat-te-doen', '/contact', '/en', '/en/services/electrical-panel-replacement'];
+const isEn = (p) => p === '/en' || p.startsWith('/en/');
 const WIDTHS = [375, 390, 430, 768, 1024, 1440, 1920];
 const HEIGHT = { 375: 667, 390: 844, 430: 932, 768: 1024, 1024: 768, 1440: 900, 1920: 1080 };
 
@@ -117,6 +118,7 @@ async function seoCheck(page, p, seen) {
       desc: meta('description'),
       robots: meta('robots'),
       canonical: document.querySelector('link[rel=canonical]')?.href || '',
+      alts: Object.fromEntries([...document.querySelectorAll('link[rel=alternate][hreflang]')].map((l) => [l.getAttribute('hreflang'), new URL(l.href).pathname])),
       h1: document.querySelectorAll('h1').length,
       lang: document.documentElement.lang,
       og: !!meta('og:title') && !!meta('og:description') && !!meta('og:image'),
@@ -131,12 +133,13 @@ async function seoCheck(page, p, seen) {
   if (!s.title || s.title.length > 70) fail(w, `title ontbreekt of te lang (${s.title.length})`);
   if (s.desc.length < 70 || s.desc.length > 170) fail(w, `meta description lengte ${s.desc.length}`);
   if (s.h1 !== 1) fail(w, `${s.h1} × h1`);
-  if (!s.canonical.endsWith(p === '/' ? '/' : p)) fail(w, `canonical ${s.canonical}`);
-  if (s.lang !== 'nl') fail(w, 'lang ≠ nl');
+  if (new URL(s.canonical || 'http://x/none').pathname !== p) fail(w, `canonical ${s.canonical}`);
+  if (s.lang !== (isEn(p) ? 'en' : 'nl')) fail(w, `lang ${s.lang} past niet bij de URL`);
+  seen.alts[p] = s.alts;
   if (!s.og || !s.twitter) fail(w, 'OG/Twitter-tags ontbreken');
   if (s.ldError) fail(w, 'JSON-LD ongeldig: ' + s.ldError);
   if (!s.types.includes('Electrician')) fail(w, 'Electrician-schema ontbreekt');
-  if (p.startsWith('/diensten/') && !['Service', 'BreadcrumbList', 'FAQPage'].every((t) => s.types.includes(t)))
+  if ((p.startsWith('/diensten/') || p.startsWith('/en/services/')) && !['Service', 'BreadcrumbList', 'FAQPage'].every((t) => s.types.includes(t)))
     fail(w, `schema's: ${s.types.join(', ')}`);
   if (s.skip) fail(w, `kopniveau overgeslagen ${s.skip}`);
   if (seen.titles.has(s.title)) fail(w, 'title niet uniek');
@@ -147,8 +150,9 @@ async function seoCheck(page, p, seen) {
   return s;
 }
 
-async function formChecks(browser) {
-  const where = 'formulier 390';
+async function formChecks(browser, lang = 'nl') {
+  const en = lang === 'en';
+  const where = `formulier 390 ${lang}`;
   const { ctx, page } = await newPage(browser, 390);
   let calls = 0;
   let reply = { status: 503, body: { ok: false, error: 'not_configured' } };
@@ -158,7 +162,7 @@ async function formChecks(browser) {
     await route.fulfill({ status: reply.status, contentType: 'application/json', body: JSON.stringify(reply.body) });
   });
   const open = async () => {
-    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await page.goto(BASE + (en ? '/en' : '/'), { waitUntil: 'networkidle' });
     await page.locator('#contact').scrollIntoViewIfNeeded();
     await page.waitForTimeout(1200);
   };
@@ -175,6 +179,8 @@ async function formChecks(browser) {
   const invalid = await page.$$eval('[aria-invalid="true"]', (els) => els.length);
   if (invalid < 4) fail(where, `lege verzending: ${invalid} velden gemarkeerd (verwacht 4)`);
   if (calls) fail(where, 'lege verzending deed toch een request');
+  const errText = await page.textContent('#e-naam');
+  if (!(en ? /Please enter/ : /Vul uw naam/).test(errText || '')) fail(where, `foutmelding in verkeerde taal: "${errText}"`);
 
   await fill();
   await page.click('[data-submit]');
@@ -190,7 +196,7 @@ async function formChecks(browser) {
   await page.click('[data-submit]');
   await page.waitForTimeout(800);
   const st = await page.textContent('[data-form-status]');
-  if (!/niet verstuurd/.test(st || '')) fail(where, `502 → foutmelding ontbreekt ("${st}")`);
+  if (!(en ? /not been sent/ : /niet verstuurd/).test(st || '')) fail(where, `502 → foutmelding ontbreekt ("${st}")`);
   if (await page.isVisible('[data-form-done]')) fail(where, '502 → toch succesmelding');
   if ((await page.inputValue('#f-naam')) !== 'Test Persoon') fail(where, '502 → ingevulde gegevens gewist');
 
@@ -198,7 +204,9 @@ async function formChecks(browser) {
   await page.click('[data-submit]');
   await page.waitForTimeout(800);
   if (!(await page.isVisible('[data-form-done]'))) fail(where, '200 → succesmelding niet zichtbaar');
-  await page.screenshot({ path: path.join(OUT, 'form-success-390.png') });
+  const doneText = await page.textContent('[data-form-done] h3');
+  if (!(en ? /Thank you/ : /Bedankt/).test(doneText || '')) fail(where, `succesmelding in verkeerde taal: "${doneText}"`);
+  await page.screenshot({ path: path.join(OUT, `form-success-390-${lang}.png`) });
   await ctx.close();
 }
 
@@ -211,7 +219,7 @@ async function formChecks(browser) {
     await c.close();
     if (PAGES.length < 5) throw new Error('sitemap leeg of onleesbaar');
   }
-  const seen = { titles: new Set(), descs: new Set(), links: new Set(), inbound: {} };
+  const seen = { titles: new Set(), descs: new Set(), links: new Set(), inbound: {}, alts: {} };
   const report = [];
 
   for (const p of PAGES) {
@@ -293,7 +301,62 @@ async function formChecks(browser) {
     await ctx.close();
   }
 
-  await formChecks(browser);
+  await formChecks(browser, 'nl');
+  await formChecks(browser, 'en');
+
+  // Meertaligheid: hreflang wederzijds, zelfverwijzend, x-default = Nederlands
+  for (const p of PAGES) {
+    const a = seen.alts[p] || {};
+    const w = `hreflang ${p}`;
+    if (!a['nl-NL'] || !a['en-NL'] || !a['x-default']) { fail(w, `onvolledig: ${JSON.stringify(a)}`); continue; }
+    if (a[isEn(p) ? 'en-NL' : 'nl-NL'] !== p) fail(w, 'verwijst niet naar zichzelf');
+    if (a['x-default'] !== a['nl-NL']) fail(w, 'x-default ≠ Nederlandse versie');
+    for (const t of [a['nl-NL'], a['en-NL']]) {
+      const b = seen.alts[t];
+      if (!b) fail(w, `tegenhanger ${t} niet in sitemap/niet getest`);
+      else if (b['nl-NL'] !== a['nl-NL'] || b['en-NL'] !== a['en-NL']) fail(w, `niet wederzijds met ${t}`);
+    }
+  }
+  {
+    const c = await browser.newContext();
+    const xml = await (await c.request.get(BASE + '/sitemap.xml')).text();
+    const urls = xml.split('<url>').slice(1);
+    const bad = urls.filter((u) => (u.match(/<xhtml:link rel="alternate"/g) || []).length !== 3);
+    if (bad.length) fail('sitemap', `${bad.length} url's zonder 3 hreflang-links`);
+    if (PAGES.filter(isEn).length !== PAGES.filter((p) => !isEn(p)).length) fail('sitemap', 'aantal NL- en EN-pagina\'s verschilt');
+    await c.close();
+  }
+
+  // Taalwisselaar: desktop (header) en mobiel (menu), behoudt de pagina, onthoudt de keuze, nooit automatisch doorsturen
+  {
+    const { ctx: c1, page: d } = await newPage(browser, 1440);
+    await d.goto(BASE + '/diensten/groepenkast-vervangen', { waitUntil: 'networkidle' });
+    await d.click('.hdr__lang [data-lang-switch="en"]');
+    await d.waitForLoadState('networkidle');
+    if (new URL(d.url()).pathname !== '/en/services/electrical-panel-replacement') fail('taalwissel desktop', `kwam uit op ${d.url()}`);
+    if ((await d.evaluate(() => localStorage.getItem('krz-lang'))) !== 'en') fail('taalwissel desktop', 'keuze niet onthouden');
+    await d.goto(BASE + '/werkwijze', { waitUntil: 'networkidle' });
+    await d.waitForTimeout(1800);
+    if (new URL(d.url()).pathname !== '/werkwijze') fail('taalwissel', 'automatisch doorgestuurd');
+    const hint = await d.locator('.langhint__go').getAttribute('href').catch(() => null);
+    if (hint !== '/en/how-we-work') fail('taalwissel', `suggestie ontbreekt of verkeerd: ${hint}`);
+    await d.screenshot({ path: path.join(OUT, 'langhint-1440.png') });
+    await d.click('.langhint__go');
+    await d.waitForLoadState('networkidle');
+    if (new URL(d.url()).pathname !== '/en/how-we-work') fail('taalwissel', 'suggestielink werkt niet');
+    await c1.close();
+
+    const { ctx: c2, page: m } = await newPage(browser, 390);
+    await m.goto(BASE + '/en/guides/short-circuit-what-to-do', { waitUntil: 'networkidle' });
+    if (await m.isVisible('.hdr__lang')) fail('taalwissel mobiel', 'header-wisselaar zichtbaar op 390 (te krap)');
+    await m.click('[data-menu-toggle]');
+    await m.waitForTimeout(900);
+    await m.screenshot({ path: path.join(OUT, 'menu-390-en.png') });
+    await m.click('.mmenu [data-lang-switch="nl"]');
+    await m.waitForLoadState('networkidle');
+    if (new URL(m.url()).pathname !== '/kennisbank/kortsluiting-wat-te-doen') fail('taalwissel mobiel', `kwam uit op ${m.url()}`);
+    await c2.close();
+  }
 
   // Interne links (inclusief sitemap en robots)
   const ctx = await browser.newContext();

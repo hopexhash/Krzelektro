@@ -37,14 +37,16 @@ export function validate(input) {
     email: oneLine(str(input.email, 150)),
     type: oneLine(str(input.type, 80)),
     bericht: str(input.bericht, 4000),
+    taal: input.taal === 'en' ? 'en' : 'nl',
   };
+  const en = d.taal === 'en';
   const errors = {};
-  if (d.naam.length < 2) errors.naam = 'Vul uw naam in.';
+  if (d.naam.length < 2) errors.naam = en ? 'Please enter your name.' : 'Vul uw naam in.';
   const digits = d.telefoon.replace(/\D/g, '');
   if (!/^[+()\d\s.-]+$/.test(d.telefoon) || digits.length < 10 || digits.length > 15)
-    errors.telefoon = 'Vul een geldig telefoonnummer in.';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) errors.email = 'Vul een geldig e-mailadres in.';
-  if (d.bericht.length < 10) errors.bericht = 'Geef iets meer informatie (minimaal 10 tekens).';
+    errors.telefoon = en ? 'Please enter a valid phone number.' : 'Vul een geldig telefoonnummer in.';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) errors.email = en ? 'Please enter a valid email address.' : 'Vul een geldig e-mailadres in.';
+  if (d.bericht.length < 10) errors.bericht = en ? 'Please give a little more detail (at least 10 characters).' : 'Geef iets meer informatie (minimaal 10 tekens).';
   if (d.onderwerp && !['Vraag', 'Afspraak', 'Offerte'].includes(d.onderwerp)) d.onderwerp = '';
   return { data: d, errors };
 }
@@ -107,6 +109,7 @@ export async function POST(request) {
     ['Telefoon', data.telefoon],
     ['E-mail', data.email],
     ['Type werkzaamheden', data.type || '-'],
+    ['Taal bezoeker', data.taal === 'en' ? 'Engels (Engelstalige website)' : 'Nederlands'],
   ];
   const page = oneLine(str(input.bron, 300));
   const text = `${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\nBericht:\n${data.bericht}\n\n— Verzonden via ${page || 'de website'}`;
@@ -122,7 +125,7 @@ export async function POST(request) {
         from: env.CONTACT_FROM_EMAIL,
         to: env.CONTACT_TO_EMAIL.split(',').map((s) => s.trim()).filter(Boolean),
         reply_to: data.email,
-        subject: `Nieuwe aanvraag via website${data.onderwerp ? ` (${data.onderwerp})` : ''} — ${data.naam}`,
+        subject: `Nieuwe aanvraag via website${data.onderwerp ? ` (${data.onderwerp})` : ''}${data.taal === 'en' ? ' [EN]' : ''} — ${data.naam}`,
         text,
         html,
       }),

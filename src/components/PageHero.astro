@@ -13,6 +13,8 @@ interface Props {
   actions?: boolean;
 }
 const { crumbs, eyebrow, h1, lead, callId, actions = true } = Astro.props;
+const en = getLang(Astro.url) === 'en';
+import { getLang } from '../i18n';
 ---
 <section class="ph" aria-labelledby="ph-title">
   <div class="container">
@@ -22,8 +24,8 @@ const { crumbs, eyebrow, h1, lead, callId, actions = true } = Astro.props;
     <p class="ph__lead">{lead}</p>
     {actions && (
       <div class="ph__actions">
-        <Button href="#contact" variant="yellow" icon="arrow">Offerte aanvragen</Button>
-        <Button href={telHref} variant="light" icon="phone" data-call={callId}>{hasPhone ? `Bel ${phoneLabel}` : 'Bel ons direct'}</Button>
+        <Button href="#contact" variant="yellow" icon="arrow">{en ? 'Request a quote' : 'Offerte aanvragen'}</Button>
+        <Button href={telHref} variant="light" icon="phone" data-call={callId}>{hasPhone ? `${en ? 'Call' : 'Bel'} ${phoneLabel}` : en ? 'Call us now' : 'Bel ons direct'}</Button>
       </div>
     )}
   </div>

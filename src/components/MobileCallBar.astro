@@ -1,12 +1,14 @@
 ---
 import Icon from './Icon.astro';
 import { telHref, phoneLabel, hasPhone } from '../config/site';
+import { getLang } from '../i18n';
+const en = getLang(Astro.url) === 'en';
 ---
 <div class="callbar" data-callbar>
   <a href={telHref} class="callbar__btn" data-call="sticky-mobile">
     <span class="callbar__icon"><Icon name="phone" /></span>
     <span class="callbar__text">
-      <strong>Bel ons direct</strong>
+      <strong>{en ? 'Call us now' : 'Bel ons direct'}</strong>
       {hasPhone && <small>{phoneLabel}</small>}
     </span>
     <span class="callbar__arrow"><Icon name="arrow" /></span>

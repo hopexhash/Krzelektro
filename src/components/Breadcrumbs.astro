@@ -5,8 +5,10 @@ interface Props {
   light?: boolean;
 }
 const { items, light = false } = Astro.props;
+const en = getLang(Astro.url) === 'en';
+import { getLang } from '../i18n';
 ---
-<nav class:list={['crumbs', { 'crumbs--light': light }]} aria-label="Kruimelpad">
+<nav class:list={['crumbs', { 'crumbs--light': light }]} aria-label={en ? 'Breadcrumb' : 'Kruimelpad'}>
   <ol>
     {items.map((it, i) => (
       <li>

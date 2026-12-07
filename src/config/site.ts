@@ -47,14 +47,19 @@ export const site = {
   /** Bedrijfsgegevens — alleen invullen indien bekend. Leeg = verborgen. */
   kvk: '',
   btw: '',
+  /**
+   * Vestigingsplaats Amsterdam: bevestigd door de eigenaar (Trustoo-profiel is van KRZ).
+   * Straat + postcode pas invullen als ze bevestigd zijn én openbaar getoond mogen worden;
+   * dan verschijnt het volledige adres in footer en structured data.
+   */
   address: {
     street: '',
     postalCode: '',
-    city: '',
+    city: 'Amsterdam',
     country: 'NL',
   },
-  /** Werkgebied, bv. ['Rotterdam', 'Den Haag']. Leeg = niet getoond / niet in schema. */
-  areaServed: [] as string[],
+  /** Werkgebied, bv. ['Rotterdam', 'Den Haag']. Alleen plaatsen waar KRZ echt werkt. */
+  areaServed: ['Amsterdam'] as string[],
 
   /** Openingstijden als tekst, bv. 'Ma – vr 07:30 – 17:00'. Leeg = verborgen. */
   hours: '',
@@ -72,6 +77,8 @@ export const site = {
 
   /** Social profielen (volledige URL's). Leeg = verborgen. */
   socials: {
+    /** Reviewprofiel (bevestigd door de eigenaar) */
+    trustoo: 'https://www.trustoo.nl/noord-holland/amsterdam/elektricien/krz-elektrotechniek/',
     instagram: '',
     facebook: '',
     linkedin: '',
@@ -98,7 +105,7 @@ export const mailHref = hasEmail ? `mailto:${site.email}` : '';
  * Hoofdmenu: echte, indexeerbare pagina's. `id` = sectie op de homepage die bij dit
  * menu-item hoort (voor de actieve markering tijdens het scrollen).
  */
-export const navItems = [
+export const navItemsNl = [
   { label: 'Home', href: '/', id: 'top' },
   { label: 'Diensten', href: '/diensten', id: 'diensten' },
   { label: 'Over ons', href: '/over-ons', id: 'over-ons' },
@@ -106,3 +113,16 @@ export const navItems = [
   { label: 'Kennisbank', href: '/kennisbank', id: 'kennisbank' },
   { label: 'Contact', href: '/contact', id: 'contact' },
 ] as const;
+
+export const navItemsEn = [
+  { label: 'Home', href: '/en', id: 'top' },
+  { label: 'Services', href: '/en/services', id: 'diensten' },
+  { label: 'About us', href: '/en/about-us', id: 'over-ons' },
+  { label: 'How we work', href: '/en/how-we-work', id: 'werkwijze' },
+  { label: 'Guides', href: '/en/guides', id: 'kennisbank' },
+  { label: 'Contact', href: '/en/contact', id: 'contact' },
+] as const;
+
+export const getNav = (lang: 'nl' | 'en') => (lang === 'en' ? navItemsEn : navItemsNl);
+/** @deprecated gebruik getNav(lang) */
+export const navItems = navItemsNl;

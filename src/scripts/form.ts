@@ -18,12 +18,48 @@ const ENDPOINT = site.formEndpoint || '/api/contact';
 /** Extra velden die met elke aanvraag mee moeten (bv. { access_key: '...' } voor Web3Forms). */
 const extraFields: Record<string, string> = {};
 
-const messages = {
-  naam: { valueMissing: 'Vul uw naam in.', tooShort: 'Vul uw volledige naam in.' },
-  telefoon: { valueMissing: 'Vul uw telefoonnummer in.', pattern: 'Vul een geldig telefoonnummer in, bijvoorbeeld 06 12345678.' },
-  email: { valueMissing: 'Vul uw e-mailadres in.', typeMismatch: 'Vul een geldig e-mailadres in, bijvoorbeeld naam@voorbeeld.nl.' },
-  bericht: { valueMissing: 'Beschrijf kort uw klus of vraag.', tooShort: 'Geef iets meer informatie (minimaal 10 tekens).' },
+const LANG: 'nl' | 'en' = document.documentElement.lang === 'en' ? 'en' : 'nl';
+
+const allMessages = {
+  nl: {
+    naam: { valueMissing: 'Vul uw naam in.', tooShort: 'Vul uw volledige naam in.' },
+    telefoon: { valueMissing: 'Vul uw telefoonnummer in.', pattern: 'Vul een geldig telefoonnummer in, bijvoorbeeld 06 12345678.' },
+    email: { valueMissing: 'Vul uw e-mailadres in.', typeMismatch: 'Vul een geldig e-mailadres in, bijvoorbeeld naam@voorbeeld.nl.' },
+    bericht: { valueMissing: 'Beschrijf kort uw klus of vraag.', tooShort: 'Geef iets meer informatie (minimaal 10 tekens).' },
+  },
+  en: {
+    naam: { valueMissing: 'Please enter your name.', tooShort: 'Please enter your full name.' },
+    telefoon: { valueMissing: 'Please enter your phone number.', pattern: 'Please enter a valid phone number, for example 06 12345678 or +31 6 12345678.' },
+    email: { valueMissing: 'Please enter your email address.', typeMismatch: 'Please enter a valid email address, for example name@example.com.' },
+    bericht: { valueMissing: 'Briefly describe your job or question.', tooShort: 'Please give a little more detail (at least 10 characters).' },
+  },
 } as const;
+const messages = allMessages[LANG];
+
+const UI = {
+  nl: {
+    sending: 'Bezig met verzenden…',
+    submit: 'Verstuur aanvraag',
+    check: 'Controleer de gemarkeerde velden.',
+    wait: 'Even geduld: probeer het over een paar seconden opnieuw, of bel ons direct.',
+    failed: 'Er ging iets mis bij het verzenden. Uw aanvraag is niet verstuurd. Probeer het opnieuw of bel ons direct.',
+    offline: 'Geen verbinding met de server. Uw aanvraag is niet verstuurd. Probeer het opnieuw of bel ons direct.',
+    subject: 'Nieuwe aanvraag via website',
+    mailSubject: 'Aanvraag via website',
+    mail: ['Onderwerp', 'Naam', 'Telefoon', 'E-mail', 'Type werkzaamheden'],
+  },
+  en: {
+    sending: 'Sending…',
+    submit: 'Send request',
+    check: 'Please check the highlighted fields.',
+    wait: 'Please wait a moment and try again in a few seconds, or call us directly.',
+    failed: 'Something went wrong while sending. Your request has not been sent. Please try again or call us directly.',
+    offline: 'No connection to the server. Your request has not been sent. Please try again or call us directly.',
+    subject: 'Nieuwe aanvraag via website [EN]',
+    mailSubject: 'Request via website',
+    mail: ['Subject', 'Name', 'Phone', 'Email', 'Type of work'],
+  },
+}[LANG];
 
 type FieldName = keyof typeof messages;
 
@@ -112,7 +148,7 @@ export function initForm() {
     sending = true;
     submit?.setAttribute('disabled', '');
     submit?.setAttribute('aria-busy', 'true');
-    if (submitLabel) submitLabel.textContent = 'Bezig met verzenden…';
+    if (submitLabel) submitLabel.textContent = UI.sending;
     try {
       const res = await fetch(ENDPOINT, {
         method: 'POST',
@@ -122,8 +158,9 @@ export function initForm() {
           ...extraFields,
           website: hp?.value || '',
           _elapsed: Date.now() - started,
-          _subject: `Nieuwe aanvraag via website — ${data().naam}`,
+          _subject: `${UI.subject} — ${data().naam}`,
           bron: location.href,
+          taal: LANG,
         }),
       });
       const body = await res.json().catch(() => ({}) as Record<string, unknown>);
@@ -150,24 +187,24 @@ export function initForm() {
           if (msg && !first) first = el;
         });
         (first as HTMLElement | null)?.focus();
-        if (status) status.textContent = 'Controleer de gemarkeerde velden.';
+        if (status) status.textContent = UI.check;
         return;
       }
       if (status) {
         status.textContent =
           err.error === 'too_fast' || err.error === 'rate_limited'
-            ? 'Even geduld: probeer het over een paar seconden opnieuw, of bel ons direct.'
-            : 'Er ging iets mis bij het verzenden. Uw aanvraag is niet verstuurd. Probeer het opnieuw of bel ons direct.';
+            ? UI.wait
+            : UI.failed;
       }
     } catch {
       if (status) {
-        status.textContent = 'Geen verbinding met de server. Uw aanvraag is niet verstuurd. Probeer het opnieuw of bel ons direct.';
+        status.textContent = UI.offline;
       }
     } finally {
       sending = false;
       submit?.removeAttribute('disabled');
       submit?.removeAttribute('aria-busy');
-      if (submitLabel) submitLabel.textContent = 'Verstuur aanvraag';
+      if (submitLabel) submitLabel.textContent = UI.submit;
     }
   });
 
@@ -181,8 +218,9 @@ export function initForm() {
     e.preventDefault();
     const d = data();
     const to = (e.currentTarget as HTMLElement).dataset.mailFallback!;
-    const body = `Onderwerp: ${d.onderwerp || '-'}\nNaam: ${d.naam}\nTelefoon: ${d.telefoon}\nE-mail: ${d.email}\nType werkzaamheden: ${d.type || '-'}\n\n${d.bericht}`;
-    location.href = `mailto:${to}?subject=${encodeURIComponent('Aanvraag via website')}&body=${encodeURIComponent(body)}`;
+    const [k1, k2, k3, k4, k5] = UI.mail;
+    const body = `${k1}: ${d.onderwerp || '-'}\n${k2}: ${d.naam}\n${k3}: ${d.telefoon}\n${k4}: ${d.email}\n${k5}: ${d.type || '-'}\n\n${d.bericht}`;
+    location.href = `mailto:${to}?subject=${encodeURIComponent(UI.mailSubject)}&body=${encodeURIComponent(body)}`;
   });
 
   // ?dienst=… in de URL → werkzaamheden vooraf invullen

@@ -1,0 +1,11 @@
+---
+import DienstView from '../../../views/DienstView.astro';
+import { diensten } from '../../../config/en/diensten';
+import { services } from '../../../config/en/content';
+export function getStaticPaths() {
+  return diensten
+    .filter((d) => services.some((s) => s.slug === d.slug))
+    .map((d) => ({ params: { slug: d.slug }, props: { dienst: d } }));
+}
+---
+<DienstView dienst={Astro.props.dienst} />

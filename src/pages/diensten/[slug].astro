@@ -1,77 +1,11 @@
 ---
-import Base from '../../layouts/Base.astro';
-import ContentPage from '../../components/ContentPage.astro';
-import { services } from '../../config/content';
+import DienstView from '../../views/DienstView.astro';
 import { diensten } from '../../config/diensten';
-import { artikelen } from '../../config/kennisbank';
-import { site } from '../../config/site';
-
+import { services } from '../../config/content';
 export function getStaticPaths() {
   return diensten
     .filter((d) => services.some((s) => s.slug === d.slug))
     .map((d) => ({ params: { slug: d.slug }, props: { dienst: d } }));
 }
-
-const { dienst } = Astro.props;
-const service = services.find((s) => s.slug === dienst.slug)!;
-const base = site.url.replace(/\/$/, '');
-const path = `/diensten/${dienst.slug}`;
-const url = base + path;
-
-const related = dienst.related
-  .map((slug) => services.find((s) => s.slug === slug))
-  .filter((s): s is (typeof services)[number] => Boolean(s))
-  .map((r) => ({ href: `/diensten/${r.slug}`, title: r.title, text: r.short, more: `Meer over ${r.title.toLowerCase()}` }));
-const articles = dienst.articles
-  .map((slug) => artikelen.find((a) => a.slug === slug))
-  .filter((a): a is (typeof artikelen)[number] => Boolean(a))
-  .map((a) => ({ href: `/kennisbank/${a.slug}`, title: a.h1, text: a.summary }));
-
-const serviceSchema: Record<string, unknown> = {
-  '@context': 'https://schema.org',
-  '@type': 'Service',
-  '@id': `${url}#dienst`,
-  name: service.title,
-  serviceType: service.title,
-  description: dienst.metaDescription,
-  url,
-  mainEntityOfPage: { '@id': `${url}#webpage` },
-  provider: { '@id': `${base}/#bedrijf` },
-  audience: [
-    { '@type': 'Audience', audienceType: 'Particulieren' },
-    { '@type': 'BusinessAudience', audienceType: 'Zakelijke opdrachtgevers' },
-  ],
-};
-if (site.areaServed.length) serviceSchema.areaServed = site.areaServed.map((c) => ({ '@type': 'City', name: c }));
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: dienst.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
-};
 ---
-<Base
-  title={dienst.seoTitle}
-  description={dienst.metaDescription}
-  path={path}
-  breadcrumbs={[{ name: 'Diensten', path: '/diensten' }, { name: service.title, path }]}
-  ogImage={service.image}
-  ogImageAlt={service.alt}
-  schema={[serviceSchema, faqSchema]}
->
-  <ContentPage
-    crumbs={[{ label: 'Home', href: '/' }, { label: 'Diensten', href: '/diensten' }, { label: service.title }]}
-    eyebrow="Onze diensten"
-    h1={dienst.h1}
-    intro={dienst.intro}
-    image={{ src: service.image, alt: service.alt, position: service.position }}
-    sections={dienst.sections}
-    aside={{ title: `Advies of een offerte voor ${service.title.toLowerCase()}?`, text: 'Vertel ons kort wat u nodig heeft. We bespreken uw situatie en maken vooraf heldere afspraken.' }}
-    related={related}
-    relatedTitle="Andere diensten"
-    articles={articles}
-    faq={dienst.faq}
-    faqTitle={`Vragen over ${service.title.toLowerCase()}`}
-    dienst={service.title}
-    callId={`dienst-${dienst.slug}`}
-  />
-</Base>
+<DienstView dienst={Astro.props.dienst} />

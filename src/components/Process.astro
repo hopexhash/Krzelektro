@@ -1,24 +1,28 @@
 ---
 import Icon from './Icon.astro';
-import { steps, repairSteps } from '../config/content';
+import { getContent } from '../i18n/content';
+import { getLang } from '../i18n';
+const lang = getLang(Astro.url);
+const en = lang === 'en';
+const { steps, repairSteps } = getContent(lang);
+const t = en
+  ? { eyebrow: 'How we work', title: 'Sorted in four clear steps.', lead: 'No surprises afterwards. A planned installation calls for a different approach than a fault, so we work with two clear routes.', r1: 'Installation, renovation & maintenance', r1sub: 'Electrical installations, fuse boxes, lighting and renovation.', step: 'Step', book: 'Make an appointment', chip: 'Fault?', r2: 'Faults & repairs', r2sub: 'Power cutting out or a circuit that keeps tripping? This is how we handle it.', call: 'Call', callNow: 'Call us now' }
+  : { eyebrow: 'Onze werkwijze', title: 'In vier heldere stappen geregeld.', lead: 'Geen verrassingen achteraf. Een geplande installatie vraagt om een andere aanpak dan een storing, daarom werken we met twee heldere routes.', r1: 'Installatie, renovatie & onderhoud', r1sub: 'Elektrische installaties, groepenkasten, verlichting en renovatie.', step: 'Stap', book: 'Maak een afspraak', chip: 'Storing?', r2: 'Storingen & reparaties', r2sub: 'Valt de stroom uit of slaat een groep steeds door? Zo pakken we het aan.', call: 'Bel', callNow: 'Bel ons direct' };
 import { telHref, phoneLabel, hasPhone } from '../config/site';
 ---
 <section class="proc section" id="werkwijze" aria-labelledby="proc-title">
   <div class="container">
     <div class="proc__head">
-      <p class="eyebrow" data-reveal><span class="eyebrow__ic"><Icon name="bolt" /></span>Onze werkwijze</p>
-      <h2 id="proc-title" class="h2" data-split>In vier heldere stappen geregeld.</h2>
-      <p class="proc__lead" data-reveal>
-        Geen verrassingen achteraf. Een geplande installatie vraagt om een andere aanpak dan een storing, daarom
-        werken we met twee heldere routes.
-      </p>
+      <p class="eyebrow" data-reveal><span class="eyebrow__ic"><Icon name="bolt" /></span>{t.eyebrow}</p>
+      <h2 id="proc-title" class="h2" data-split>{t.title}</h2>
+      <p class="proc__lead" data-reveal>{t.lead}</p>
     </div>
 
     <div class="proc__cards">
       <!-- Route 1: installatie (met het bliksempad tussen de stappen) -->
       <article class="pcard" data-reveal>
-        <h3 class="pcard__title">Installatie, renovatie &amp; onderhoud</h3>
-        <p class="pcard__sub">Elektrische installaties, groepenkasten, verlichting en renovatie.</p>
+        <h3 class="pcard__title">{t.r1}</h3>
+        <p class="pcard__sub">{t.r1sub}</p>
         <ol class="pcard__steps" data-process>
           <li class="proc__track" aria-hidden="true">
             <svg class="proc__svg" data-process-svg>
@@ -37,32 +41,32 @@ import { telHref, phoneLabel, hasPhone } from '../config/site';
             <li class="pstep" data-step>
               <span class="pstep__node" data-node aria-hidden="true">{s.nr}</span>
               <div>
-                <p class="pstep__title"><span class="sr-only">Stap {s.nr}: </span>{s.title}</p>
+                <p class="pstep__title"><span class="sr-only">{t.step} {s.nr}: </span>{s.title}</p>
                 <p class="pstep__text">{s.text}</p>
               </div>
             </li>
           ))}
         </ol>
-        <a href="/#contact" class="pcard__link">Maak een afspraak <Icon name="arrow" /></a>
+        <a href="#contact" class="pcard__link">{t.book} <Icon name="arrow" /></a>
       </article>
 
       <!-- Route 2: storing -->
       <article class="pcard pcard--alert" data-reveal>
-        <span class="pcard__chip"><Icon name="bolt" />Storing?</span>
-        <h3 class="pcard__title">Storingen &amp; reparaties</h3>
-        <p class="pcard__sub">Valt de stroom uit of slaat een groep steeds door? Zo pakken we het aan.</p>
+        <span class="pcard__chip"><Icon name="bolt" />{t.chip}</span>
+        <h3 class="pcard__title">{t.r2}</h3>
+        <p class="pcard__sub">{t.r2sub}</p>
         <ol class="pcard__steps pcard__steps--plain">
           {repairSteps.map((s) => (
             <li class="pstep">
               <span class="pstep__node pstep__node--plain" aria-hidden="true">{s.nr}</span>
               <div>
-                <p class="pstep__title"><span class="sr-only">Stap {s.nr}: </span>{s.title}</p>
+                <p class="pstep__title"><span class="sr-only">{t.step} {s.nr}: </span>{s.title}</p>
                 <p class="pstep__text">{s.text}</p>
               </div>
             </li>
           ))}
         </ol>
-        <a href={telHref} class="pcard__link" data-call="process"><Icon name="phone" />{hasPhone ? `Bel ${phoneLabel}` : 'Bel ons direct'}</a>
+        <a href={telHref} class="pcard__link" data-call="process"><Icon name="phone" />{hasPhone ? `${t.call} ${phoneLabel}` : t.callNow}</a>
       </article>
     </div>
   </div>

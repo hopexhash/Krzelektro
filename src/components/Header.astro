@@ -1,15 +1,23 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { navItems, telHref, phoneLabel, hasPhone, site } from '../config/site';
+import LangSwitch from './LangSwitch.astro';
+import { getNav, telHref, phoneLabel, hasPhone, site } from '../config/site';
+import { getLang, homeHref } from '../i18n';
+const lang = getLang(Astro.url);
+const en = lang === 'en';
+const navItems = getNav(lang);
+const t = en
+  ? { home: 'go to the homepage', nav: 'Main navigation', call: 'Call us now', menuOpen: 'Open menu', menuClose: 'Close menu', mobileNav: 'Mobile navigation', direct: 'Prefer to talk directly?', lang: 'Language' }
+  : { home: 'naar de homepage', nav: 'Hoofdnavigatie', call: 'Bel ons direct', menuOpen: 'Menu openen', menuClose: 'Menu sluiten', mobileNav: 'Mobiele navigatie', direct: 'Liever direct contact?', lang: 'Taal' };
 ---
 <header class="hdr" data-header>
   <div class="hdr__inner container">
-    <a href="/#top" class="hdr__logo" aria-label={`${site.name} — naar de homepage`}>
+    <a href={homeHref(lang)} class="hdr__logo" aria-label={`${site.name} — ${t.home}`}>
       <Logo tagline={false} />
     </a>
 
-    <nav class="hdr__nav" aria-label="Hoofdnavigatie">
+    <nav class="hdr__nav" aria-label={t.nav}>
       <ul class="hdr__list" data-nav>
         {navItems.map((item) => (
           <li>
@@ -23,15 +31,16 @@ import { navItems, telHref, phoneLabel, hasPhone, site } from '../config/site';
     </nav>
 
     <div class="hdr__actions">
+      <LangSwitch class="hdr__lang" />
       <a href={telHref} class="btn btn--yellow btn--sm btn--phone hdr__cta" data-magnetic data-call="header">
-        <span class="btn__label">Bel ons direct</span>
+        <span class="btn__label">{t.call}</span>
         <span class="btn__icon"><Icon name="phone" /></span>
       </a>
-      <a href={telHref} class="hdr__call-round" aria-label={hasPhone ? `Bel ons direct: ${phoneLabel}` : 'Bel ons direct'} data-call="header-mobile">
+      <a href={telHref} class="hdr__call-round" aria-label={hasPhone ? `${t.call}: ${phoneLabel}` : t.call} data-call="header-mobile">
         <Icon name="phone" />
       </a>
       <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
-        <span class="sr-only" data-menu-label>Menu openen</span>
+        <span class="sr-only" data-menu-label data-open-text={t.menuOpen} data-close-text={t.menuClose}>{t.menuOpen}</span>
         <span class="hdr__burger-lines" aria-hidden="true"><i></i><i></i></span>
       </button>
     </div>
@@ -40,7 +49,7 @@ import { navItems, telHref, phoneLabel, hasPhone, site } from '../config/site';
 
 <div class="mmenu" id="mobile-menu" data-menu hidden>
   <div class="mmenu__bg" aria-hidden="true"><div class="grid-bg"></div></div>
-  <nav class="mmenu__inner container" aria-label="Mobiele navigatie">
+  <nav class="mmenu__inner container" aria-label={t.mobileNav}>
     <ul class="mmenu__list">
       {navItems.map((item, i) => (
         <li class="mmenu__item" style={`--i:${i}`}>
@@ -51,12 +60,16 @@ import { navItems, telHref, phoneLabel, hasPhone, site } from '../config/site';
         </li>
       ))}
     </ul>
-    <div class="mmenu__foot" style="--i:6">
-      <p class="mmenu__label">Liever direct contact?</p>
+    <div class="mmenu__lang" style="--i:6">
+      <p class="mmenu__label">{t.lang}</p>
+      <LangSwitch variant="large" />
+    </div>
+    <div class="mmenu__foot" style="--i:7">
+      <p class="mmenu__label">{t.direct}</p>
       <a href={telHref} class="mmenu__phone" data-call="menu">
         <span class="mmenu__phone-icon"><Icon name="phone" /></span>
         <span>
-          <strong>Bel ons direct</strong>
+          <strong>{t.call}</strong>
           <small>{phoneLabel}</small>
         </span>
       </a>
@@ -194,6 +207,15 @@ import { navItems, telHref, phoneLabel, hasPhone, site } from '../config/site';
   .hdr__cta {
     display: none;
   }
+  /* Taalwisselaar in de balk vanaf tablet; op telefoons staat hij groot in het menu */
+  .hdr__actions :global(.hdr__lang) {
+    display: none;
+  }
+  @media (min-width: 600px) {
+    .hdr__actions :global(.hdr__lang) {
+      display: inline-flex;
+    }
+  }
   .hdr__call-round,
   .hdr__burger {
     display: grid;
@@ -322,6 +344,7 @@ import { navItems, telHref, phoneLabel, hasPhone, site } from '../config/site';
     padding: 0;
   }
   .mmenu__item,
+  .mmenu__lang,
   .mmenu__foot {
     opacity: 0;
     transform: translateY(24px);
@@ -330,6 +353,7 @@ import { navItems, telHref, phoneLabel, hasPhone, site } from '../config/site';
       transform 0.7s var(--ease-out);
   }
   .mmenu.is-open .mmenu__item,
+  .mmenu.is-open .mmenu__lang,
   .mmenu.is-open .mmenu__foot {
     opacity: 1;
     transform: none;

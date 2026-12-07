@@ -1,16 +1,37 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { navItems, site, telHref, phoneLabel, hasPhone, hasEmail, mailHref, hasAddress } from '../config/site';
-import { services } from '../config/content';
+import { getNav, site, telHref, phoneLabel, hasPhone, hasEmail, mailHref, hasAddress } from '../config/site';
+import { getContent } from '../i18n/content';
 import { hasTracking } from '../config/tracking';
-const infoLinks = [
-  { href: '/elektricien', label: 'Elektricien' },
-  { href: '/elektricien-voor-particulieren', label: 'Voor particulieren' },
-  { href: '/elektricien-voor-bedrijven', label: 'Voor bedrijven' },
-  { href: '/kennisbank', label: 'Kennisbank' },
-  { href: '/veelgestelde-vragen', label: 'Veelgestelde vragen' },
-];
+import { getLang, localize, serviceHref, homeHref, alternatesOf } from '../i18n';
+const lang = getLang(Astro.url);
+const en = lang === 'en';
+const l = (p: string) => localize(p, lang);
+const navItems = getNav(lang);
+const { services } = getContent(lang);
+const alts = alternatesOf(Astro.url.pathname);
+const otherLang = en ? 'nl' : 'en';
+const otherHref = alts ? alts[otherLang] : homeHref(otherLang);
+const t = en
+  ? { eyebrow: 'Direct contact', ctaA: 'Ready to discuss', ctaB: 'your job?', ctaSub: 'Call us and we will think along with you straight away. Prefer to write? Send a request.', call: 'Call us now', callShort: 'Call us', request: 'Send a request', home: 'go to the homepage', tagline: 'Skilled, safe and personal. For homes and businesses.', footerNav: 'Footer navigation', nav: 'Navigation', services: 'Services', info: 'Information', privacy: 'Privacy policy', cookies: 'Cookie settings', terms: 'Terms and conditions', top: 'Back to top', topShort: 'Back to top', reviews: 'Reviews on Trustoo', other: 'Nederlands', otherLabel: 'Bekijk deze pagina in het Nederlands' }
+  : { eyebrow: 'Direct contact', ctaA: 'Klaar om uw klus te', ctaB: 'bespreken?', ctaSub: 'Bel ons, dan denken we direct met u mee. Liever schriftelijk? Stuur een aanvraag.', call: 'Bel ons direct', callShort: 'Bel ons', request: 'Stuur een aanvraag', home: 'naar de homepage', tagline: 'Vakkundig, veilig en met persoonlijk contact. Voor woning en bedrijf.', footerNav: 'Footer navigatie', nav: 'Navigatie', services: 'Diensten', info: 'Informatie', privacy: 'Privacyverklaring', cookies: 'Cookie-instellingen', terms: 'Algemene voorwaarden', top: 'Terug naar boven', topShort: 'Naar boven', reviews: 'Reviews op Trustoo', other: 'English', otherLabel: 'View this page in English' };
+const infoLinks = en
+  ? [
+      { href: l('/elektricien'), label: 'Electrician in Amsterdam' },
+      { href: l('/elektricien-voor-particulieren'), label: 'Residential electrician' },
+      { href: l('/elektricien-voor-bedrijven'), label: 'Commercial electrician' },
+      { href: l('/kennisbank'), label: 'Guides' },
+      { href: l('/veelgestelde-vragen'), label: 'FAQ' },
+    ]
+  : [
+      { href: '/elektricien', label: 'Elektricien' },
+      { href: '/elektricien-voor-particulieren', label: 'Voor particulieren' },
+      { href: '/elektricien-voor-bedrijven', label: 'Voor bedrijven' },
+      { href: '/kennisbank', label: 'Kennisbank' },
+      { href: '/veelgestelde-vragen', label: 'Veelgestelde vragen' },
+    ];
+const socialLabel = (name: string) => (name === 'trustoo' ? t.reviews : name.charAt(0).toUpperCase() + name.slice(1));
 const year = new Date().getFullYear();
 const socials = Object.entries(site.socials).filter(([, url]) => url);
 ---
@@ -22,20 +43,20 @@ const socials = Object.entries(site.socials).filter(([, url]) => url);
     <!-- Afsluitende oproep -->
     <div class="ftr__cta" data-reveal>
       <div class="ftr__cta-text">
-        <p class="ftr__eyebrow"><span></span>Direct contact</p>
-        <p class="ftr__cta-title">Klaar om uw klus te <span class="ftr__accent">bespreken?</span></p>
-        <p class="ftr__cta-sub">Bel ons, dan denken we direct met u mee. Liever schriftelijk? Stuur een aanvraag.</p>
+        <p class="ftr__eyebrow"><span></span>{t.eyebrow}</p>
+        <p class="ftr__cta-title">{t.ctaA} <span class="ftr__accent">{t.ctaB}</span></p>
+        <p class="ftr__cta-sub">{t.ctaSub}</p>
       </div>
       <div class="ftr__cta-actions">
         <a href={telHref} class="ftr__call" data-call="footer">
           <span class="ftr__call-icon"><Icon name="phone" /></span>
           <span class="ftr__call-text">
-            <small>Bel ons direct</small>
-            <strong>{hasPhone ? phoneLabel : 'Bel ons'}</strong>
+            <small>{t.call}</small>
+            <strong>{hasPhone ? phoneLabel : t.callShort}</strong>
           </span>
         </a>
-        <a href="/#contact" class="ftr__mail">
-          Stuur een aanvraag <Icon name="arrow" />
+        <a href={l('/contact')} class="ftr__mail">
+          {t.request} <Icon name="arrow" />
         </a>
       </div>
     </div>
@@ -43,17 +64,19 @@ const socials = Object.entries(site.socials).filter(([, url]) => url);
     <!-- Kolommen -->
     <div class="ftr__grid">
       <div class="ftr__brand">
-        <a href="/" class="ftr__logo" aria-label={`${site.name} — naar de homepage`}><Logo /></a>
-        <p>Vakkundig, veilig en met persoonlijk contact. Voor woning en bedrijf.</p>
+        <a href={homeHref(lang)} class="ftr__logo" aria-label={`${site.name} — ${t.home}`}><Logo /></a>
+        <p>{t.tagline}</p>
         <ul class="ftr__contact">
           <li>
-            <a href={telHref} data-call="footer-list"><span class="ftr__ic"><Icon name="phone" /></span>{hasPhone ? phoneLabel : 'Bel ons direct'}</a>
+            <a href={telHref} data-call="footer-list"><span class="ftr__ic"><Icon name="phone" /></span>{hasPhone ? phoneLabel : t.call}</a>
           </li>
           {hasEmail && (
             <li><a href={mailHref}><span class="ftr__ic"><Icon name="mail" /></span>{site.email}</a></li>
           )}
-          {hasAddress && (
+          {hasAddress ? (
             <li><span class="ftr__ic"><Icon name="pin" /></span>{site.address.street}, {site.address.postalCode} {site.address.city}</li>
+          ) : site.address.city && (
+            <li><span class="ftr__ic"><Icon name="pin" /></span>{site.address.city}</li>
           )}
           {site.hours && (
             <li><span class="ftr__ic"><Icon name="clock" /></span>{site.hours}</li>
@@ -61,22 +84,22 @@ const socials = Object.entries(site.socials).filter(([, url]) => url);
         </ul>
       </div>
 
-      <nav class="ftr__col" aria-label="Footer navigatie">
-        <h3>Navigatie</h3>
+      <nav class="ftr__col" aria-label={t.footerNav}>
+        <h3>{t.nav}</h3>
         <ul>
           {navItems.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
         </ul>
       </nav>
 
       <div class="ftr__col">
-        <h3>Diensten</h3>
+        <h3>{t.services}</h3>
         <ul>
-          {services.map((s) => <li><a href={`/diensten/${s.slug}`}>{s.title}</a></li>)}
+          {services.map((s) => <li><a href={serviceHref(s.slug, lang)}>{s.title}</a></li>)}
         </ul>
       </div>
 
       <div class="ftr__col">
-        <h3>Informatie</h3>
+        <h3>{t.info}</h3>
         <ul>
           {infoLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
         </ul>
@@ -89,15 +112,16 @@ const socials = Object.entries(site.socials).filter(([, url]) => url);
       <ul>
         {site.kvk && <li>KvK {site.kvk}</li>}
         {site.btw && <li>Btw {site.btw}</li>}
-        <li><a href="/privacyverklaring">Privacyverklaring</a></li>
-        {hasTracking && <li><a href="/privacyverklaring#cookies" data-consent-open>Cookie-instellingen</a></li>}
-        {site.termsUrl && <li><a href={site.termsUrl}>Algemene voorwaarden</a></li>}
+        <li><a href={l('/privacyverklaring')}>{t.privacy}</a></li>
+        {hasTracking && <li><a href={`${l('/privacyverklaring')}#cookies`} data-consent-open>{t.cookies}</a></li>}
+        {site.termsUrl && <li><a href={site.termsUrl}>{t.terms}</a></li>}
         {socials.map(([name, url]) => (
-          <li><a href={url} rel="noopener" target="_blank">{name.charAt(0).toUpperCase() + name.slice(1)}</a></li>
+          <li><a href={url} rel="noopener" target="_blank">{socialLabel(name)}</a></li>
         ))}
+        <li><a href={otherHref} hreflang={otherLang} lang={otherLang} data-lang-switch={otherLang} aria-label={t.otherLabel}>{t.other}</a></li>
       </ul>
-      <a href="/#top" class="ftr__top" aria-label="Terug naar boven">
-        <span>Naar boven</span>
+      <a href="#top" class="ftr__top" aria-label={t.top}>
+        <span>{t.topShort}</span>
         <span class="ftr__top-icon"><Icon name="arrow" /></span>
       </a>
     </div>

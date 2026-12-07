@@ -2,13 +2,21 @@
 
 ## Status
 
-De website bevat **geen** adres, werkgebied of openingstijden, omdat deze niet zijn bevestigd.
+**Bevestigd door de eigenaar (december 2026):** het Trustoo-profiel van "KRZ Elektrotechniek" in Amsterdam is van KRZ.
+Daarom staat nu op de site en in de structured data:
+- vestigingsplaats **Amsterdam** (footer, contact, `PostalAddress.addressLocality`, `areaServed`);
+- de Trustoo-profiellink (footer "Reviews op Trustoo", `sameAs` in de structured data).
+
+**Nog niet overgenomen**, bewust:
+- **Straat en postcode:** de straatnaam uit een zoekresultaat (De Leeuw van Vlaanderenstraat 8) kon niet rechtstreeks
+  op Trustoo worden gecontroleerd en de postcode ontbreekt. Bevestig het volledige adres én of het openbaar mag
+  (bij een woonadres liever niet tonen; Google Bedrijfsprofiel kan dan een servicegebied zonder adres gebruiken).
+- **Lidmaatschap Techniek Nederland:** alleen tonen als dit actueel is (eventueel met lidnummer).
+- **Reviewscore (9,5 / 19 reviews):** verandert in de loop van de tijd. Niet als vast getal of `AggregateRating` op
+  de eigen site; de link naar Trustoo laat de actuele score zien.
+
 Er zijn bewust **geen plaatspagina's** gemaakt: pagina's per plaats zonder echte lokale inhoud gelden voor Google
 als *doorway pages* en kunnen de hele site schaden.
-
-Bij online onderzoek is een vermelding gevonden op Trustoo van "krz elektrotechniek" in Amsterdam
-(De Leeuw van Vlaanderenstraat 8, lid van Techniek Nederland, 9,5 uit 19 beoordelingen). **Niet geverifieerd** of dit
-hetzelfde bedrijf is; daarom niet overgenomen op de site.
 
 ## Wat er nodig is (src/config/site.ts)
 

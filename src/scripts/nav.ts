@@ -73,7 +73,7 @@ export function initNav() {
     if (!menu || !toggle) return;
     open = next;
     toggle.setAttribute('aria-expanded', String(next));
-    if (menuLabel) menuLabel.textContent = next ? 'Menu sluiten' : 'Menu openen';
+    if (menuLabel) menuLabel.textContent = (next ? menuLabel.dataset.closeText : menuLabel.dataset.openText) || '';
     if (next) {
       menu.hidden = false;
       root.classList.add('menu-open');

@@ -2,30 +2,36 @@
 /** Homepage: de drie meest gezochte onderwerpen uit de kennisbank (interne links naar ondersteunende content). */
 import Icon from './Icon.astro';
 import Button from './Button.astro';
-import { artikelen } from '../config/kennisbank';
+import { artikelById } from '../i18n/content';
+import { getLang, localize, articleHref } from '../i18n';
+const lang = getLang(Astro.url);
+const en = lang === 'en';
 const pick = ['groepenkast-vervangen-wanneer', 'kortsluiting-wat-te-doen', 'verschil-1-fase-3-fase'];
-const items = pick.map((s) => artikelen.find((a) => a.slug === s)).filter((a): a is (typeof artikelen)[number] => Boolean(a));
+const items = pick.map((id) => artikelById(id, lang)).filter((a): a is NonNullable<typeof a> => Boolean(a));
+const t = en
+  ? { eyebrow: 'Guides', title: 'Make well-informed decisions.', lead: 'Clear explanations of common questions, so you know what to look out for.', more: 'Read more', all: 'View all guides' }
+  : { eyebrow: 'Kennisbank', title: 'Goed geïnformeerd beslissen.', lead: 'Heldere uitleg over veelvoorkomende vragen, zodat u weet waar u op let.', more: 'Lees meer', all: 'Naar de kennisbank' };
 ---
 <section class="kt section" id="kennisbank" aria-labelledby="kt-title">
   <div class="container">
     <div class="kt__head">
-      <p class="eyebrow" data-reveal><span class="eyebrow__ic"><Icon name="bolt" /></span>Kennisbank</p>
-      <h2 id="kt-title" class="h2" data-split>Goed geïnformeerd beslissen.</h2>
-      <p class="kt__lead" data-reveal>Heldere uitleg over veelvoorkomende vragen, zodat u weet waar u op let.</p>
+      <p class="eyebrow" data-reveal><span class="eyebrow__ic"><Icon name="bolt" /></span>{t.eyebrow}</p>
+      <h2 id="kt-title" class="h2" data-split>{t.title}</h2>
+      <p class="kt__lead" data-reveal>{t.lead}</p>
     </div>
     <ul class="kt__grid">
       {items.map((a) => (
         <li data-reveal>
-          <a href={`/kennisbank/${a.slug}`} class="kt__card">
+          <a href={articleHref(a.slug, lang)} class="kt__card">
             <h3 class="kt__name">{a.h1}</h3>
             <span class="kt__text">{a.summary}</span>
-            <span class="kt__more">Lees meer <Icon name="arrow" /></span>
+            <span class="kt__more">{t.more} <Icon name="arrow" /></span>
           </a>
         </li>
       ))}
     </ul>
     <div class="kt__all" data-reveal>
-      <Button href="/kennisbank" variant="ghost" size="sm">Naar de kennisbank</Button>
+      <Button href={localize('/kennisbank', lang)} variant="ghost" size="sm">{t.all}</Button>
     </div>
   </div>
 </section>

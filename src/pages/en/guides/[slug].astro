@@ -1,0 +1,8 @@
+---
+import ArtikelView from '../../../views/ArtikelView.astro';
+import { artikelen } from '../../../config/en/kennisbank';
+export function getStaticPaths() {
+  return artikelen.map((a) => ({ params: { slug: a.slug }, props: { artikel: a } }));
+}
+---
+<ArtikelView artikel={Astro.props.artikel} />

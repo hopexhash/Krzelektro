@@ -2,27 +2,31 @@
 /** Rendert een pagina uit config/paginas.ts met het standaard inhoudssjabloon. */
 import Base from '../layouts/Base.astro';
 import ContentPage from './ContentPage.astro';
-import { paginas } from '../config/paginas';
-import { services } from '../config/content';
-import { artikelen } from '../config/kennisbank';
+import type { paginas } from '../config/paginas';
 import { site } from '../config/site';
+import { getContent, getPaginas, getArtikelen } from '../i18n/content';
+import { getLang, serviceHref, articleHref, homeHref } from '../i18n';
 
 interface Props {
   id: keyof typeof paginas;
   image: { src: ImageMetadata; alt: string; position?: string };
 }
 const { id, image } = Astro.props;
-const p = paginas[id];
+const lang = getLang(Astro.url);
+const en = lang === 'en';
+const p = getPaginas(lang)[id];
+const { services } = getContent(lang);
+const artikelen = getArtikelen(lang);
 const base = site.url.replace(/\/$/, '');
 
 const related = p.services
   .map((slug) => services.find((s) => s.slug === slug))
   .filter((s): s is (typeof services)[number] => Boolean(s))
-  .map((r) => ({ href: `/diensten/${r.slug}`, title: r.title, text: r.short, more: `Meer over ${r.title.toLowerCase()}` }));
+  .map((r) => ({ href: serviceHref(r.slug, lang), title: r.title, text: r.short, more: `${en ? 'More about' : 'Meer over'} ${r.title.toLowerCase()}` }));
 const articles = p.articles
   .map((slug) => artikelen.find((a) => a.slug === slug))
   .filter((a): a is (typeof artikelen)[number] => Boolean(a))
-  .map((a) => ({ href: `/kennisbank/${a.slug}`, title: a.h1, text: a.summary }));
+  .map((a) => ({ href: articleHref(a.slug, lang), title: a.h1, text: a.summary }));
 const faqSchema = p.faq.length
   ? [{
       '@context': 'https://schema.org',
@@ -43,14 +47,14 @@ const faqSchema = p.faq.length
   schema={faqSchema}
 >
   <ContentPage
-    crumbs={[{ label: 'Home', href: '/' }, { label: p.eyebrow }]}
+    crumbs={[{ label: 'Home', href: homeHref(lang) }, { label: p.eyebrow }]}
     eyebrow={p.eyebrow}
     h1={p.h1}
     intro={p.intro}
     image={image}
     sections={p.sections}
     related={related}
-    relatedTitle="Onze diensten"
+    relatedTitle={en ? 'Our services' : 'Onze diensten'}
     articles={articles}
     faq={p.faq}
     callId={`pagina-${id}`}

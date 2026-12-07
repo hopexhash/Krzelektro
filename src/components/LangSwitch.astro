@@ -1,0 +1,79 @@
+---
+/**
+ * Taalwisselaar NL / EN. Verwijst naar dezelfde pagina in de andere taal als die bestaat,
+ * anders naar de homepage van die taal. Nooit automatisch doorsturen: de keuze wordt alleen
+ * onthouden (localStorage 'krz-lang') zodra de bezoeker zelf klikt.
+ */
+import { getLang, alternatesOf, homeHref, LANGS } from '../i18n';
+interface Props { class?: string; variant?: 'pill' | 'large' }
+const { class: cls, variant = 'pill' } = Astro.props;
+const lang = getLang(Astro.url);
+const alts = alternatesOf(Astro.url.pathname);
+const href = (l: 'nl' | 'en') => (alts ? alts[l] : homeHref(l));
+const names = { nl: 'Nederlands', en: 'English' } as const;
+const label = lang === 'en' ? 'Choose language' : 'Kies taal';
+---
+<div class:list={['lang', `lang--${variant}`, cls]} role="group" aria-label={label}>
+  {LANGS.map((l) => (
+    <a
+      href={href(l)}
+      hreflang={l}
+      lang={l}
+      class:list={['lang__opt', { 'is-current': l === lang }]}
+      aria-current={l === lang ? 'true' : undefined}
+      data-lang-switch={l}
+    >
+      <span class="lang__code">{l.toUpperCase()}</span><span class:list={[variant === 'large' ? 'lang__name' : 'sr-only']}>{variant === 'large' ? names[l] : `, ${names[l]}`}</span>
+    </a>
+  ))}
+</div>
+
+<style>
+  .lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.25rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.06);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  }
+  .lang__opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 2.5rem;
+    min-height: 2.25rem;
+    justify-content: center;
+    padding: 0 0.7rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #c9cad0;
+    transition: color 0.25s, background-color 0.25s;
+  }
+  .lang__opt:hover {
+    color: #fff;
+  }
+  .lang__opt.is-current {
+    background: #f5b100;
+    color: #121316;
+  }
+  .lang__opt:focus-visible {
+    outline: 2px solid #f5b100;
+    outline-offset: 2px;
+  }
+  .lang--large .lang__opt {
+    min-height: 3rem;
+    padding: 0 1.1rem;
+    font-size: 0.95rem;
+    letter-spacing: 0;
+  }
+  .lang--large .lang__code {
+    letter-spacing: 0.06em;
+  }
+  .lang__name {
+    font-weight: 500;
+  }
+</style>

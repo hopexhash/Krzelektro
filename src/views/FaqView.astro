@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Faq from '../components/Faq.astro';
+import Contact from '../components/Contact.astro';
+import { site } from '../config/site';
+import { getContent, getDiensten } from '../i18n/content';
+import { getLang, homeHref, localize, serviceHref } from '../i18n';
+const lang = getLang(Astro.url);
+const en = lang === 'en';
+const { faq, services } = getContent(lang);
+const diensten = getDiensten(lang);
+const path = localize('/veelgestelde-vragen', lang);
+const t = en
+  ? {
+      title: 'Electrician FAQ: common questions answered | KRZ Elektrotechniek',
+      description: 'Answers to common questions about how we work, quotes, electrical faults, fuse boxes and electrical installations. Question not listed? Give us a call.',
+      name: 'Frequently asked questions',
+      lead: 'Here you will find answers to the questions we are asked most often. Is your question not listed? Feel free to call us; we are happy to answer personally.',
+      general: 'General questions',
+      perService: 'Questions per service',
+    }
+  : {
+      title: 'Veelgestelde vragen over elektra | KRZ Elektrotechniek',
+      description: 'Antwoorden op veelgestelde vragen over onze werkwijze, offertes, storingen, groepenkasten en elektrische installaties. Staat uw vraag er niet tussen? Bel ons.',
+      name: 'Veelgestelde vragen',
+      lead: 'Hier vindt u antwoord op de vragen die we het vaakst krijgen. Staat uw vraag er niet tussen? Bel ons gerust, we geven graag persoonlijk antwoord.',
+      general: 'Algemene vragen',
+      perService: 'Vragen per dienst',
+    };
+
+const base = site.url.replace(/\/$/, '');
+const groups = diensten
+  .map((d) => ({ d, s: services.find((s) => s.slug === d.slug) }))
+  .filter((g) => g.s && g.d.faq.length);
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  '@id': `${base}${path}#faq`,
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Base
+  title={t.title}
+  description={t.description}
+  path={path}
+  breadcrumbs={[{ name: t.name, path }]}
+  schema={[faqSchema]}
+>
+  <PageHero
+    crumbs={[{ label: 'Home', href: homeHref(lang) }, { label: t.name }]}
+    eyebrow={t.name}
+    h1={t.name}
+    lead={t.lead}
+    callId="faq-pagina"
+  />
+  <Faq items={faq} title={t.general} />
+  <section class="fq section" aria-labelledby="fq-title">
+    <div class="container">
+      <h2 id="fq-title" class="h2" data-reveal>{t.perService}</h2>
+      <div class="fq__grid">
+        {groups.map(({ d, s }) => (
+          <section class="fq__group" data-reveal>
+            <h3><a href={serviceHref(d.slug, lang)}>{s!.title}</a></h3>
+            <ul>
+              {d.faq.map((f) => <li><a href={`${serviceHref(d.slug, lang)}#vragen`}>{f.q}</a></li>)}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+  <Contact />
+</Base>
+
+<style>
+  .fq {
+    background: var(--bg-2);
+  }
+  .fq__grid {
+    display: grid;
+    gap: 1rem;
+    margin-top: clamp(1.75rem, 1.5rem + 1vw, 2.5rem);
+  }
+  @media (min-width: 800px) {
+    .fq__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .fq__group {
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .fq__group h3 {
+    font-size: 1.1rem;
+  }
+  .fq__group h3 a {
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 4px;
+  }
+  .fq__group ul {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 0.9rem;
+    padding: 0;
+    list-style: none;
+  }
+  .fq__group li a {
+    color: var(--muted);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+  }
+  .fq__group li a:hover {
+    color: var(--ink);
+  }
+</style>

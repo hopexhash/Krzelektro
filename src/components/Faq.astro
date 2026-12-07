@@ -1,6 +1,10 @@
 ---
 import Icon from './Icon.astro';
-import { faq as defaultFaq } from '../config/faq';
+import { getContent } from '../i18n/content';
+import { getLang } from '../i18n';
+const lang = getLang(Astro.url);
+const en = lang === 'en';
+const defaultFaq = getContent(lang).faq;
 interface Props {
   items?: { q: string; a: string }[];
   title?: string;
@@ -8,14 +12,14 @@ interface Props {
 }
 const {
   items = defaultFaq,
-  title = 'Goed om vooraf te weten.',
-  lead = 'Staat uw vraag er niet tussen? Bel ons gerust, we geven graag persoonlijk antwoord.',
+  title = en ? 'Good to know in advance.' : 'Goed om vooraf te weten.',
+  lead = en ? 'Is your question not listed? Feel free to call us; we are happy to answer personally.' : 'Staat uw vraag er niet tussen? Bel ons gerust, we geven graag persoonlijk antwoord.',
 } = Astro.props;
 ---
 <section class="faq section" id="vragen" aria-labelledby="faq-title">
   <div class="container faq__grid">
     <div class="faq__head">
-      <p class="eyebrow" data-reveal><span class="eyebrow__ic"><Icon name="bolt" /></span>Veelgestelde vragen</p>
+      <p class="eyebrow" data-reveal><span class="eyebrow__ic"><Icon name="bolt" /></span>{en ? 'Frequently asked questions' : 'Veelgestelde vragen'}</p>
       <h2 id="faq-title" class="h2" data-split>{title}</h2>
       <p class="faq__lead" data-reveal>{lead}</p>
     </div>

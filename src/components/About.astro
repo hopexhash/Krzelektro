@@ -1,7 +1,11 @@
 ---
 import { Picture } from 'astro:assets';
 import Icon from './Icon.astro';
-import { trustItems } from '../config/content';
+import { getContent } from '../i18n/content';
+import { getLang, localize } from '../i18n';
+const lang = getLang(Astro.url);
+const en = lang === 'en';
+const { trustItems } = getContent(lang);
 import busImg from '../assets/images/krz-elektrotechniek-bedrijfsbus.jpg';
 
 /*
@@ -9,23 +13,28 @@ import busImg from '../assets/images/krz-elektrotechniek-bedrijfsbus.jpg';
  * Bewust zonder bedrijfsgeschiedenis, jaartallen, certificaten of garanties.
  * Vul het echte verhaal van KRZ in zodra die gegevens bekend zijn.
  */
-const values = [
-  { title: 'Eerlijk advies', text: 'U hoort wat nodig is, en wat niet. Zonder onnodige extra’s.' },
-  { title: 'Heldere afspraken', text: 'Vooraf duidelijk wat er gebeurt, wanneer en hoe.' },
-  { title: 'Nette oplevering', text: 'Strak afgewerkt, uitgelegd en een opgeruimde werkplek.' },
-];
+const values = en
+  ? [
+      { title: 'Honest advice', text: 'You hear what is needed, and what is not. No unnecessary extras.' },
+      { title: 'Clear agreements', text: 'You know in advance what will happen, when and how.' },
+      { title: 'Tidy handover', text: 'A clean finish, a clear explanation and a tidy workplace.' },
+    ]
+  : [
+      { title: 'Eerlijk advies', text: 'U hoort wat nodig is, en wat niet. Zonder onnodige extra’s.' },
+      { title: 'Heldere afspraken', text: 'Vooraf duidelijk wat er gebeurt, wanneer en hoe.' },
+      { title: 'Nette oplevering', text: 'Strak afgewerkt, uitgelegd en een opgeruimde werkplek.' },
+    ];
+const t = en
+  ? { eyebrow: 'About KRZ', title: 'Craftsmanship you can rely on.', text: 'At KRZ Elektrotechniek, everything revolves around good, safe and honest work. We listen first, then advise, and only start once everything is clear. You get an electrician who thinks along with you, communicates clearly and finishes the job neatly.', alt: 'White KRZ Elektrotechniek company van with logo, parked in front of a house', more: 'More about KRZ Elektrotechniek' }
+  : { eyebrow: 'Over KRZ', title: 'Vakmanschap waarop u kunt vertrouwen.', text: 'Bij KRZ Elektrotechniek draait alles om goed, veilig en eerlijk werk. Wij luisteren eerst, adviseren daarna en voeren pas uit als alles helder is. U krijgt een vakman die meedenkt, duidelijk communiceert en het werk netjes afrondt.', alt: 'Witte bedrijfsbus van KRZ Elektrotechniek met logo, geparkeerd voor een woning', more: 'Meer over KRZ Elektrotechniek' };
 const icons = { craft: 'craft', shield: 'shield', chat: 'chat', check: 'check' } as const;
 ---
 <section class="about section" id="over-ons" aria-labelledby="about-title">
   <div class="container about__grid">
     <div class="about__copy">
-      <p class="eyebrow eyebrow--light" data-reveal><span class="eyebrow__ic"><Icon name="bolt" /></span>Over KRZ</p>
-      <h2 id="about-title" class="h2 about__title" data-split>Vakmanschap waarop u kunt vertrouwen.</h2>
-      <p class="about__text" data-reveal>
-        Bij KRZ Elektrotechniek draait alles om goed, veilig en eerlijk werk. Wij luisteren eerst, adviseren daarna
-        en voeren pas uit als alles helder is. U krijgt een vakman die meedenkt, duidelijk communiceert en het werk
-        netjes afrondt.
-      </p>
+      <p class="eyebrow eyebrow--light" data-reveal><span class="eyebrow__ic"><Icon name="bolt" /></span>{t.eyebrow}</p>
+      <h2 id="about-title" class="h2 about__title" data-split>{t.title}</h2>
+      <p class="about__text" data-reveal>{t.text}</p>
       <ul class="about__values">
         {values.map((v) => (
           <li data-reveal>
@@ -40,7 +49,7 @@ const icons = { craft: 'craft', shield: 'shield', chat: 'chat', check: 'check' }
       <figure class="about__photo" data-clip-reveal>
         <Picture
           src={busImg}
-          alt="Witte bedrijfsbus van KRZ Elektrotechniek met logo, geparkeerd voor een woning"
+          alt={t.alt}
           widths={[480, 720, 960, 1205]}
           sizes="(min-width: 1080px) 44vw, 100vw"
           formats={['avif', 'webp']} quality={60}
@@ -56,7 +65,7 @@ const icons = { craft: 'craft', shield: 'shield', chat: 'chat', check: 'check' }
           </li>
         ))}
       </ul>
-      <a href="/over-ons" class="about__link" data-reveal>Meer over KRZ Elektrotechniek <Icon name="arrow" /></a>
+      <a href={localize('/over-ons', lang)} class="about__link" data-reveal>{t.more} <Icon name="arrow" /></a>
     </div>
   </div>
 </section>

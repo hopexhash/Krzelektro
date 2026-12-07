@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Services from '../components/Services.astro';
+import Contact from '../components/Contact.astro';
+import { site } from '../config/site';
+import { getContent } from '../i18n/content';
+import { getLang, homeHref, localize, serviceHref } from '../i18n';
+const lang = getLang(Astro.url);
+const en = lang === 'en';
+const { services } = getContent(lang);
+const path = localize('/diensten', lang);
+const base = site.url.replace(/\/$/, '');
+const listSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: en ? `Services by ${site.name}` : `Diensten van ${site.name}`,
+  itemListElement: services.map((s, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    url: base + serviceHref(s.slug, lang),
+    name: s.title,
+  })),
+};
+---
+<Base
+  title={en ? 'Electrical services for homes and businesses | KRZ Elektrotechniek' : 'Onze diensten: elektra voor woning en bedrijf | KRZ Elektrotechniek'}
+  description={en
+    ? 'Electrical services by KRZ Elektrotechniek in Amsterdam: installations, fuse box replacement, lighting, fault repairs, electrical renovation and custom work.'
+    : 'Alle diensten van KRZ Elektrotechniek: elektrische installaties, groepenkast vervangen, verlichting installeren, storing & reparatie, elektra renovatie en maatwerk.'}
+  path={path}
+  pageType="CollectionPage"
+  breadcrumbs={[{ name: en ? 'Services' : 'Diensten', path }]}
+  schema={[listSchema]}
+>
+  <PageHero
+    crumbs={[{ label: 'Home', href: homeHref(lang) }, { label: en ? 'Services' : 'Diensten' }]}
+    eyebrow={en ? 'Services' : 'Diensten'}
+    h1={en ? 'Electrical services by KRZ Elektrotechniek' : 'Diensten van KRZ Elektrotechniek'}
+    lead={en
+      ? `${site.name} helps homeowners, tenants and businesses with electrical installations, fuse boxes, lighting, electrical faults and renovations. Choose a service below for more information, or get in touch directly.`
+      : `${site.name} helpt particulieren en zakelijke opdrachtgevers met elektrische installaties, groepenkasten, verlichting, storingen en renovaties. Kies hieronder een dienst voor meer informatie, of neem direct contact op.`}
+    callId="diensten"
+  />
+  <Services />
+  <Contact />
+</Base>
