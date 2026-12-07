@@ -6,8 +6,8 @@ const lang = getLang(Astro.url);
 const en = lang === 'en';
 const l = (p: string) => localize(p, lang);
 const t = en
-  ? { eyebrow: 'Who we work for', title: 'For your home and your business.', text: 'From a small adjustment to a complete installation. We work for homeowners, tenants and business clients, in homes and commercial premises.', area: 'Service area', active: 'Active in' }
-  : { eyebrow: 'Voor wie wij werken', title: 'Voor thuis en voor uw bedrijf.', text: 'Van een kleine aanpassing tot een complete installatie. Wij werken voor particulieren en zakelijke opdrachtgevers, in woningen en in bedrijfspanden.', area: 'Werkgebied', active: 'Actief in' };
+  ? { eyebrow: 'Who we work for', title: 'For your home and your business.', text: 'From a small adjustment to a complete installation. We work for homeowners, tenants and business clients, in homes and commercial premises.', area: 'Service area', active: 'Active in', onRequest: 'Also available throughout the Netherlands on request.' }
+  : { eyebrow: 'Voor wie wij werken', title: 'Voor thuis en voor uw bedrijf.', text: 'Van een kleine aanpassing tot een complete installatie. Wij werken voor particulieren en zakelijke opdrachtgevers, in woningen en in bedrijfspanden.', area: 'Werkgebied', active: 'Actief in', onRequest: 'Ook actief in heel Nederland, op aanvraag.' };
 /* Alleen wat al elders op de site staat: woningen en bedrijfspanden, particulier en zakelijk. */
 const groups = [
   { label: en ? 'Homeowners' : 'Particulieren', href: l('/elektricien-voor-particulieren') },
@@ -38,12 +38,28 @@ const area = site.areaServed;
           <h2 class="aud__title">{t.active} {area.join(', ')}.</h2>
           <span class="aud__ic" aria-hidden="true"><Icon name="pin" /></span>
         </div>
+        {site.areaOnRequest && <p class="aud__more"><Icon name="check" />{t.onRequest}</p>}
       </div>
     )}
   </div>
 </section>
 
 <style>
+  .aud__more {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+    color: var(--muted);
+    font-size: var(--fs-lead);
+    line-height: 1.5;
+  }
+  .aud__more :global(svg) {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--gold-text);
+  }
   .aud {
     padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem);
     background: var(--bg);

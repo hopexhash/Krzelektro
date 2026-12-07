@@ -4,7 +4,8 @@
 
 **Bevestigd door de eigenaar (december 2026):** het Trustoo-profiel van "KRZ Elektrotechniek" in Amsterdam is van KRZ.
 Daarom staat nu op de site en in de structured data:
-- vestigingsplaats **Amsterdam** (footer, contact, `PostalAddress.addressLocality`, `areaServed`);
+- vestigingsplaats **Amsterdam** (footer, contact, `PostalAddress.addressLocality`);
+- werkgebied **Noord-Holland** (`areaServed`), en op aanvraag heel Nederland (bevestigd door de eigenaar, december 2026);
 - de Trustoo-profiellink (footer "Reviews op Trustoo", `sameAs` in de structured data).
 
 **Nog niet overgenomen**, bewust:

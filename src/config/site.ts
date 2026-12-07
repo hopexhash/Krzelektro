@@ -58,8 +58,10 @@ export const site = {
     city: 'Amsterdam',
     country: 'NL',
   },
-  /** Werkgebied, bv. ['Rotterdam', 'Den Haag']. Alleen plaatsen waar KRZ echt werkt. */
-  areaServed: ['Amsterdam'] as string[],
+  /** Werkgebied (bevestigd door de eigenaar): provincie(s) waar KRZ standaard werkt. */
+  areaServed: ['Noord-Holland'] as string[],
+  /** Buiten het vaste werkgebied: op aanvraag in heel Nederland (bevestigd door de eigenaar). */
+  areaOnRequest: true,
 
   /** Openingstijden als tekst, bv. 'Ma – vr 07:30 – 17:00'. Leeg = verborgen. */
   hours: '',

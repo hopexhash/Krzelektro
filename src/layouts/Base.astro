@@ -106,7 +106,7 @@ if (hasAddress || site.address.city) {
   if (site.address.postalCode) addr.postalCode = site.address.postalCode;
   business.address = addr;
 }
-if (site.areaServed.length) business.areaServed = site.areaServed.map((c) => ({ '@type': 'City', name: c }));
+if (site.areaServed.length) business.areaServed = site.areaServed.map((c) => ({ '@type': 'AdministrativeArea', name: c }));
 const sameAs = Object.values(site.socials).filter(Boolean);
 if (sameAs.length) business.sameAs = sameAs;
 

@@ -41,7 +41,7 @@ const serviceSchema: Record<string, unknown> = {
     { '@type': 'BusinessAudience', audienceType: en ? 'Business clients' : 'Zakelijke opdrachtgevers' },
   ],
 };
-if (site.areaServed.length) serviceSchema.areaServed = site.areaServed.map((c) => ({ '@type': 'City', name: c }));
+if (site.areaServed.length) serviceSchema.areaServed = site.areaServed.map((c) => ({ '@type': 'AdministrativeArea', name: c }));
 const faqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
