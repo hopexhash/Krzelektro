@@ -7,7 +7,7 @@
  *   RESEND_API_KEY      API-sleutel van Resend (verplicht)
  *   CONTACT_TO_EMAIL    Ontvanger(s) van aanvragen, komma-gescheiden (verplicht)
  *   CONTACT_FROM_EMAIL  Afzender op een bij Resend geverifieerd domein (verplicht),
- *                       bv. "KRZ Website <formulier@krzelektrotechniek.nl>"
+ *                       bv. "KRZ Elektrotechniek <hallo@krzelektrotechniek.nl>"
  *
  * Ontbreekt er iets, dan antwoordt deze functie 503 `not_configured` en toont de website
  * eerlijk dat het formulier nog niet gekoppeld is (met belknop). Er wordt nooit

@@ -32,8 +32,8 @@ export const site = {
   phone: '+31641103941',
   phoneDisplay: '06 41 10 39 41',
 
-  /** E-mailadres. Leeg = wordt nergens getoond. TODO */
-  email: '',
+  /** E-mailadres op de site. Post voor dit adres wordt doorgestuurd (doorsturen instellen bij GoDaddy, zie README). */
+  email: 'hallo@krzelektrotechniek.nl',
 
   /**
    * Formulierkoppeling. Endpoint dat een POST met JSON accepteert

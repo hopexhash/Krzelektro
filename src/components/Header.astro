@@ -272,9 +272,9 @@ const t = en
     width: 18px;
     transform: rotate(-45deg);
   }
+  /* Menu open: de balk blijft effen donker (niet doorzichtig) */
   :global(.menu-open) .hdr {
-    background: transparent;
-    box-shadow: none;
+    box-shadow: 0 1px 0 var(--line);
   }
 
   @media (min-width: 1080px) {

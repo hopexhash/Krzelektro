@@ -53,8 +53,8 @@ e-mail via **[Resend](https://resend.com)**. Het antwoordadres (reply-to) is het
 | Variabele | Voorbeeld | Toelichting |
 |---|---|---|
 | `RESEND_API_KEY` | `re_xxxxxxxx` | API-sleutel uit het Resend-dashboard. **Nooit** in de code of met `PUBLIC_`-prefix. |
-| `CONTACT_TO_EMAIL` | `info@krzelektrotechniek.nl` | Waar aanvragen naartoe gaan (meerdere: komma-gescheiden). |
-| `CONTACT_FROM_EMAIL` | `KRZ Website <formulier@krzelektrotechniek.nl>` | Afzender. Het domein moet in Resend geverifieerd zijn (DNS-records bij GoDaddy toevoegen). |
+| `CONTACT_TO_EMAIL` | (privé inbox, alleen in Vercel) | Waar aanvragen naartoe gaan (meerdere: komma-gescheiden). Staat bewust niet in de code. |
+| `CONTACT_FROM_EMAIL` | `KRZ Elektrotechniek <hallo@krzelektrotechniek.nl>` | Afzender. Het domein moet in Resend geverifieerd zijn (DNS-records bij GoDaddy toevoegen). |
 
 Na het instellen: **Redeploy** in Vercel. Daarna werkt het formulier direct.
 
