@@ -37,4 +37,15 @@ const en = getLang(Astro.url) === 'en';
     object-fit: cover;
     object-position: 50% 30%;
   }
+  /* Desktop: hogere band en uitsnede vanaf boven, zodat het hoofd niet wordt afgesneden
+     en de meting aan de groepenkast in beeld blijft */
+  @media (min-width: 900px) {
+    .band__img {
+      height: min(46vw, 78vh);
+      min-height: 30rem;
+    }
+    .band__img :global(img) {
+      object-position: 50% 6%;
+    }
+  }
 </style>
