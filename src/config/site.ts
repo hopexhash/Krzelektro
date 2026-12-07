@@ -58,6 +58,17 @@ export const site = {
 
   /** Openingstijden als tekst, bv. 'Ma – vr 07:30 – 17:00'. Leeg = verborgen. */
   hours: '',
+  /**
+   * Openingstijden voor Google (structured data). Alleen invullen als ze kloppen, bv.:
+   * [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday','Tuesday','Wednesday','Thursday','Friday'], opens: '07:30', closes: '17:00' }]
+   */
+  hoursSpec: [] as Record<string, unknown>[],
+  /** Coördinaten van het bedrijfsadres (alleen bij een echt, openbaar adres). */
+  geo: null as null | { lat: number; lng: number },
+  /** Link naar het Google Bedrijfsprofiel / Google Maps. Leeg = verborgen. */
+  mapsUrl: '',
+  /** WhatsApp-nummer in internationaal formaat zonder +, bv. '31612345678'. Leeg = geen WhatsApp-knop. */
+  whatsapp: '',
 
   /** Social profielen (volledige URL's). Leeg = verborgen. */
   socials: {
@@ -83,10 +94,15 @@ export const telHref = hasPhone ? `tel:${site.phone.replace(/[^\d+]/g, '')}` : '
 export const phoneLabel = hasPhone ? site.phoneDisplay || site.phone : PHONE_PLACEHOLDER;
 export const mailHref = hasEmail ? `mailto:${site.email}` : '';
 
+/**
+ * Hoofdmenu: echte, indexeerbare pagina's. `id` = sectie op de homepage die bij dit
+ * menu-item hoort (voor de actieve markering tijdens het scrollen).
+ */
 export const navItems = [
-  { label: 'Home', href: '/#top', id: 'top' },
-  { label: 'Diensten', href: '/#diensten', id: 'diensten' },
-  { label: 'Over ons', href: '/#over-ons', id: 'over-ons' },
-  { label: 'Onze werkwijze', href: '/#werkwijze', id: 'werkwijze' },
-  { label: 'Contact', href: '/#contact', id: 'contact' },
+  { label: 'Home', href: '/', id: 'top' },
+  { label: 'Diensten', href: '/diensten', id: 'diensten' },
+  { label: 'Over ons', href: '/over-ons', id: 'over-ons' },
+  { label: 'Werkwijze', href: '/werkwijze', id: 'werkwijze' },
+  { label: 'Kennisbank', href: '/kennisbank', id: 'kennisbank' },
+  { label: 'Contact', href: '/contact', id: 'contact' },
 ] as const;

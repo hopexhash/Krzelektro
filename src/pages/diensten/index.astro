@@ -1,12 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import Button from '../../components/Button.astro';
-import Icon from '../../components/Icon.astro';
+import PageHero from '../../components/PageHero.astro';
 import Services from '../../components/Services.astro';
 import Contact from '../../components/Contact.astro';
 import { services } from '../../config/content';
-import { site, telHref, phoneLabel, hasPhone } from '../../config/site';
+import { site } from '../../config/site';
 
 const base = site.url.replace(/\/$/, '');
 const listSchema = {
@@ -20,75 +18,22 @@ const listSchema = {
     name: s.title,
   })),
 };
-const breadcrumbSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: `${base}/` },
-    { '@type': 'ListItem', position: 2, name: 'Diensten', item: `${base}/diensten` },
-  ],
-};
 ---
 <Base
-  title="Diensten: elektricien voor woning en bedrijf | KRZ Elektrotechniek"
-  description="Alle diensten van KRZ Elektrotechniek: elektrische installaties, groepenkasten, verlichting, storing & onderhoud, renovatie en elektrotechnische werkzaamheden."
+  title="Onze diensten: elektra voor woning en bedrijf | KRZ Elektrotechniek"
+  description="Alle diensten van KRZ Elektrotechniek: elektrische installaties, groepenkast vervangen, verlichting installeren, storing & reparatie, elektra renovatie en maatwerk."
   path="/diensten"
-  schema={[listSchema, breadcrumbSchema]}
+  pageType="CollectionPage"
+  breadcrumbs={[{ name: 'Diensten', path: '/diensten' }]}
+  schema={[listSchema]}
 >
-  <section class="dh" aria-labelledby="dh-title">
-    <div class="container">
-      <Breadcrumbs light items={[{ label: 'Home', href: '/' }, { label: 'Diensten' }]} />
-      <p class="eyebrow eyebrow--light dh__eyebrow"><span class="eyebrow__ic"><Icon name="bolt" /></span>Diensten</p>
-      <h1 id="dh-title" class="dh__title">Elektricien voor woning en bedrijf</h1>
-      <p class="dh__lead">
-        {site.name} helpt particulieren en zakelijke opdrachtgevers met elektrische installaties, groepenkasten,
-        verlichting, storingen en renovaties. Kies hieronder een dienst voor meer informatie, of neem direct contact op.
-      </p>
-      <div class="dh__actions">
-        <Button href="#contact" variant="yellow" icon="arrow">Offerte aanvragen</Button>
-        <Button href={telHref} variant="light" icon="phone" data-call="diensten">{hasPhone ? `Bel ${phoneLabel}` : 'Bel ons direct'}</Button>
-      </div>
-    </div>
-  </section>
+  <PageHero
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Diensten' }]}
+    eyebrow="Diensten"
+    h1="Diensten van KRZ Elektrotechniek"
+    lead={`${site.name} helpt particulieren en zakelijke opdrachtgevers met elektrische installaties, groepenkasten, verlichting, storingen en renovaties. Kies hieronder een dienst voor meer informatie, of neem direct contact op.`}
+    callId="diensten"
+  />
   <Services />
   <Contact />
 </Base>
-
-<style>
-  .dh {
-    padding-top: calc(var(--header-h) + clamp(2rem, 1.5rem + 2.5vw, 4rem));
-    padding-bottom: clamp(3rem, 2rem + 3vw, 5rem);
-    background: var(--night);
-    color: #fff;
-  }
-  .dh__eyebrow {
-    margin-top: 1.75rem;
-  }
-  .dh__title {
-    margin-top: 1.1rem;
-    max-width: 18ch;
-    font-size: clamp(2.1rem, 1.4rem + 3vw, 3.9rem);
-    line-height: 1.04;
-    letter-spacing: -0.03em;
-    text-wrap: balance;
-  }
-  .dh__lead {
-    margin-top: 1.25rem;
-    max-width: 40rem;
-    color: rgb(255 255 255 / 0.84);
-    font-size: var(--fs-lead);
-    line-height: 1.6;
-  }
-  .dh__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 2rem;
-  }
-  @media (max-width: 559px) {
-    .dh__actions > :global(.btn) {
-      width: 100%;
-      justify-content: space-between;
-    }
-  }
-</style>

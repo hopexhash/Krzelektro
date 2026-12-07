@@ -168,9 +168,20 @@ export function initNav() {
   list.addEventListener('mouseleave', () => moveTo(active));
   window.addEventListener('resize', () => moveTo(active));
 
+  // Subpagina's: het menu-item waarvan het pad overeenkomt blijft gemarkeerd
+  if (location.pathname !== '/') {
+    const match = links
+      .filter((l) => l.pathname !== '/' && (location.pathname === l.pathname || location.pathname.startsWith(l.pathname + '/')))
+      .sort((a, b) => b.pathname.length - a.pathname.length)[0];
+    if (match) {
+      setActive(match.dataset.navLink!);
+      match.setAttribute('aria-current', 'page');
+    }
+    return;
+  }
   const ids = links.map((l) => l.dataset.navLink!);
   const sections = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
-  if (!sections.length) return; // subpagina's
+  if (!sections.length) return;
   const spy = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => entry.isIntersecting && setActive(entry.target.id));

@@ -1,0 +1,130 @@
+---
+/**
+ * Cookiemelding — wordt alleen opgenomen als er een meet-/advertentietag is ingesteld.
+ * 'Accepteren' en 'Weigeren' zijn even prominent (eis van de Autoriteit Persoonsgegevens).
+ * Tags (GTM / GA4 / Google Ads) laden pas na 'Accepteren'. Keuze wordt onthouden;
+ * opnieuw kiezen via 'Cookie-instellingen' in de footer.
+ */
+---
+<div class="cb" data-consent hidden role="dialog" aria-modal="false" aria-labelledby="cb-title" aria-describedby="cb-text">
+  <p id="cb-title" class="cb__title">Cookies</p>
+  <p id="cb-text" class="cb__text">
+    Mogen wij met cookies meten hoe onze website wordt gebruikt? Zo kunnen we de site verbeteren. Meer informatie in onze
+    <a href="/privacyverklaring" class="link">privacyverklaring</a>.
+  </p>
+  <div class="cb__actions">
+    <button type="button" class="cb__btn" data-consent-choice="denied">Weigeren</button>
+    <button type="button" class="cb__btn" data-consent-choice="granted">Accepteren</button>
+  </div>
+</div>
+
+<script>
+  type W = Window & { dataLayer: unknown[]; gtag: (...a: unknown[]) => void; __krzTracking?: { gtmId: string; ga4Id: string; adsId: string } };
+  const w = window as unknown as W;
+  const KEY = 'krz-consent';
+  const box = document.querySelector<HTMLElement>('[data-consent]');
+  let loaded = false;
+
+  const inject = (src: string) => {
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = src;
+    document.head.appendChild(s);
+  };
+  const load = () => {
+    const c = w.__krzTracking;
+    if (loaded || !c) return;
+    loaded = true;
+    if (c.gtmId) {
+      w.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+      inject(`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(c.gtmId)}`);
+      return;
+    }
+    const first = c.ga4Id || c.adsId;
+    inject(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(first)}`);
+    w.gtag('js', new Date());
+    if (c.ga4Id) w.gtag('config', c.ga4Id);
+    if (c.adsId) w.gtag('config', c.adsId);
+  };
+  const apply = (choice: string) => {
+    const v = choice === 'granted' ? 'granted' : 'denied';
+    w.gtag('consent', 'update', { ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v });
+    if (v === 'granted') load();
+  };
+
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(KEY);
+  } catch {}
+  if (saved) apply(saved);
+  else if (box) box.hidden = false;
+
+  document.querySelectorAll<HTMLButtonElement>('[data-consent-choice]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const choice = b.dataset.consentChoice!;
+      try {
+        localStorage.setItem(KEY, choice);
+      } catch {}
+      apply(choice);
+      if (box) box.hidden = true;
+      // Ingetrokken toestemming: herladen, zodat al geladen tags verdwijnen
+      if (choice === 'denied' && loaded) location.reload();
+    }),
+  );
+  document.querySelectorAll('[data-consent-open]').forEach((el) =>
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (box) {
+        box.hidden = false;
+        box.querySelector<HTMLElement>('button')?.focus();
+      }
+    }),
+  );
+</script>
+
+<style>
+  .cb {
+    position: fixed;
+    z-index: 1200;
+    left: 1rem;
+    right: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    max-width: 24rem;
+    padding: 1.25rem 1.35rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 0 0 1px var(--line), 0 20px 50px -20px rgb(0 0 0 / 0.45);
+  }
+  .cb[hidden] {
+    display: none;
+  }
+  .cb__title {
+    font-weight: 700;
+  }
+  .cb__text {
+    margin-top: 0.4rem;
+    color: var(--muted);
+    font-size: var(--fs-small);
+    line-height: 1.6;
+  }
+  .cb__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+  .cb__btn {
+    min-height: 2.75rem;
+    border-radius: 10px;
+    background: var(--dark);
+    color: #fff;
+    font: inherit;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cb__btn:hover {
+    background: var(--ink);
+  }
+</style>

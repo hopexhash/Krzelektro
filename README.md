@@ -88,17 +88,34 @@ De beelden in `src/assets/images/` komen van [Unsplash](https://unsplash.com/lic
 
 ```
 src/
-  config/site.ts        ← bedrijfsgegevens (één bron)
-  config/content.ts     ← diensten, USP's, werkwijze
-  components/           ← Header, Hero, Marquee, Trust, Services, About, Process, Contact, Footer, MobileCallBar, Logo, Icon, Button
-  layouts/Base.astro    ← <head>, SEO, JSON-LD, fonts
-  scripts/              ← nav (menu, scroll-spy, belbalk), form, motion (GSAP/Lenis, lazy geladen)
-  styles/global.css     ← design tokens en basisstijlen
+  config/site.ts        ← bedrijfsgegevens (één bron) + menu
+  config/content.ts     ← diensten (kaarten), USP's, werkwijze
   config/diensten.ts    ← teksten, FAQ's en SEO-titels van de dienstpagina's
-  pages/                ← index, diensten/ (overzicht + 6 dienstpagina's), privacyverklaring, 404, sitemap.xml, robots.txt
+  config/paginas.ts     ← Elektricien, Voor particulieren, Voor bedrijven, Over ons, Werkwijze
+  config/kennisbank.ts  ← kennisbankartikelen (tekst, FAQ, publicatiedatum)
+  config/tracking.ts    ← leest de PUBLIC_*-variabelen voor Search Console / GTM / GA4 / Ads
+  components/           ← Header, Hero, Services, About, Contact, Footer, ContentPage (sjabloon
+                          voor dienst-, doelgroep- en artikelpagina's), PageHero, ConsentBanner, …
+  layouts/Base.astro    ← <head>, canonical, OG, JSON-LD (bedrijf, website, webpagina, kruimelpad)
+  lib/rich.ts           ← eenvoudige opmaak in config-teksten: [tekst](/pad) en **vet**
+  scripts/              ← nav, form, motion, theme, track (conversie-events)
+  pages/                ← index, elektricien, elektricien-voor-particulieren, elektricien-voor-bedrijven,
+                          over-ons, werkwijze, contact, veelgestelde-vragen, diensten/, kennisbank/,
+                          privacyverklaring, 404, sitemap.xml, robots.txt
 api/contact.js          ← serverfunctie voor het contactformulier (Resend)
+docs/seo/               ← keywordstrategie, Search Console/tracking-handleiding, lokale SEO
+tests/qa.cjs            ← Playwright-QA: `node tests/qa.cjs http://localhost:4321 ./qa-out`
 public/                 ← favicon, iconen, manifest, OG-afbeelding
 ```
+
+### Een pagina of artikel toevoegen
+
+- **Kennisbankartikel:** voeg een object toe aan `artikelen` in `src/config/kennisbank.ts` (slug, titels, secties, FAQ,
+  datums). De pagina, sitemap, het overzicht en de schema's worden automatisch gemaakt. Koppel het artikel aan een
+  dienst via `articles` in `src/config/diensten.ts`, zodat er interne links naartoe lopen.
+- **Nieuwe pagina:** voeg ook de URL toe aan `src/pages/sitemap.xml.ts`. De QA-test controleert of elke pagina in de
+  sitemap minstens één interne link krijgt.
+- **URL wijzigen:** zet altijd een permanente redirect van de oude naar de nieuwe URL in `vercel.json`.
 
 ## Deployen
 
@@ -125,14 +142,29 @@ Klik op de bliksemschicht in de hero-kop: die werkt als lichtschakelaar en schui
 - Hero-afbeelding: `fetchpriority="high"`; overige beelden lazy.
 - Paginaovergangen via native cross-document View Transitions (progressive enhancement).
 
-## SEO & Google Bedrijfsprofiel
+## SEO
 
-- Elke dienst heeft een eigen pagina (`/diensten/<slug>`) met unieke title, meta description, één H1, FAQ, kruimelpad
-  en JSON-LD (`Service`, `BreadcrumbList`, `FAQPage`). Teksten staan in `src/config/diensten.ts`.
-- Sitewide JSON-LD: `Electrician` (LocalBusiness) en `WebSite` in `Base.astro` — alleen met gegevens die in `site.ts` staan.
-- **Google Bedrijfsprofiel voorbereiden**: vul in `src/config/site.ts` het echte adres (of laat leeg als u geen
-  bezoekadres toont), `areaServed` (alleen plaatsen waar KRZ echt werkt), `hours`, `email`, `kvk` en de URL van het
-  bedrijfsprofiel/socials in `socials` in. De structured data en footer worden dan automatisch aangevuld.
-  Gebruik in het bedrijfsprofiel exact dezelfde naam en hetzelfde telefoonnummer als op de website (NAP-consistentie)
-  en verwijs naar `https://krzelektrotechniek.nl`.
-- Dien `https://krzelektrotechniek.nl/sitemap.xml` in bij Google Search Console.
+Zie `docs/seo/` voor de keywordstrategie, de handleiding voor Search Console/GA4/GTM/Ads en het plan voor lokale SEO.
+
+- Elke pagina: unieke title en meta description, één H1, canonical (zonder slash, zonder `.html`), Open Graph met eigen
+  afbeelding, kruimelpad en JSON-LD die via `@id` aan elkaar gekoppeld is: `Electrician` (#bedrijf), `WebSite`,
+  `WebPage`, `BreadcrumbList`, plus `Service` op dienstpagina's, `Article` op artikelen en `FAQPage` waar vragen staan.
+- Structured data bevat alleen gegevens uit `site.ts`. Adres, werkgebied, openingstijden, KvK, coördinaten en
+  Google-profiel verschijnen automatisch zodra ze daar zijn ingevuld.
+- `sitemap.xml` met `lastmod`; `robots.txt` sluit alleen `/api/` uit.
+- Redirects (`vercel.json`): `krz-elektrotechniek.vercel.app` → `krzelektrotechniek.nl`, oude dienst-URL's → nieuwe.
+
+## Tracking (optioneel)
+
+Zonder variabelen wordt er **niets** geladen en verschijnt er geen cookiemelding. Zet in Vercel (Production) en redeploy:
+
+| Variabele | Voorbeeld | Doel |
+|---|---|---|
+| `PUBLIC_GSC_VERIFICATION` | inhoud van de HTML-tag | Search Console-verificatie (of gebruik DNS-verificatie) |
+| `PUBLIC_GTM_ID` | `GTM-XXXXXXX` | Google Tag Manager (heeft voorrang op GA4/Ads hieronder) |
+| `PUBLIC_GA4_ID` | `G-XXXXXXXXXX` | Google Analytics 4 zonder GTM |
+| `PUBLIC_GADS_ID` | `AW-XXXXXXXXX` | Google Ads |
+| `PUBLIC_GADS_LEAD_LABEL` / `PUBLIC_GADS_CALL_LABEL` | conversielabel | Ads-conversies voor aanvraag / belklik |
+
+Consent Mode v2 staat standaard op *denied*; tags laden pas na *Accepteren*. Events: `phone_click`, `email_click`,
+`whatsapp_click`, `generate_lead` (alleen na echte aflevering) en `quote_request`. Details: `docs/seo/search-console-en-tracking.md`.

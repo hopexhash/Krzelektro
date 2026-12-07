@@ -3,6 +3,7 @@ import { Picture } from 'astro:assets';
 import Icon from './Icon.astro';
 import Button from './Button.astro';
 import { services } from '../config/content';
+const onOverview = Astro.url.pathname.replace(/\/$/, '') === '/diensten';
 ---
 <section class="svcs section" id="diensten" aria-labelledby="svcs-title">
   <div class="container">
@@ -14,7 +15,9 @@ import { services } from '../config/content';
         klus er niet tussen? Neem gerust contact op.
       </p>
       <div data-reveal>
-        <Button href="/#contact" variant="ghost" size="sm">Vraag advies aan</Button>
+        {onOverview
+          ? <Button href="#contact" variant="ghost" size="sm">Vraag advies aan</Button>
+          : <Button href="/diensten" variant="ghost" size="sm">Bekijk alle diensten</Button>}
       </div>
     </div>
 

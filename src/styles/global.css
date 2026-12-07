@@ -4,6 +4,16 @@
    (html[data-theme='dark']). Yellow/orange are energy accents, never small text on white.
    ────────────────────────────────────────────────────────────────────────── */
 
+/* Systeemfont met de maten van Poppins: tekst verspringt niet als Poppins binnenkomt (CLS) */
+@font-face {
+  font-family: 'Poppins Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Helvetica'), local('Roboto');
+  size-adjust: 112.16%;
+  ascent-override: 93.62%;
+  descent-override: 31.21%;
+  line-gap-override: 8.92%;
+}
+
 :root {
   color-scheme: light;
 
@@ -32,7 +42,7 @@
   --grid-line: rgb(21 21 21 / 0.055);
 
   /* Type */
-  --font: 'Poppins', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: 'Poppins', 'Poppins Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* alles in Poppins: ook labels en nummers */
   --mono: var(--font);
 

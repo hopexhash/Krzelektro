@@ -3,6 +3,14 @@ import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import { navItems, site, telHref, phoneLabel, hasPhone, hasEmail, mailHref, hasAddress } from '../config/site';
 import { services } from '../config/content';
+import { hasTracking } from '../config/tracking';
+const infoLinks = [
+  { href: '/elektricien', label: 'Elektricien' },
+  { href: '/elektricien-voor-particulieren', label: 'Voor particulieren' },
+  { href: '/elektricien-voor-bedrijven', label: 'Voor bedrijven' },
+  { href: '/kennisbank', label: 'Kennisbank' },
+  { href: '/veelgestelde-vragen', label: 'Veelgestelde vragen' },
+];
 const year = new Date().getFullYear();
 const socials = Object.entries(site.socials).filter(([, url]) => url);
 ---
@@ -35,7 +43,7 @@ const socials = Object.entries(site.socials).filter(([, url]) => url);
     <!-- Kolommen -->
     <div class="ftr__grid">
       <div class="ftr__brand">
-        <a href="/#top" class="ftr__logo" aria-label={`${site.name} — naar de homepage`}><Logo /></a>
+        <a href="/" class="ftr__logo" aria-label={`${site.name} — naar de homepage`}><Logo /></a>
         <p>Vakkundig, veilig en met persoonlijk contact. Voor woning en bedrijf.</p>
         <ul class="ftr__contact">
           <li>
@@ -66,6 +74,13 @@ const socials = Object.entries(site.socials).filter(([, url]) => url);
           {services.map((s) => <li><a href={`/diensten/${s.slug}`}>{s.title}</a></li>)}
         </ul>
       </div>
+
+      <div class="ftr__col">
+        <h3>Informatie</h3>
+        <ul>
+          {infoLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </div>
     </div>
 
     <!-- Onderbalk -->
@@ -75,6 +90,7 @@ const socials = Object.entries(site.socials).filter(([, url]) => url);
         {site.kvk && <li>KvK {site.kvk}</li>}
         {site.btw && <li>Btw {site.btw}</li>}
         <li><a href="/privacyverklaring">Privacyverklaring</a></li>
+        {hasTracking && <li><a href="/privacyverklaring#cookies" data-consent-open>Cookie-instellingen</a></li>}
         {site.termsUrl && <li><a href={site.termsUrl}>Algemene voorwaarden</a></li>}
         {socials.map(([name, url]) => (
           <li><a href={url} rel="noopener" target="_blank">{name.charAt(0).toUpperCase() + name.slice(1)}</a></li>
@@ -250,7 +266,7 @@ const socials = Object.entries(site.socials).filter(([, url]) => url);
   }
   @media (min-width: 900px) {
     .ftr__grid {
-      grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr) minmax(0, 1fr) minmax(0, 0.9fr);
       gap: 3rem;
     }
     .ftr__brand {

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Button from '../components/Button.astro';
 import { site, hasEmail, hasPhone, phoneLabel, hasAddress, telHref } from '../config/site';
+import { hasTracking } from '../config/tracking';
 /*
  * ⚖️ PRIVACYVERKLARING — SJABLOON
  * Dit is een basis-sjabloon gebaseerd op de AVG voor een website met een
@@ -70,11 +71,26 @@ const updated = '4 december 2026';
           alleen als daar passende afspraken mee zijn gemaakt, of wanneer de wet ons daartoe verplicht.
         </p>
 
-        <h2>6. Cookies</h2>
-        <p>
-          Deze website gebruikt geen tracking- of advertentiecookies. Mocht dat in de toekomst veranderen, dan
-          passen wij deze verklaring aan en vragen wij waar nodig om uw toestemming.
-        </p>
+        <h2 id="cookies">6. Cookies en statistieken</h2>
+        {hasTracking ? (
+          <>
+            <p>
+              Met uw toestemming gebruiken wij cookies van Google (Google Analytics en/of Google Ads) om te meten hoe
+              onze website wordt gebruikt en hoeveel aanvragen via de website binnenkomen. Zonder uw toestemming worden
+              deze cookies niet geplaatst en worden de bijbehorende scripts niet geladen. U kunt uw keuze altijd
+              wijzigen via <a class="link" href="#cookies" data-consent-open>cookie-instellingen</a>.
+            </p>
+            <p>
+              Functionele opslag (zoals uw keuze voor licht of donker en uw cookiekeuze) blijft op uw eigen apparaat en
+              wordt niet met ons gedeeld.
+            </p>
+          </>
+        ) : (
+          <p>
+            Deze website gebruikt geen tracking- of advertentiecookies. Mocht dat in de toekomst veranderen, dan
+            passen wij deze verklaring aan en vragen wij vooraf om uw toestemming.
+          </p>
+        )}
 
         <h2>7. Beveiliging</h2>
         <p>

@@ -11,7 +11,11 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import MobileCallBar from '../components/MobileCallBar.astro';
 import Splash from '../components/Splash.astro';
+import ConsentBanner from '../components/ConsentBanner.astro';
+import { getImage } from 'astro:assets';
 import { site, hasPhone, hasEmail, hasAddress } from '../config/site';
+import { services } from '../config/content';
+import { tracking, hasTracking } from '../config/tracking';
 
 interface Props {
   title: string;
@@ -21,12 +25,26 @@ interface Props {
   noindex?: boolean;
   /** Extra JSON-LD objecten */
   schema?: Record<string, unknown>[];
+  /** Kruimelpad (zonder Home); levert BreadcrumbList-schema op */
+  breadcrumbs?: { name: string; path: string }[];
+  /** schema.org type van deze pagina */
+  pageType?: string;
+  /** Afbeelding voor social sharing (wordt 1200×630 JPG) */
+  ogImage?: ImageMetadata;
+  ogImageAlt?: string;
+  ogType?: 'website' | 'article';
 }
 
-const { title, description, path = Astro.url.pathname, noindex = false, schema = [] } = Astro.props;
+const {
+  title, description, path = Astro.url.pathname, noindex = false, schema = [], breadcrumbs = [],
+  pageType = 'WebPage', ogImage: ogSrc, ogImageAlt, ogType = 'website',
+} = Astro.props;
 const base = site.url.replace(/\/$/, '');
 const canonical = base + (path === '/' ? '/' : path.replace(/\/$/, ''));
-const ogImage = `${base}/og-image.jpg`;
+const ogImage = ogSrc
+  ? base + (await getImage({ src: ogSrc, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 72 })).src
+  : `${base}/og-image.jpg`;
+const ogAlt = ogImageAlt || `${site.name} — ${site.tagline}`;
 
 /* Build-time waarschuwingen voor ontbrekende bedrijfsgegevens (alleen in de terminal). */
 if (import.meta.env.SSR && path === '/') {
@@ -50,10 +68,30 @@ const business: Record<string, unknown> = {
   description:
     'KRZ Elektrotechniek is uw specialist in elektrotechniek: elektrische installaties en technische oplossingen met kwaliteit, betrouwbaarheid en vakmanschap.',
   url: `${base}/`,
-  logo: `${base}/logo.png`,
-  image: ogImage,
+  logo: { '@type': 'ImageObject', '@id': `${base}/#logo`, url: `${base}/logo.png`, caption: site.name },
+  image: `${base}/og-image.jpg`,
+  knowsAbout: ['Elektrotechniek', 'Elektrische installaties', 'Groepenkasten', 'Verlichting', 'Elektrische storingen', 'Elektra renovatie'],
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Diensten',
+    itemListElement: services.map((sv) => ({
+      '@type': 'Offer',
+      itemOffered: { '@type': 'Service', name: sv.title, url: `${base}/diensten/${sv.slug}` },
+    })),
+  },
 };
-if (hasPhone) business.telephone = site.phone;
+if (hasPhone) {
+  business.telephone = site.phone;
+  business.contactPoint = {
+    '@type': 'ContactPoint',
+    telephone: site.phone,
+    contactType: 'customer service',
+    availableLanguage: ['nl'],
+  };
+}
+if (site.hoursSpec.length) business.openingHoursSpecification = site.hoursSpec;
+if (site.geo) business.geo = { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng };
+if (site.mapsUrl) business.hasMap = site.mapsUrl;
 if (hasEmail) business.email = site.email;
 if (hasAddress) {
   business.address = {
@@ -78,7 +116,34 @@ const website = {
   publisher: { '@id': `${base}/#bedrijf` },
 };
 
-const jsonLd = [business, website, ...schema];
+const crumbs = breadcrumbs.length
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      '@id': `${canonical}#breadcrumb`,
+      itemListElement: [{ name: 'Home', path: '/' }, ...breadcrumbs].map((b, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: b.name,
+        item: base + (b.path === '/' ? '/' : b.path),
+      })),
+    }
+  : null;
+const webpage: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': pageType,
+  '@id': `${canonical}#webpage`,
+  url: canonical,
+  name: title,
+  description,
+  inLanguage: 'nl-NL',
+  isPartOf: { '@id': `${base}/#website` },
+  about: { '@id': `${base}/#bedrijf` },
+  primaryImageOfPage: { '@type': 'ImageObject', url: ogImage },
+};
+if (crumbs) webpage.breadcrumb = { '@id': `${canonical}#breadcrumb` };
+
+const jsonLd = noindex ? [business, website] : [business, website, webpage, ...(crumbs ? [crumbs] : []), ...schema];
 ---
 <!doctype html>
 <html lang="nl">
@@ -87,7 +152,7 @@ const jsonLd = [business, website, ...schema];
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {!noindex && <link rel="canonical" href={canonical} />}
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
     <meta name="theme-color" content="#121316" id="theme-color" />
     <meta name="color-scheme" content="light dark" />
@@ -101,7 +166,7 @@ const jsonLd = [business, website, ...schema];
     <link rel="preload" href={poppins600} as="font" type="font/woff2" crossorigin />
 
     <!-- Open Graph / social -->
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:locale" content="nl_NL" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
@@ -110,13 +175,25 @@ const jsonLd = [business, website, ...schema];
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${site.name} — ${site.tagline}`} />
+    <meta property="og:image:alt" content={ogAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogAlt} />
+    {tracking.gscVerification && <meta name="google-site-verification" content={tracking.gscVerification} />}
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    {hasTracking && (
+      <script is:inline define:vars={{ cfg: tracking }}>
+        // Google Consent Mode v2 — standaard alles 'denied'. Tags laden pas na toestemming (ConsentBanner).
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { dataLayer.push(arguments); };
+        gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500 });
+        window.__krzTracking = cfg;
+      </script>
+    )}
 
     <!-- Motion gate: alleen animatie-beginstanden als JS werkt én de gebruiker beweging toestaat -->
     <script is:inline>
@@ -141,9 +218,10 @@ const jsonLd = [business, website, ...schema];
         window.addEventListener('resize', function () {
           if (window.innerWidth !== lastW) { lastW = window.innerWidth; setH(); }
         });
-        // Intro met logo + bliksem: alleen bij het eerste bezoek in deze sessie
+        // Intro met logo + bliksem: alleen op de homepage, bij het eerste bezoek in deze sessie.
+        // Wie via Google op een dienst- of kennisbankpagina landt, ziet direct de inhoud.
         try {
-          if (motionOk && !sessionStorage.getItem('krz-intro')) {
+          if (motionOk && location.pathname === '/' && !sessionStorage.getItem('krz-intro')) {
             sessionStorage.setItem('krz-intro', '1');
             d.classList.add('intro');
             setTimeout(function () { d.classList.add('intro-done'); }, 1750);
@@ -165,6 +243,7 @@ const jsonLd = [business, website, ...schema];
     </main>
     <Footer />
     <MobileCallBar />
+    {hasTracking && <ConsentBanner />}
 
     <script>
       import '../scripts/app';

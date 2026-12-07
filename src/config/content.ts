@@ -8,13 +8,13 @@
  * beschikbaar om ze te bevestigen. Verwijder of wijzig wat KRZ niet uitvoert
  * (zet `enabled: false`) vóór livegang.
  */
-import woningAvond from '../assets/images/woning-avond.jpg';
-import groepenkastDetail from '../assets/images/groepenkast-detail.jpg';
+import woningAvond from '../assets/images/elektrische-installatie-woning.jpg';
+import groepenkastDetail from '../assets/images/groepenkast-installatieautomaten.jpg';
 import groepenkastBekabeling from '../assets/images/groepenkast-bekabeling.jpg';
-import verlichtingKeuken from '../assets/images/verlichting-keuken.jpg';
+import verlichtingKeuken from '../assets/images/verlichting-installeren-keuken.jpg';
 import elektricienMeterkast from '../assets/images/elektricien-storing.jpg';
-import renovatieRuimte from '../assets/images/renovatie-ruimte.jpg';
-import bouwplaats from '../assets/images/bouwplaats.jpg';
+import renovatieRuimte from '../assets/images/elektra-renovatie-woning.jpg';
+import bouwplaats from '../assets/images/elektrotechnische-werkzaamheden-bouwplaats.jpg';
 
 export const services = [
   {
@@ -27,36 +27,36 @@ export const services = [
     position: '50% 55%',
   },
   {
-    slug: 'groepenkasten',
+    slug: 'groepenkast-vervangen',
     enabled: true,
-    title: 'Groepenkasten',
+    title: 'Groepenkast vervangen',
     short: 'Vervangen, uitbreiden of overzichtelijk indelen van uw groepenkast, netjes en volgens de geldende normen.',
     image: groepenkastDetail,
     alt: 'Close-up van een nette groepenkast met installatieautomaten en bekabeling',
     position: '50% 50%',
   },
   {
-    slug: 'verlichting',
+    slug: 'verlichting-installeren',
     enabled: true,
-    title: 'Verlichting',
+    title: 'Verlichting installeren',
     short: 'Binnen- en buitenverlichting die past bij de ruimte: functioneel, sfeervol en energiezuinig.',
     image: verlichtingKeuken,
     alt: 'Lichte keuken met hanglampen boven het kookeiland',
     position: '50% 40%',
   },
   {
-    slug: 'storing-en-onderhoud',
+    slug: 'elektra-storing',
     enabled: true,
-    title: 'Storing & onderhoud',
+    title: 'Storing & reparatie',
     short: 'Valt de stroom uit of slaat een groep steeds door? Wij zoeken de oorzaak en lossen het op.',
     image: groepenkastBekabeling,
     alt: 'Professioneel bekabelde groepenkast met overzichtelijk gelabelde installatieautomaten',
     position: '50% 45%',
   },
   {
-    slug: 'renovatie',
+    slug: 'elektra-renovatie',
     enabled: true,
-    title: 'Renovatie',
+    title: 'Elektra renovatie',
     short: 'Elektra vernieuwen bij een verbouwing of renovatie, van leidingwerk tot schakelmateriaal.',
     image: renovatieRuimte,
     alt: 'Lichte, gerenoveerde kamer met houten vloer en grote ramen',

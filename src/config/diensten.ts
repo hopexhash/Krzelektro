@@ -7,13 +7,8 @@
  * in content.ts (afbeelding, korte tekst en volgorde komen daar vandaan).
  */
 
-export interface DienstSection {
-  h2: string;
-  body: string[];
-  list?: string[];
-  /** Optionele subkopjes (H3) met korte tekst */
-  items?: { h3: string; text: string }[];
-}
+import type { Section } from './types';
+export type DienstSection = Section;
 
 export interface Dienst {
   slug: string;
@@ -27,14 +22,14 @@ export interface Dienst {
   faq: { q: string; a: string }[];
   /** Gerelateerde diensten (slugs) voor interne links */
   related: string[];
-  /** Waarde voor het formulierveld 'type werkzaamheden' (?dienst=…) */
-  formType: string;
+  /** Ondersteunende kennisbank-artikelen (slugs) */
+  articles: string[];
 }
 
 export const diensten: Dienst[] = [
   {
     slug: 'elektrische-installaties',
-    seoTitle: 'Elektrische installaties aanleggen & uitbreiden | KRZ Elektrotechniek',
+    seoTitle: 'Elektrische installatie aanleggen | KRZ Elektrotechniek',
     metaDescription:
       'Elektrische installatie laten aanleggen, uitbreiden of aanpassen? KRZ Elektrotechniek werkt veilig en netjes in woningen en bedrijfspanden. Vraag advies aan.',
     h1: 'Elektrische installaties: aanleg, uitbreiding en aanpassing',
@@ -90,11 +85,11 @@ export const diensten: Dienst[] = [
         a: 'Ja. We werken voor particulieren en voor zakelijke opdrachtgevers, en stemmen de planning af op uw situatie.',
       },
     ],
-    related: ['groepenkasten', 'renovatie', 'verlichting'],
-    formType: 'Elektrische installatie',
+    related: ['groepenkast-vervangen', 'elektra-renovatie', 'verlichting-installeren'],
+    articles: ['elektrische-installatie-vervangen', 'verschil-1-fase-3-fase', 'elektrische-installatie-bedrijfspand'],
   },
   {
-    slug: 'groepenkasten',
+    slug: 'groepenkast-vervangen',
     seoTitle: 'Groepenkast vervangen of uitbreiden | KRZ Elektrotechniek',
     metaDescription:
       'Groepenkast vervangen, uitbreiden of een extra groep nodig? KRZ Elektrotechniek zorgt voor een veilige, overzichtelijke meterkast. Bel of vraag een offerte aan.',
@@ -155,12 +150,12 @@ export const diensten: Dienst[] = [
         a: 'Tijdens het vervangen staat de stroom een deel van de dag uit. Hoe lang precies hangt af van de situatie; dat bespreken we vooraf met u.',
       },
     ],
-    related: ['elektrische-installaties', 'storing-en-onderhoud', 'renovatie'],
-    formType: 'Groepenkast',
+    related: ['elektrische-installaties', 'elektra-storing', 'elektra-renovatie'],
+    articles: ['groepenkast-vervangen-wanneer', 'kosten-groepenkast-vervangen', 'overbelaste-groep-herkennen', 'verschil-1-fase-3-fase'],
   },
   {
-    slug: 'verlichting',
-    seoTitle: 'Verlichting laten installeren, binnen & buiten | KRZ Elektrotechniek',
+    slug: 'verlichting-installeren',
+    seoTitle: 'Verlichting installeren, binnen & buiten | KRZ Elektrotechniek',
     metaDescription:
       'Binnen- of buitenverlichting laten aanleggen? KRZ Elektrotechniek installeert functionele, sfeervolle en energiezuinige verlichting voor woning en bedrijf.',
     h1: 'Verlichting installeren, binnen en buiten',
@@ -211,15 +206,15 @@ export const diensten: Dienst[] = [
         a: 'Dat kan. We bekijken of de bestaande bedrading geschikt is en plaatsen de schakelaars of dimmers op de plek die voor u het handigst is.',
       },
     ],
-    related: ['elektrische-installaties', 'renovatie', 'elektrotechnische-werkzaamheden'],
-    formType: 'Verlichting',
+    related: ['elektrische-installaties', 'elektra-renovatie', 'elektrotechnische-werkzaamheden'],
+    articles: ['elektra-bij-renovatie', 'elektrische-installatie-vervangen'],
   },
   {
-    slug: 'storing-en-onderhoud',
-    seoTitle: 'Storing in de elektra? Storing & onderhoud | KRZ Elektrotechniek',
+    slug: 'elektra-storing',
+    seoTitle: 'Elektra storing & reparatie | KRZ Elektrotechniek',
     metaDescription:
       'Valt de stroom uit of slaat de aardlekschakelaar steeds door? KRZ Elektrotechniek zoekt de oorzaak van de storing en lost het veilig op. Bel ons direct.',
-    h1: 'Storing in de elektra opsporen en verhelpen',
+    h1: 'Elektra storing opsporen en repareren',
     intro: [
       'Een storing in de elektra komt altijd ongelegen. Slaat een groep steeds door, valt de aardlekschakelaar eruit of werkt een deel van uw woning of pand niet meer? KRZ Elektrotechniek zoekt de oorzaak en lost het veilig op.',
       'Daarnaast kunt u bij ons terecht voor onderhoud en controle van uw installatie, zodat storingen minder kans krijgen.',
@@ -272,12 +267,12 @@ export const diensten: Dienst[] = [
         a: 'Ja, we kunnen uw installatie controleren op gebreken en verouderde onderdelen, en adviseren wat er verbeterd kan worden.',
       },
     ],
-    related: ['groepenkasten', 'elektrische-installaties', 'elektrotechnische-werkzaamheden'],
-    formType: 'Storing',
+    related: ['groepenkast-vervangen', 'elektrische-installaties', 'elektrotechnische-werkzaamheden'],
+    articles: ['kortsluiting-wat-te-doen', 'overbelaste-groep-herkennen', 'onderhoud-elektrische-installatie'],
   },
   {
-    slug: 'renovatie',
-    seoTitle: 'Elektra renoveren bij verbouwing of renovatie | KRZ Elektrotechniek',
+    slug: 'elektra-renovatie',
+    seoTitle: 'Elektra renovatie bij verbouwing | KRZ Elektrotechniek',
     metaDescription:
       'Gaat u verbouwen of renoveren? KRZ Elektrotechniek vernieuwt de elektra: leidingwerk, groepen, stopcontacten en schakelmateriaal. Vraag vrijblijvend advies.',
     h1: 'Elektra renovatie bij verbouwing en renovatie',
@@ -328,12 +323,12 @@ export const diensten: Dienst[] = [
         a: 'Ja. Bij een renovatie is vaak een extra groep of een aangepaste indeling nodig. Dat nemen we mee in het plan.',
       },
     ],
-    related: ['groepenkasten', 'elektrische-installaties', 'verlichting'],
-    formType: 'Renovatie',
+    related: ['groepenkast-vervangen', 'elektrische-installaties', 'verlichting-installeren'],
+    articles: ['elektra-bij-renovatie', 'elektrische-installatie-vervangen', 'groepenkast-vervangen-wanneer'],
   },
   {
     slug: 'elektrotechnische-werkzaamheden',
-    seoTitle: 'Elektrotechnische werkzaamheden & maatwerk | KRZ Elektrotechniek',
+    seoTitle: 'Elektrotechnische werkzaamheden | KRZ Elektrotechniek',
     metaDescription:
       'Een elektrotechnisch vraagstuk of maatwerk nodig? KRZ Elektrotechniek denkt mee en voert technische werkzaamheden uit voor particulieren en bedrijven.',
     h1: 'Elektrotechnische werkzaamheden en maatwerk',
@@ -374,8 +369,8 @@ export const diensten: Dienst[] = [
         a: 'Ja, we werken voor particulieren en voor zakelijke opdrachtgevers.',
       },
     ],
-    related: ['elektrische-installaties', 'storing-en-onderhoud', 'groepenkasten'],
-    formType: 'Anders',
+    related: ['elektrische-installaties', 'elektra-storing', 'groepenkast-vervangen'],
+    articles: ['elektrische-installatie-bedrijfspand', 'onderhoud-elektrische-installatie'],
   },
 ];
 

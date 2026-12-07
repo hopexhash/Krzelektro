@@ -3,10 +3,12 @@ import { initForm } from './form';
 import { initTheme } from './theme';
 import { initProcess } from './process';
 import { initMotion } from './motion';
+import { initTracking } from './track';
 
 initNav();
 initForm();
 initTheme();
+initTracking();
 const proc = initProcess();
 
 const root = document.documentElement;

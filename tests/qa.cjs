@@ -19,17 +19,9 @@ const BASE = (process.argv[2] || 'http://localhost:4340').replace(/\/$/, '');
 const OUT = process.argv[3] || path.join(__dirname, '..', 'qa-output');
 fs.mkdirSync(OUT, { recursive: true });
 
-const PAGES = [
-  '/',
-  '/diensten',
-  '/diensten/elektrische-installaties',
-  '/diensten/groepenkasten',
-  '/diensten/verlichting',
-  '/diensten/storing-en-onderhoud',
-  '/diensten/renovatie',
-  '/diensten/elektrotechnische-werkzaamheden',
-  '/privacyverklaring',
-];
+// Pagina's komen uit de sitemap (zo test de suite automatisch elke nieuwe pagina mee)
+let PAGES = [];
+const FULL = ['/', '/diensten/groepenkast-vervangen', '/kennisbank/kortsluiting-wat-te-doen', '/contact'];
 const WIDTHS = [375, 390, 430, 768, 1024, 1440, 1920];
 const HEIGHT = { 375: 667, 390: 844, 430: 932, 768: 1024, 1024: 768, 1440: 900, 1920: 1080 };
 
@@ -212,17 +204,30 @@ async function formChecks(browser) {
 
 (async () => {
   const browser = await chromium.launch();
-  const seen = { titles: new Set(), descs: new Set(), links: new Set() };
+  {
+    const c = await browser.newContext();
+    const xml = await (await c.request.get(BASE + '/sitemap.xml')).text();
+    PAGES = [...xml.matchAll(/<loc>https?:\/\/[^/]+(\/[^<]*)<\/loc>/g)].map((m) => m[1] || '/');
+    await c.close();
+    if (PAGES.length < 5) throw new Error('sitemap leeg of onleesbaar');
+  }
+  const seen = { titles: new Set(), descs: new Set(), links: new Set(), inbound: {} };
   const report = [];
 
   for (const p of PAGES) {
-    for (const w of WIDTHS) {
+    for (const w of FULL.includes(p) ? WIDTHS : [375, 768, 1440]) {
       const where = `${p} @${w}`;
       const { ctx, page, errors } = await newPage(browser, w);
       const res = await page.goto(BASE + p, { waitUntil: 'networkidle' });
       if (!res || res.status() !== 200) fail(where, `status ${res && res.status()}`);
       if (w === 390 || w === 1440) await page.screenshot({ path: path.join(OUT, `${slug(p)}-${w}-top.png`) });
-      if (w === 1440) await seoCheck(page, p, seen);
+      if (w === 1440) {
+        const s = await seoCheck(page, p, seen);
+        s.links.forEach((l) => {
+          const t = (l.split('#')[0] || '').replace(/\/$/, '') || '/';
+          if (l.startsWith('/') && t !== p) (seen.inbound[t] = seen.inbound[t] || new Set()).add(p);
+        });
+      }
       // Belbalk mag bovenaan de pagina nooit over de eigen belknoppen (hero/dienstkop) liggen
       if (w < 1080) {
         const bar = await page.evaluate(
@@ -240,7 +245,7 @@ async function formChecks(browser) {
   }
 
   // Reduced motion: alles direct zichtbaar, zonder scrollen
-  for (const p of ['/', '/diensten/groepenkasten']) {
+  for (const p of ['/', '/diensten/groepenkast-vervangen']) {
     const { ctx, page, errors } = await newPage(browser, 390, { reducedMotion: 'reduce', intro: true });
     await page.goto(BASE + p, { waitUntil: 'networkidle' });
     const r = await page.evaluate(() => ({
@@ -298,15 +303,18 @@ async function formChecks(browser) {
     const r = await req.get(BASE + l);
     if (r.status() !== 200) fail('links', `${l} → ${r.status()}`);
   }
-  const sitemap = await (await req.get(BASE + '/sitemap.xml')).text();
-  PAGES.forEach((p) => {
-    if (!sitemap.includes(`<loc>https://krzelektrotechniek.nl${p === '/' ? '/' : p}</loc>`)) fail('sitemap', `${p} ontbreekt`);
+  // Geen weespagina's: elke pagina in de sitemap krijgt minstens één interne link van een andere pagina
+  PAGES.filter((p) => p !== '/').forEach((p) => {
+    if (!seen.inbound[p]) fail('interne links', `${p} wordt door geen enkele andere pagina gelinkt`);
   });
+  // Oude dienst-URL's moeten bestaan in vercel.json als redirect (gecontroleerd in de build) — hier: robots
+  const robots = await (await req.get(BASE + '/robots.txt')).text();
+  if (!/Disallow: \/api\//.test(robots) || !/Sitemap: https:\/\/krzelektrotechniek\.nl\/sitemap\.xml/.test(robots)) fail('robots', robots);
   await browser.close();
 
   const maxCls = Math.max(...report.map((r) => r.cls));
   fs.writeFileSync(path.join(OUT, 'qa-report.json'), JSON.stringify({ base: BASE, failures, maxCls, report }, null, 2));
-  console.log(`Pagina's: ${PAGES.length} × breedtes: ${WIDTHS.length} = ${report.length} runs · interne links: ${new Set(internal).size} · max CLS tijdens scrollen: ${maxCls}`);
+  console.log(`Pagina's: ${PAGES.length} · ${report.length} runs (pagina × breedte) · interne links: ${new Set(internal).size} · max CLS tijdens scrollen: ${maxCls}`);
   if (failures.length) {
     console.log(`\n✗ ${failures.length} probleem/problemen:\n - ` + failures.join('\n - '));
     process.exit(1);

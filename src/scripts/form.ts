@@ -11,6 +11,7 @@
  * ziet eerlijk dat het formulier nog niet gekoppeld is en wordt naar telefoon/e-mail verwezen.
  */
 import { site } from '../config/site';
+import { track } from './track';
 
 /** Eigen serverfunctie (api/contact.js) tenzij er een extern endpoint is ingesteld. */
 const ENDPOINT = site.formEndpoint || '/api/contact';
@@ -128,6 +129,9 @@ export function initForm() {
       const body = await res.json().catch(() => ({}) as Record<string, unknown>);
       // Alleen een bevestiging tonen als de server de aanvraag echt heeft afgeleverd
       if (res.ok && (body as { ok?: boolean }).ok !== false) {
+        const d = data();
+        track('generate_lead', { form_subject: d.onderwerp || 'onbekend', service: d.type || 'onbekend' });
+        if (d.onderwerp === 'Offerte') track('quote_request', { service: d.type || 'onbekend' });
         form.reset();
         swap(done);
         return;

@@ -1,14 +1,10 @@
 ---
-import { Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import Button from '../../components/Button.astro';
-import Icon from '../../components/Icon.astro';
-import Faq from '../../components/Faq.astro';
-import Contact from '../../components/Contact.astro';
+import ContentPage from '../../components/ContentPage.astro';
 import { services } from '../../config/content';
 import { diensten } from '../../config/diensten';
-import { site, telHref, phoneLabel, hasPhone } from '../../config/site';
+import { artikelen } from '../../config/kennisbank';
+import { site } from '../../config/site';
 
 export function getStaticPaths() {
   return diensten
@@ -18,11 +14,18 @@ export function getStaticPaths() {
 
 const { dienst } = Astro.props;
 const service = services.find((s) => s.slug === dienst.slug)!;
-const related = dienst.related.map((slug) => services.find((s) => s.slug === slug)).filter(Boolean) as typeof services;
-
 const base = site.url.replace(/\/$/, '');
 const path = `/diensten/${dienst.slug}`;
 const url = base + path;
+
+const related = dienst.related
+  .map((slug) => services.find((s) => s.slug === slug))
+  .filter((s): s is (typeof services)[number] => Boolean(s))
+  .map((r) => ({ href: `/diensten/${r.slug}`, title: r.title, text: r.short, more: `Meer over ${r.title.toLowerCase()}` }));
+const articles = dienst.articles
+  .map((slug) => artikelen.find((a) => a.slug === slug))
+  .filter((a): a is (typeof artikelen)[number] => Boolean(a))
+  .map((a) => ({ href: `/kennisbank/${a.slug}`, title: a.h1, text: a.summary }));
 
 const serviceSchema: Record<string, unknown> = {
   '@context': 'https://schema.org',
@@ -32,6 +35,7 @@ const serviceSchema: Record<string, unknown> = {
   serviceType: service.title,
   description: dienst.metaDescription,
   url,
+  mainEntityOfPage: { '@id': `${url}#webpage` },
   provider: { '@id': `${base}/#bedrijf` },
   audience: [
     { '@type': 'Audience', audienceType: 'Particulieren' },
@@ -39,347 +43,35 @@ const serviceSchema: Record<string, unknown> = {
   ],
 };
 if (site.areaServed.length) serviceSchema.areaServed = site.areaServed.map((c) => ({ '@type': 'City', name: c }));
-
-const breadcrumbSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: `${base}/` },
-    { '@type': 'ListItem', position: 2, name: 'Diensten', item: `${base}/diensten` },
-    { '@type': 'ListItem', position: 3, name: service.title, item: url },
-  ],
-};
 const faqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
   mainEntity: dienst.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 };
 ---
-<Base title={dienst.seoTitle} description={dienst.metaDescription} path={path} schema={[serviceSchema, breadcrumbSchema, faqSchema]}>
-  <section class="dh" aria-labelledby="dh-title">
-    <div class="container dh__grid">
-      <div class="dh__text">
-        <Breadcrumbs light items={[{ label: 'Home', href: '/' }, { label: 'Diensten', href: '/diensten' }, { label: service.title }]} />
-        <p class="eyebrow eyebrow--light dh__eyebrow"><span class="eyebrow__ic"><Icon name="bolt" /></span>Onze diensten</p>
-        <h1 id="dh-title" class="dh__title">{dienst.h1}</h1>
-        {dienst.intro.map((p) => <p class="dh__lead">{p}</p>)}
-        <div class="dh__actions">
-          <Button href="#contact" variant="yellow" icon="arrow">Offerte aanvragen</Button>
-          <Button href={telHref} variant="light" icon="phone" data-call={`dienst-${dienst.slug}`}>{hasPhone ? `Bel ${phoneLabel}` : 'Bel ons direct'}</Button>
-        </div>
-      </div>
-      <figure class="dh__media">
-        <Picture
-          src={service.image}
-          alt={service.alt}
-          widths={[480, 720, 960]}
-          sizes="(min-width: 1000px) 42vw, 92vw"
-          formats={['avif', 'webp']}
-          quality={60}
-          style={`object-position:${service.position}`}
-          loading="eager"
-          fetchpriority="high"
-          decoding="async"
-        />
-      </figure>
-    </div>
-  </section>
-
-  <div class="db section">
-    <div class="container db__grid">
-      <div class="db__content">
-        {dienst.sections.map((sec) => (
-          <section class="db__sec" data-reveal>
-            <h2>{sec.h2}</h2>
-            {sec.body.map((p) => <p>{p}</p>)}
-            {sec.list && (
-              <ul class="db__list">
-                {sec.list.map((li) => <li><Icon name="check" /><span>{li}</span></li>)}
-              </ul>
-            )}
-            {sec.items && (
-              <div class="db__items">
-                {sec.items.map((it) => (
-                  <div class="db__item">
-                    <h3>{it.h3}</h3>
-                    <p>{it.text}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-        ))}
-      </div>
-
-      <aside class="db__aside" aria-label="Contact opnemen">
-        <div class="db__card">
-          <p class="db__card-title">Advies of een offerte voor {service.title.toLowerCase()}?</p>
-          <p class="db__card-text">Vertel ons kort wat u nodig heeft. We bespreken uw situatie en maken vooraf heldere afspraken.</p>
-          <Button href={telHref} variant="yellow" icon="phone" data-call={`dienst-aside-${dienst.slug}`}>{hasPhone ? `Bel ${phoneLabel}` : 'Bel ons direct'}</Button>
-          <a href="#contact" class="link db__card-link">Of stuur een aanvraag</a>
-        </div>
-      </aside>
-    </div>
-  </div>
-
-  <section class="dr section" aria-labelledby="dr-title">
-    <div class="container">
-      <h2 id="dr-title" class="h2 dr__title" data-reveal>Andere diensten</h2>
-      <ul class="dr__list">
-        {related.map((r) => (
-          <li data-reveal>
-            <a href={`/diensten/${r.slug}`} class="dr__card">
-              <span class="dr__name">{r.title}</span>
-              <span class="dr__text">{r.short}</span>
-              <span class="dr__more">Meer over {r.title.toLowerCase()} <Icon name="arrow" /></span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <p class="dr__all" data-reveal><a href="/diensten" class="link">Bekijk alle diensten</a></p>
-    </div>
-  </section>
-
-  <Faq items={dienst.faq} title={`Vragen over ${service.title.toLowerCase()}`} />
-  <Contact dienst={service.title} />
+<Base
+  title={dienst.seoTitle}
+  description={dienst.metaDescription}
+  path={path}
+  breadcrumbs={[{ name: 'Diensten', path: '/diensten' }, { name: service.title, path }]}
+  ogImage={service.image}
+  ogImageAlt={service.alt}
+  schema={[serviceSchema, faqSchema]}
+>
+  <ContentPage
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Diensten', href: '/diensten' }, { label: service.title }]}
+    eyebrow="Onze diensten"
+    h1={dienst.h1}
+    intro={dienst.intro}
+    image={{ src: service.image, alt: service.alt, position: service.position }}
+    sections={dienst.sections}
+    aside={{ title: `Advies of een offerte voor ${service.title.toLowerCase()}?`, text: 'Vertel ons kort wat u nodig heeft. We bespreken uw situatie en maken vooraf heldere afspraken.' }}
+    related={related}
+    relatedTitle="Andere diensten"
+    articles={articles}
+    faq={dienst.faq}
+    faqTitle={`Vragen over ${service.title.toLowerCase()}`}
+    dienst={service.title}
+    callId={`dienst-${dienst.slug}`}
+  />
 </Base>
-
-<style>
-  /* ── kop: donker, in lijn met de homepage-hero ── */
-  .dh {
-    position: relative;
-    padding-top: calc(var(--header-h) + clamp(2rem, 1.5rem + 2.5vw, 4rem));
-    padding-bottom: clamp(3rem, 2rem + 3vw, 5rem);
-    background: var(--night);
-    color: #fff;
-    overflow: clip;
-  }
-  .dh__grid {
-    display: grid;
-    gap: 2.5rem;
-    align-items: center;
-  }
-  @media (min-width: 1000px) {
-    .dh__grid {
-      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-      gap: 4.5rem;
-    }
-  }
-  .dh__eyebrow {
-    margin-top: 1.75rem;
-  }
-  .dh__title {
-    margin-top: 1.1rem;
-    font-size: clamp(2.1rem, 1.4rem + 3vw, 3.9rem);
-    line-height: 1.04;
-    letter-spacing: -0.03em;
-    text-wrap: balance;
-  }
-  .dh__lead {
-    margin-top: 1.25rem;
-    max-width: 38rem;
-    color: rgb(255 255 255 / 0.84);
-    font-size: var(--fs-lead);
-    line-height: 1.6;
-  }
-  .dh__lead + .dh__lead {
-    margin-top: 0.9rem;
-    font-size: 1rem;
-    color: rgb(255 255 255 / 0.74);
-  }
-  .dh__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 2rem;
-  }
-  @media (max-width: 559px) {
-    .dh__actions > :global(.btn) {
-      width: 100%;
-      justify-content: space-between;
-    }
-  }
-  .dh__media {
-    margin: 0;
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
-    border-radius: var(--radius);
-    background: var(--night-2);
-  }
-  .dh__media :global(picture),
-  .dh__media :global(img) {
-    width: 100%;
-    height: 100%;
-  }
-  .dh__media :global(img) {
-    object-fit: cover;
-  }
-
-  /* ── inhoud ── */
-  .db__grid {
-    display: grid;
-    gap: 3rem;
-  }
-  @media (min-width: 1000px) {
-    .db__grid {
-      grid-template-columns: minmax(0, 1fr) 21rem;
-      gap: 5rem;
-      align-items: start;
-    }
-    .db__aside {
-      position: sticky;
-      top: calc(var(--header-h) + 2rem);
-    }
-  }
-  .db__content {
-    display: grid;
-    gap: clamp(2.5rem, 2rem + 1.5vw, 3.5rem);
-    max-width: 46rem;
-  }
-  .db__sec h2 {
-    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem);
-    line-height: 1.15;
-    letter-spacing: -0.025em;
-    text-wrap: balance;
-  }
-  .db__sec p {
-    margin-top: 0.9rem;
-    color: var(--ink-2);
-    line-height: 1.75;
-  }
-  .db__list {
-    display: grid;
-    gap: 0.7rem;
-    margin-top: 1.25rem;
-    padding: 0;
-    list-style: none;
-  }
-  .db__list li {
-    display: flex;
-    gap: 0.75rem;
-    align-items: flex-start;
-    line-height: 1.55;
-  }
-  .db__list :global(svg) {
-    flex: none;
-    width: 1.25rem;
-    height: 1.25rem;
-    margin-top: 0.12rem;
-    color: var(--orange);
-  }
-  .db__items {
-    display: grid;
-    gap: 1rem;
-    margin-top: 1.5rem;
-  }
-  @media (min-width: 700px) {
-    .db__items {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  .db__item {
-    padding: 1.35rem 1.4rem 1.5rem;
-    border-radius: var(--radius);
-    background: var(--bg-2);
-    box-shadow: inset 0 0 0 1px var(--line);
-  }
-  .db__item h3 {
-    font-size: 1.05rem;
-    letter-spacing: -0.01em;
-  }
-  .db__item p {
-    margin-top: 0.5rem;
-    font-size: var(--fs-small);
-    line-height: 1.65;
-  }
-  .db__card {
-    display: grid;
-    gap: 1rem;
-    justify-items: start;
-    padding: 1.75rem;
-    border-radius: var(--radius);
-    background: var(--night);
-    color: #fff;
-  }
-  .db__card-title {
-    font-size: 1.2rem;
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: -0.015em;
-  }
-  .db__card-text {
-    color: rgb(255 255 255 / 0.76);
-    font-size: var(--fs-small);
-    line-height: 1.65;
-  }
-  .db__card-link {
-    color: #fff;
-    font-size: var(--fs-small);
-  }
-
-  /* ── gerelateerde diensten ── */
-  .dr {
-    background: var(--bg-2);
-  }
-  .dr__title {
-    margin-bottom: clamp(1.75rem, 1.5rem + 1vw, 2.5rem);
-  }
-  .dr__list {
-    display: grid;
-    gap: 1rem;
-    padding: 0;
-    list-style: none;
-  }
-  @media (min-width: 800px) {
-    .dr__list {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-  .dr__list > li {
-    display: flex;
-  }
-  .dr__card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    width: 100%;
-    padding: 1.5rem;
-    border-radius: var(--radius);
-    background: var(--surface);
-    box-shadow: inset 0 0 0 1px var(--line);
-    transition: box-shadow 0.4s var(--ease-out), translate 0.4s var(--ease-out);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .dr__card:hover {
-      box-shadow: inset 0 0 0 1px var(--line), var(--shadow);
-      translate: 0 -3px;
-    }
-  }
-  .dr__name {
-    font-size: 1.1rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-  .dr__text {
-    color: var(--muted);
-    font-size: var(--fs-small);
-    line-height: 1.6;
-  }
-  .dr__more {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin-top: auto;
-    padding-top: 0.5rem;
-    color: var(--gold-text);
-    font-size: var(--fs-small);
-    font-weight: 600;
-  }
-  .dr__more :global(svg) {
-    width: 1rem;
-    height: 1rem;
-  }
-  .dr__all {
-    margin-top: 1.75rem;
-  }
-</style>

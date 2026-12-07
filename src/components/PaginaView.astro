@@ -1,0 +1,58 @@
+---
+/** Rendert een pagina uit config/paginas.ts met het standaard inhoudssjabloon. */
+import Base from '../layouts/Base.astro';
+import ContentPage from './ContentPage.astro';
+import { paginas } from '../config/paginas';
+import { services } from '../config/content';
+import { artikelen } from '../config/kennisbank';
+import { site } from '../config/site';
+
+interface Props {
+  id: keyof typeof paginas;
+  image: { src: ImageMetadata; alt: string; position?: string };
+}
+const { id, image } = Astro.props;
+const p = paginas[id];
+const base = site.url.replace(/\/$/, '');
+
+const related = p.services
+  .map((slug) => services.find((s) => s.slug === slug))
+  .filter((s): s is (typeof services)[number] => Boolean(s))
+  .map((r) => ({ href: `/diensten/${r.slug}`, title: r.title, text: r.short, more: `Meer over ${r.title.toLowerCase()}` }));
+const articles = p.articles
+  .map((slug) => artikelen.find((a) => a.slug === slug))
+  .filter((a): a is (typeof artikelen)[number] => Boolean(a))
+  .map((a) => ({ href: `/kennisbank/${a.slug}`, title: a.h1, text: a.summary }));
+const faqSchema = p.faq.length
+  ? [{
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      '@id': `${base}${p.path}#faq`,
+      mainEntity: p.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    }]
+  : [];
+---
+<Base
+  title={p.seoTitle}
+  description={p.metaDescription}
+  path={p.path}
+  pageType={p.pageType}
+  breadcrumbs={[{ name: p.eyebrow, path: p.path }]}
+  ogImage={image.src}
+  ogImageAlt={image.alt}
+  schema={faqSchema}
+>
+  <ContentPage
+    crumbs={[{ label: 'Home', href: '/' }, { label: p.eyebrow }]}
+    eyebrow={p.eyebrow}
+    h1={p.h1}
+    intro={p.intro}
+    image={image}
+    sections={p.sections}
+    related={related}
+    relatedTitle="Onze diensten"
+    articles={articles}
+    faq={p.faq}
+    callId={`pagina-${id}`}
+  />
+</Base>

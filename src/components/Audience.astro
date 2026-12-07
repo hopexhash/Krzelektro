@@ -2,7 +2,12 @@
 import Icon from './Icon.astro';
 import { site } from '../config/site';
 /* Alleen wat al elders op de site staat: woningen en bedrijfspanden, particulier en zakelijk. */
-const groups = ['Particulieren', 'Bedrijven', 'Woningen', 'Bedrijfspanden'];
+const groups = [
+  { label: 'Particulieren', href: '/elektricien-voor-particulieren' },
+  { label: 'Bedrijven', href: '/elektricien-voor-bedrijven' },
+  { label: 'Woningen', href: '/elektricien-voor-particulieren' },
+  { label: 'Bedrijfspanden', href: '/elektricien-voor-bedrijven' },
+];
 const area = site.areaServed;
 ---
 <section class="aud" aria-labelledby="aud-title">
@@ -18,7 +23,7 @@ const area = site.areaServed;
         opdrachtgevers, in woningen en in bedrijfspanden.
       </p>
       <ul class="aud__chips">
-        {groups.map((g) => <li>{g}</li>)}
+        {groups.map((g) => <li><a href={g.href}>{g.label}</a></li>)}
       </ul>
     </div>
 
@@ -119,6 +124,16 @@ const area = site.areaServed;
     margin-top: 1.4rem;
     padding: 0;
     list-style: none;
+  }
+  .aud__chips a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.25s;
+  }
+  .aud__chips a:hover {
+    text-decoration-color: currentColor;
   }
   .aud__chips li {
     padding: 0.45rem 0.85rem;

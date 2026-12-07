@@ -17,9 +17,12 @@ const { items, light = false } = Astro.props;
 </nav>
 
 <style>
+  /* Altijd één regel: een lange laatste kruimel wordt afgekapt in plaats van de kop omlaag te duwen */
   .crumbs ol {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    min-width: 0;
+    white-space: nowrap;
     gap: 0.35rem 0;
     margin: 0;
     padding: 0;
@@ -43,6 +46,15 @@ const { items, light = false } = Astro.props;
   .crumbs a:hover {
     color: var(--ink);
     text-decoration-color: currentColor;
+  }
+  .crumbs li {
+    flex: none;
+  }
+  .crumbs li:last-child {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .crumbs [aria-current] {
     color: var(--ink);

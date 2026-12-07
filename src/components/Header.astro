@@ -273,6 +273,16 @@ import { navItems, telHref, phoneLabel, hasPhone, site } from '../config/site';
     .hdr__burger {
       display: none;
     }
+    .hdr__cta {
+      white-space: nowrap;
+    }
+  }
+  /* Zes menu-items: op smallere desktops iets compacter, zodat logo en belknop niet krimpen */
+  @media (min-width: 1080px) and (max-width: 1279px) {
+    .hdr__link {
+      padding: 0.6rem 0.8rem;
+      font-size: 0.9rem;
+    }
   }
 
   /* ── Mobile menu ── */
