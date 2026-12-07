@@ -5,13 +5,22 @@ import Icon from './Icon.astro';
 import busImg from '../assets/images/krz-elektrotechniek-bedrijfsbus.jpg';
 import busStaandImg from '../assets/images/krz-elektrotechniek-bedrijfsbus-staand.jpg';
 import detailImg from '../assets/images/groepenkast-installatieautomaten.jpg';
-import { telHref, phoneLabel, hasPhone } from '../config/site';
+import { telHref, phoneLabel, hasPhone, site, reviewSummary } from '../config/site';
 import { getLang, localize } from '../i18n';
 const lang = getLang(Astro.url);
 const en = lang === 'en';
 const t = en
   ? { eyebrow: 'Your electrician for homes and businesses', l1: 'Expert', l2: 'electrical work.', l3: 'Without the worry.', lightsOff: 'Lights off', dark: 'Dark mode', lead: 'KRZ Elektrotechniek is your electrician in Amsterdam for homes and businesses. Skilled work, personal contact and clear agreements, in English or Dutch.', quote: 'Request a quote', call: 'Call', callNow: 'Call us now' }
   : { eyebrow: 'Uw elektricien voor woning en bedrijf', l1: 'Vakkundige', l2: 'elektrotechniek.', l3: 'Zonder zorgen.', lightsOff: 'Licht uit', dark: 'Donkere weergave', lead: 'KRZ Elektrotechniek is uw elektricien voor woningen en bedrijven. Vakkundig werk, persoonlijk contact en duidelijke afspraken.', quote: 'Offerte aanvragen', call: 'Bel', callNow: 'Bel ons direct' };
+
+/* Reviews: echte scores van Google en Trustoo (config/site.ts) */
+const nf = (n: number, d = 1) => n.toLocaleString(en ? 'en-GB' : 'nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d });
+const rv = site.reviews;
+const showReviews = reviewSummary.count > 0;
+const starsPct = Math.min(100, (reviewSummary.exact / 5) * 100);
+const rt = en
+  ? { stars: `Rated ${nf(reviewSummary.rating)} out of 5`, from: `from ${reviewSummary.count} reviews`, on: 'on', and: 'and', newTab: '(opens in a new tab)' }
+  : { stars: `Beoordeeld met ${nf(reviewSummary.rating)} van 5`, from: `uit ${reviewSummary.count} reviews`, on: 'op', and: 'en', newTab: '(opent in nieuw tabblad)' };
 
 /* Kernwaarden, gelijk aan 'Over ons' (geen nieuwe beloftes) */
 const assurances = en ? ['Residential & commercial', 'Honest advice', 'Clear agreements'] : ['Particulier & zakelijk', 'Eerlijk advies', 'Heldere afspraken'];
@@ -65,6 +74,22 @@ const bg = {
     <p class="hero__lead" data-hero-fade>
       {t.lead}
     </p>
+    {showReviews && (
+      <div class="hero__rating" data-hero-fade>
+        <span class="hero__stars" role="img" aria-label={rt.stars}>
+          <span class="hero__stars-row">{[0, 1, 2, 3, 4].map(() => <svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5-4.9-4.5 6.6-.8z" /></svg>)}</span>
+          <span class="hero__stars-row hero__stars-row--on" style={`width:${starsPct.toFixed(1)}%`}>{[0, 1, 2, 3, 4].map(() => <svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5-4.9-4.5 6.6-.8z" /></svg>)}</span>
+        </span>
+        <p class="hero__rating-text"><strong>{nf(reviewSummary.rating)}</strong> {rt.from}</p>
+        <p class="hero__rating-srcs">
+          <span class="sr-only">{rt.on} </span>
+          {rv.google.count > 0 && <a href={rv.google.url} target="_blank" rel="noopener">Google <span class="hero__rating-src">{nf(rv.google.rating)}</span><span class="sr-only"> {rt.newTab}</span></a>}
+          {rv.google.count > 0 && rv.trustoo.count > 0 && <span class="hero__rating-dot" aria-hidden="true">·</span>}
+          {rv.google.count > 0 && rv.trustoo.count > 0 && <span class="sr-only"> {rt.and} </span>}
+          {rv.trustoo.count > 0 && <a href={rv.trustoo.url} target="_blank" rel="noopener">Trustoo <span class="hero__rating-src">{nf(rv.trustoo.rating)}/10</span><span class="sr-only"> {rt.newTab}</span></a>}
+        </p>
+      </div>
+    )}
     <div class="hero__actions" data-hero-fade>
       <Button href="#contact" variant="yellow" icon="arrow">{t.quote}</Button>
       <Button href={telHref} variant="light" icon="phone" data-call="hero">{hasPhone ? `${t.call} ${phoneLabel}` : t.callNow}</Button>
@@ -282,6 +307,79 @@ const bg = {
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 2rem;
+  }
+  /* Reviewregel: sterren + gecombineerde score, met links naar de bron */
+  .hero__rating {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-top: 1.5rem;
+    color: rgb(255 255 255 / 0.88);
+    font-size: var(--fs-small);
+  }
+  .hero__stars {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    line-height: 0;
+  }
+  .hero__stars-row {
+    display: inline-flex;
+    gap: 2px;
+    white-space: nowrap;
+  }
+  .hero__stars-row--on {
+    position: absolute;
+    inset: 0 auto 0 0;
+    overflow: hidden;
+  }
+  .hero__stars svg {
+    flex: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    fill: rgb(255 255 255 / 0.25);
+  }
+  .hero__stars-row--on svg {
+    fill: var(--yellow);
+  }
+  .hero__rating-text strong {
+    color: #fff;
+    font-weight: 600;
+  }
+  .hero__rating-srcs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+  }
+  .hero__rating-dot {
+    color: rgb(255 255 255 / 0.45);
+  }
+  /* desktop: scheidingsteken tussen score en bronnen */
+  @media (min-width: 700px) {
+    .hero__rating-srcs::before {
+      content: '';
+      width: 1px;
+      height: 1em;
+      margin-right: 0.25rem;
+      background: rgb(255 255 255 / 0.3);
+    }
+  }
+  .hero__rating-srcs a {
+    color: #fff;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 0.35);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.2s;
+  }
+  .hero__rating-srcs a:hover {
+    text-decoration-color: var(--yellow);
+  }
+  .hero__rating-src {
+    color: var(--yellow);
+    font-weight: 600;
   }
   .hero__assure {
     display: flex;

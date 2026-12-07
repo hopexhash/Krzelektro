@@ -84,6 +84,26 @@ export const site = {
     linkedin: '',
   },
 
+  /**
+   * Reviewscores zoals ze op de platforms staan (handmatig overgenomen, niet automatisch bijgewerkt).
+   * Bij een nieuwe review: score, aantal en `checked` bijwerken. Leeg aantal (0) = platform verborgen.
+   */
+  reviews: {
+    checked: '2026-12-07',
+    google: {
+      rating: 5.0,
+      scale: 5,
+      count: 9,
+      url: 'https://www.google.com/maps/search/?api=1&query=KRZ%20Elektrotechniek%20Amsterdam',
+    },
+    trustoo: {
+      rating: 9.5,
+      scale: 10,
+      count: 19,
+      url: 'https://www.trustoo.nl/noord-holland/amsterdam/elektricien/krz-elektrotechniek/',
+    },
+  },
+
   /** Algemene voorwaarden: URL naar pagina of PDF. Leeg = link verborgen. */
   termsUrl: '',
 } as const;
@@ -126,3 +146,14 @@ export const navItemsEn = [
 export const getNav = (lang: 'nl' | 'en') => (lang === 'en' ? navItemsEn : navItemsNl);
 /** @deprecated gebruik getNav(lang) */
 export const navItems = navItemsNl;
+
+/**
+ * Gecombineerde reviewscore op een schaal van 5: gewogen gemiddelde over alle reviews
+ * (Trustoo 9,5/10 telt als 4,75/5). Alleen platforms met reviews tellen mee.
+ */
+export const reviewSummary = (() => {
+  const list = [site.reviews.google, site.reviews.trustoo].filter((r) => r.count > 0);
+  const count = list.reduce((n, r) => n + r.count, 0);
+  const avg = count ? list.reduce((n, r) => n + (r.rating / r.scale) * 5 * r.count, 0) / count : 0;
+  return { count, rating: Math.round(avg * 10) / 10, exact: avg };
+})();
