@@ -18,6 +18,9 @@ const nf = (n: number, d = 1) => n.toLocaleString(en ? 'en-GB' : 'nl-NL', { mini
 const rv = site.reviews;
 const showReviews = reviewSummary.count > 0;
 const starsPct = Math.min(100, (reviewSummary.exact / 5) * 100);
+const sp = en
+  ? { title: 'Need urgent help?', sub: 'Available 24/7', aria: `Need urgent help? Available 24/7, call ${phoneLabel}` }
+  : { title: 'Spoedhulp nodig?', sub: '24/7 bereikbaar', aria: `Spoedhulp nodig? 24/7 bereikbaar, bel ${phoneLabel}` };
 const rt = en
   ? { stars: `Rated ${nf(reviewSummary.rating)} out of 5`, from: `from ${reviewSummary.count} reviews`, on: 'on', and: 'and', newTab: '(opens in a new tab)' }
   : { stars: `Beoordeeld met ${nf(reviewSummary.rating)} van 5`, from: `uit ${reviewSummary.count} reviews`, on: 'op', and: 'en', newTab: '(opent in nieuw tabblad)' };
@@ -90,6 +93,10 @@ const bg = {
         </p>
       </div>
     )}
+    <a href={telHref} class="hero__sos" data-call="hero-spoed" data-hero-fade aria-label={sp.aria}>
+      <span class="hero__sos-ic" aria-hidden="true"><Icon name="phone" /></span>
+      <span class="hero__sos-txt"><strong>{sp.title}</strong><span>{sp.sub}</span></span>
+    </a>
     <div class="hero__actions" data-hero-fade>
       <Button href="#contact" variant="yellow" icon="arrow">{t.quote}</Button>
       <Button href={telHref} variant="light" icon="phone" data-call="hero">{hasPhone ? `${t.call} ${phoneLabel}` : t.callNow}</Button>
@@ -302,6 +309,61 @@ const bg = {
     line-height: 1.6;
     color: rgb(255 255 255 / 0.86);
   }
+  /* Spoedhulp: directe belknop */
+  .hero__sos {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    align-self: flex-start;
+    margin-top: 1.5rem;
+    padding: 0.6rem 1.25rem 0.6rem 0.6rem;
+    border-radius: 999px;
+    background: rgb(12 13 16 / 0.62);
+    border: 1px solid rgb(255 255 255 / 0.16);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    text-decoration: none;
+    transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+  }
+  .hero__sos:hover,
+  .hero__sos:focus-visible {
+    border-color: var(--yellow);
+    background: rgb(12 13 16 / 0.78);
+  }
+  .hero__sos:active { transform: scale(0.98); }
+  .hero__sos-ic {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--yellow);
+    color: #0c0d10;
+  }
+  .hero__sos-ic :global(svg) { width: 1.2rem; height: 1.2rem; }
+  .hero__sos-ic::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid var(--yellow);
+    opacity: 0;
+  }
+  :global(.motion) .hero__sos-ic::after { animation: sos-ring 2.2s ease-out 2.5s infinite; }
+  @keyframes sos-ring {
+    0% { transform: scale(1); opacity: 0.7; }
+    80%, 100% { transform: scale(1.6); opacity: 0; }
+  }
+  .hero__sos-txt {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+  .hero__sos-txt strong { font-weight: 700; font-size: 1rem; }
+  .hero__sos-txt span { font-size: var(--fs-small); color: var(--yellow); font-weight: 600; }
   .hero__actions {
     display: flex;
     flex-wrap: wrap;
@@ -454,6 +516,7 @@ const bg = {
     animation: hero-fade 0.75s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--intro-delay, 0s) + 0.2s) backwards;
   }
   :global(.motion) .hero__lead[data-hero-fade] { animation-delay: calc(var(--intro-delay, 0s) + 0.2s); }
+  :global(.motion) .hero__sos[data-hero-fade] { animation-delay: calc(var(--intro-delay, 0s) + 0.26s); }
   :global(.motion) .hero__actions[data-hero-fade] { animation-delay: calc(var(--intro-delay, 0s) + 0.3s); }
   :global(.motion) .hero__assure[data-hero-fade] { animation-delay: calc(var(--intro-delay, 0s) + 0.38s); }
 </style>
