@@ -6,12 +6,16 @@
  * Pure CSS-animatie: werkt direct, zonder op JavaScript te wachten.
  */
 import Logo from './Logo.astro';
+import { getLang } from '../i18n';
+/* Na een taalwissel: alleen het beeldmerk met de gekozen taal eronder */
+const langName = getLang(Astro.url) === 'en' ? 'English' : 'Nederlands';
 ---
 <div class="splash" aria-hidden="true">
   <div class="splash__glow"></div>
   <div class="splash__inner">
     <Logo variant="mark" title="" class="splash__mark" />
     <p class="splash__name">KRZ <span>Elektrotechniek</span></p>
+    <p class="splash__name splash__lang">{langName}</p>
   </div>
 </div>
 
@@ -70,6 +74,15 @@ import Logo from './Logo.astro';
   }
   .splash__name span {
     color: #f5b100;
+  }
+  .splash__lang,
+  html.intro-lang .splash__name {
+    display: none;
+  }
+  html.intro-lang .splash__lang {
+    display: block;
+    color: #f5b100;
+    letter-spacing: 0.24em;
   }
 
   /* flikkeren als een bliksemschicht, daarna stabiel met gloed */

@@ -744,3 +744,16 @@ html.intro {
 @media (prefers-reduced-motion: reduce) {
   .langhint { animation: none; }
 }
+
+/* Taalwissel: korte donkere overgang vóór de nieuwe pagina (zie scripts/lang.ts) */
+.langcover {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: #0c0d10;
+  animation: langcover-in 0.2s ease-out both;
+}
+@keyframes langcover-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

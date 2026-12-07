@@ -332,6 +332,7 @@ async function formChecks(browser, lang = 'nl') {
     const { ctx: c1, page: d } = await newPage(browser, 1440);
     await d.goto(BASE + '/diensten/groepenkast-vervangen', { waitUntil: 'networkidle' });
     await d.click('.hdr__lang [data-lang-switch="en"]');
+    await d.waitForURL('**/en/services/electrical-panel-replacement', { timeout: 8000 }).catch(() => {});
     await d.waitForLoadState('networkidle');
     if (new URL(d.url()).pathname !== '/en/services/electrical-panel-replacement') fail('taalwissel desktop', `kwam uit op ${d.url()}`);
     if ((await d.evaluate(() => localStorage.getItem('krz-lang'))) !== 'en') fail('taalwissel desktop', 'keuze niet onthouden');
@@ -342,6 +343,7 @@ async function formChecks(browser, lang = 'nl') {
     if (hint !== '/en/how-we-work') fail('taalwissel', `suggestie ontbreekt of verkeerd: ${hint}`);
     await d.screenshot({ path: path.join(OUT, 'langhint-1440.png') });
     await d.click('.langhint__go');
+    await d.waitForURL('**/en/how-we-work', { timeout: 8000 }).catch(() => {});
     await d.waitForLoadState('networkidle');
     if (new URL(d.url()).pathname !== '/en/how-we-work') fail('taalwissel', 'suggestielink werkt niet');
     await c1.close();
@@ -353,8 +355,18 @@ async function formChecks(browser, lang = 'nl') {
     await m.waitForTimeout(900);
     await m.screenshot({ path: path.join(OUT, 'menu-390-en.png') });
     await m.click('.mmenu [data-lang-switch="nl"]');
+    await m.waitForURL('**/kennisbank/kortsluiting-wat-te-doen', { timeout: 8000 }).catch(() => {});
     await m.waitForLoadState('networkidle');
     if (new URL(m.url()).pathname !== '/kennisbank/kortsluiting-wat-te-doen') fail('taalwissel mobiel', `kwam uit op ${m.url()}`);
+    // Taalknop in de mobiele header: zichtbaar, wisselt naar dezelfde pagina en toont de taal-intro
+    if (!(await m.isVisible('.hdr__lang-mini'))) fail('taalwissel mobiel', 'taalknop in de header niet zichtbaar op 390');
+    await m.click('.hdr__lang-mini');
+    await m.waitForURL('**/en/guides/short-circuit-what-to-do', { timeout: 8000 }).catch(() => {});
+    if (new URL(m.url()).pathname !== '/en/guides/short-circuit-what-to-do') fail('taalwissel mobiel', `headerknop kwam uit op ${m.url()}`);
+    const intro = await m.evaluate(() => ({ cls: document.documentElement.classList.contains('intro-lang'), txt: document.querySelector('.splash__lang')?.textContent }));
+    if (!intro.cls || intro.txt !== 'English') fail('taalwissel mobiel', `taal-intro ontbreekt (${JSON.stringify(intro)})`);
+    await m.waitForTimeout(2000);
+    if (await m.evaluate(() => getComputedStyle(document.querySelector('.splash')).display !== 'none')) fail('taalwissel mobiel', 'taal-intro verdwijnt niet');
     await c2.close();
   }
 

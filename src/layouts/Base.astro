@@ -237,7 +237,13 @@ const jsonLd = noindex ? [business, website] : [business, website, webpage, ...(
         // Intro met logo + bliksem: alleen op de homepage, bij het eerste bezoek in deze sessie.
         // Wie via Google op een dienst- of kennisbankpagina landt, ziet direct de inhoud.
         try {
-          if (motionOk && (location.pathname === '/' || location.pathname === '/en') && !sessionStorage.getItem('krz-intro')) {
+          // Na een klik op NL/EN: korte intro met het beeldmerk en de nieuwe taal
+          if (motionOk && sessionStorage.getItem('krz-langswitch')) {
+            sessionStorage.removeItem('krz-langswitch');
+            sessionStorage.setItem('krz-intro', '1');
+            d.classList.add('intro', 'intro-lang');
+            setTimeout(function () { d.classList.add('intro-done'); }, 1750);
+          } else if (motionOk && (location.pathname === '/' || location.pathname === '/en') && !sessionStorage.getItem('krz-intro')) {
             sessionStorage.setItem('krz-intro', '1');
             d.classList.add('intro');
             setTimeout(function () { d.classList.add('intro-done'); }, 1750);
