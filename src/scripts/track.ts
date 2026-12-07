@@ -4,8 +4,7 @@
  *   phone_click      klik op een tel:-link      { call_location }
  *   email_click      klik op een mailto:-link
  *   whatsapp_click   klik op een WhatsApp-link
- *   generate_lead    aanvraag ECHT afgeleverd   { form_subject, service }
- *   quote_request    idem, onderwerp 'Offerte'  { service }
+ *   generate_lead    aanvraag ECHT afgeleverd   { service }
  * Met Google Tag Manager gaan ze als dataLayer-events; zonder GTM direct via gtag.
  * Vóór toestemming wordt er niets naar Google verstuurd (Consent Mode v2 + tags laden pas na 'Accepteren').
  */

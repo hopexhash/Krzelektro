@@ -36,7 +36,6 @@ varianten (www, http). Dan is `PUBLIC_GSC_VERIFICATION` niet nodig.
 | `email_click` | Klik op een e-mailadres |
 | `whatsapp_click` | Klik op een WhatsApp-link (als die er ooit komt) |
 | `generate_lead` | Aanvraag **daadwerkelijk afgeleverd** door de server (niet bij fouten) |
-| `quote_request` | Idem, met onderwerp "Offerte" |
 
 In GA4: markeer `generate_lead` en `phone_click` als *belangrijke gebeurtenis* (conversie).
 Met GTM: maak triggers op deze custom events en koppel GA4-/Ads-tags.

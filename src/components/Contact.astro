@@ -18,7 +18,7 @@ const t = en
       call: 'Call us now', mail: 'Send an email', hours: 'Available', address: 'Address', base: 'Based in',
       personal: 'Personal contact', personalText: 'One point of contact, from request to completion',
       formTitle: 'How can we help you?', formIntro: 'Fill in the form and we will get back to you.',
-      about: 'What is it about?', tabs: ['Question', 'Appointment', 'Quote'],
+     
       name: 'Name', phone: 'Phone number', email: 'Email address', type: 'Type of work', choose: 'Choose an option (optional)', other: 'Other / not sure yet',
       message: 'Message', placeholder: 'Briefly describe your job or question',
       privacy: 'We only use your details to contact you. Read our', privacyLink: 'privacy policy',
@@ -33,7 +33,7 @@ const t = en
       call: 'Bel ons direct', mail: 'Stuur een e-mail', hours: 'Bereikbaar', address: 'Adres', base: 'Gevestigd in',
       personal: 'Persoonlijk contact', personalText: 'Eén vast aanspreekpunt, van aanvraag tot oplevering',
       formTitle: 'Waarmee kunnen we u helpen?', formIntro: 'Vul het formulier in, dan nemen wij contact met u op.',
-      about: 'Waar gaat het om?', tabs: ['Vraag', 'Afspraak', 'Offerte'],
+     
       name: 'Naam', phone: 'Telefoonnummer', email: 'E-mailadres', type: 'Type werkzaamheden', choose: 'Maak een keuze (optioneel)', other: 'Anders / weet ik nog niet',
       message: 'Bericht', placeholder: 'Beschrijf kort uw klus of vraag',
       privacy: 'Wij gebruiken uw gegevens alleen om contact met u op te nemen. Lees onze', privacyLink: 'privacyverklaring',
@@ -43,7 +43,6 @@ const t = en
       byMail: 'Verstuur per e-mail', back: 'Terug naar het formulier',
     };
 /* Verzonden waarden blijven Nederlands (vast in api/contact.js); alleen de labels zijn vertaald */
-const subjects = ['Vraag', 'Afspraak', 'Offerte'];
 ---
 <section class="contact section" id="contact" aria-labelledby="contact-title">
   <div class="contact__glow" aria-hidden="true"></div>
@@ -108,13 +107,6 @@ const subjects = ['Vraag', 'Afspraak', 'Offerte'];
             <h3 class="form__title">{t.formTitle}</h3>
             <p id="form-intro" class="muted">{t.formIntro}</p>
           </div>
-
-          <fieldset class="form__tabs">
-            <legend class="sr-only">{t.about}</legend>
-            {subjects.map((v, i) => (
-              <label class="form__tab"><input type="radio" name="onderwerp" value={v} checked={i === 2} /><span>{t.tabs[i]}</span></label>
-            ))}
-          </fieldset>
 
           <div class="form__grid">
             <div class="field">
@@ -307,48 +299,6 @@ const subjects = ['Vraag', 'Afspraak', 'Offerte'];
   /* Formulier: witte kaart op de donkere achtergrond */
   .formcard {
     color: var(--ink);
-  }
-  .form__tabs {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5rem;
-    margin: 1.5rem 0;
-    padding: 0;
-    border: 0;
-  }
-  .form__tab {
-    position: relative;
-    cursor: pointer;
-  }
-  .form__tab input {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .form__tab span {
-    display: grid;
-    place-items: center;
-    min-height: 2.9rem;
-    border-radius: 10px;
-    box-shadow: inset 0 0 0 1px var(--line-2);
-    font-size: var(--fs-small);
-    font-weight: 600;
-    transition:
-      background 0.25s,
-      box-shadow 0.25s,
-      color 0.25s;
-  }
-  .form__tab:hover span {
-    box-shadow: inset 0 0 0 1px var(--ink-2);
-  }
-  .form__tab input:checked + span {
-    background: var(--yellow-tint);
-    box-shadow: inset 0 0 0 1.5px var(--yellow);
-    color: var(--gold-text);
-  }
-  .form__tab input:focus-visible + span {
-    outline: 2.5px solid var(--orange);
-    outline-offset: 2px;
   }
   .formcard {
     position: relative;

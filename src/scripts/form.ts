@@ -46,7 +46,7 @@ const UI = {
     offline: 'Geen verbinding met de server. Uw aanvraag is niet verstuurd. Probeer het opnieuw of bel ons direct.',
     subject: 'Nieuwe aanvraag via website',
     mailSubject: 'Aanvraag via website',
-    mail: ['Onderwerp', 'Naam', 'Telefoon', 'E-mail', 'Type werkzaamheden'],
+    mail: ['Naam', 'Telefoon', 'E-mail', 'Type werkzaamheden'],
   },
   en: {
     sending: 'Sending…',
@@ -57,7 +57,7 @@ const UI = {
     offline: 'No connection to the server. Your request has not been sent. Please try again or call us directly.',
     subject: 'Nieuwe aanvraag via website [EN]',
     mailSubject: 'Request via website',
-    mail: ['Subject', 'Name', 'Phone', 'Email', 'Type of work'],
+    mail: ['Name', 'Phone', 'Email', 'Type of work'],
   },
 }[LANG];
 
@@ -110,7 +110,6 @@ export function initForm() {
   const data = () => {
     const fd = new FormData(form);
     return {
-      onderwerp: String(fd.get('onderwerp') || '').trim(),
       naam: String(fd.get('naam') || '').trim(),
       telefoon: String(fd.get('telefoon') || '').trim(),
       email: String(fd.get('email') || '').trim(),
@@ -167,8 +166,7 @@ export function initForm() {
       // Alleen een bevestiging tonen als de server de aanvraag echt heeft afgeleverd
       if (res.ok && (body as { ok?: boolean }).ok !== false) {
         const d = data();
-        track('generate_lead', { form_subject: d.onderwerp || 'onbekend', service: d.type || 'onbekend' });
-        if (d.onderwerp === 'Offerte') track('quote_request', { service: d.type || 'onbekend' });
+        track('generate_lead', { service: d.type || 'onbekend' });
         form.reset();
         swap(done);
         return;
@@ -218,8 +216,8 @@ export function initForm() {
     e.preventDefault();
     const d = data();
     const to = (e.currentTarget as HTMLElement).dataset.mailFallback!;
-    const [k1, k2, k3, k4, k5] = UI.mail;
-    const body = `${k1}: ${d.onderwerp || '-'}\n${k2}: ${d.naam}\n${k3}: ${d.telefoon}\n${k4}: ${d.email}\n${k5}: ${d.type || '-'}\n\n${d.bericht}`;
+    const [k2, k3, k4, k5] = UI.mail;
+    const body = `${k2}: ${d.naam}\n${k3}: ${d.telefoon}\n${k4}: ${d.email}\n${k5}: ${d.type || '-'}\n\n${d.bericht}`;
     location.href = `mailto:${to}?subject=${encodeURIComponent(UI.mailSubject)}&body=${encodeURIComponent(body)}`;
   });
 

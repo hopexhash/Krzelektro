@@ -185,4 +185,4 @@ Zonder variabelen wordt er **niets** geladen en verschijnt er geen cookiemelding
 | `PUBLIC_GADS_LEAD_LABEL` / `PUBLIC_GADS_CALL_LABEL` | conversielabel | Ads-conversies voor aanvraag / belklik |
 
 Consent Mode v2 staat standaard op *denied*; tags laden pas na *Accepteren*. Events: `phone_click`, `email_click`,
-`whatsapp_click`, `generate_lead` (alleen na echte aflevering) en `quote_request`. Details: `docs/seo/search-console-en-tracking.md`.
+`whatsapp_click` en `generate_lead` (alleen na echte aflevering). Details: `docs/seo/search-console-en-tracking.md`.
