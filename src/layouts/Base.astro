@@ -11,6 +11,7 @@ import MobileCallBar from '../components/MobileCallBar.astro';
 import Splash from '../components/Splash.astro';
 import ConsentBanner from '../components/ConsentBanner.astro';
 import { getImage } from 'astro:assets';
+import { heroBg, HERO_WIDE } from '../lib/heroImages';
 import { site, hasPhone, hasEmail, hasAddress } from '../config/site';
 import { getContent } from '../i18n/content';
 import { getLang, alternatesOf, HREFLANG, OG_LOCALE, serviceHref, homeHref } from '../i18n';
@@ -148,12 +149,16 @@ const webpage: Record<string, unknown> = {
 if (crumbs) webpage.breadcrumb = { '@id': `${canonical}#breadcrumb` };
 
 const jsonLd = noindex ? [business, website] : [business, website, webpage, ...(crumbs ? [crumbs] : []), ...schema];
+// Homepage: de herofoto (grootste element) direct vanuit <head> laten laden
+const isHome = /^\/(en)?(\/|\.html|\/index\.html)?$/.test(Astro.url.pathname);
+const heroPre = isHome ? await heroBg() : null;
 ---
 <!doctype html>
 <html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {heroPre && <link rel="preload" as="image" type="image/avif" media={HERO_WIDE} imagesrcset={heroPre.wideAvif} imagesizes="100vw" fetchpriority="high" />}
     <title>{title}</title>
     <meta name="description" content={description} />
     {!noindex && <link rel="canonical" href={canonical} />}

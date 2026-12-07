@@ -2,8 +2,7 @@
 import { Picture, getImage } from 'astro:assets';
 import Button from './Button.astro';
 import Icon from './Icon.astro';
-import busImg from '../assets/images/krz-elektrotechniek-bedrijfsbus.jpg';
-import busStaandImg from '../assets/images/krz-elektrotechniek-bedrijfsbus-staand.jpg';
+import { heroBg, HERO_MOBILE } from '../lib/heroImages';
 import detailImg from '../assets/images/groepenkast-installatieautomaten.jpg';
 import { telHref, phoneLabel, hasPhone, site, reviewSummary } from '../config/site';
 import { getLang, localize } from '../i18n';
@@ -29,20 +28,8 @@ const rt = en
 const assurances = en ? ['Residential & commercial', 'Honest advice', 'Clear agreements'] : ['Particulier & zakelijk', 'Eerlijk advies', 'Heldere afspraken'];
 
 /* Achtergrond met 'art direction': staande busfoto op telefoons, liggende op bredere schermen */
-const MOBILE = '(max-width: 699px)';
-const srcset = async (src: ImageMetadata, widths: number[], format: 'avif' | 'webp' | 'jpg', quality = 72) =>
-  (await Promise.all(widths.map((w) => getImage({ src, width: w, format, quality }))))
-    .map((img, i) => `${img.src} ${widths[i]}w`)
-    .join(', ');
-const mob = [480, 768, 1080];
-const wide = [960, 1400, 1920, 2560];
-const bg = {
-  mobAvif: await srcset(busStaandImg, mob, 'avif', 52),
-  mobWebp: await srcset(busStaandImg, mob, 'webp', 66),
-  wideAvif: await srcset(busImg, wide, 'avif', 56),
-  wideWebp: await srcset(busImg, wide, 'webp'),
-  fallback: await getImage({ src: busImg, width: 1920, format: 'jpg', quality: 75 }),
-};
+const MOBILE = HERO_MOBILE;
+const bg = await heroBg();
 ---
 <section class="hero" id="top" aria-labelledby="hero-title">
   <!-- Achtergrond: de eigen bedrijfsbus van KRZ -->
@@ -543,6 +530,14 @@ const bg = {
   }
   @keyframes hero-fade {
     from { opacity: 0; transform: translateY(22px); }
+  }
+  /* Tijdens de logo-intro ligt de tekst al zichtbaar (onder het introscherm) en schuift alleen
+     nog op zijn plek: zo staat de inhoud er direct en meten snelheidstools (LCP) de echte laadtijd */
+  @keyframes hero-rise {
+    from { transform: translateY(22px); }
+  }
+  :global(html.intro.motion) [data-hero-fade] {
+    animation-name: hero-rise;
   }
   :global(.motion) .hero__line-in {
     animation: hero-up 0.85s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--intro-delay, 0s) + 0.05s) backwards;
