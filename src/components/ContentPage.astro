@@ -70,10 +70,10 @@ const asideCard = aside ?? {
         <Picture
           src={image.src}
           alt={image.alt}
-          widths={[480, 720, 960]}
+          widths={[480, 720, 960, 1440, 1920]}
           sizes="(min-width: 1000px) 42vw, 92vw"
           formats={['avif', 'webp']}
-          quality={60}
+          quality={62}
           style={image.position ? `object-position:${image.position}` : undefined}
           loading="eager"
           fetchpriority="high"

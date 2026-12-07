@@ -17,7 +17,7 @@ const en = getLang(Astro.url) === 'en';
           <li class={`projects__item ${i % 5 === 0 ? 'projects__item--wide' : ''}`} data-reveal>
             <figure>
               <div class="projects__img">
-                <Picture src={p.image} alt={p.alt} formats={['avif', 'webp']} quality={58} widths={[480, 800, 1200]} sizes="(min-width: 900px) 50vw, 100vw" loading="lazy" />
+                <Picture src={p.image} alt={p.alt} formats={['avif', 'webp']} quality={62} widths={[480, 800, 1200, 1600]} sizes="(min-width: 900px) 50vw, 100vw" loading="lazy" />
               </div>
               <figcaption>
                 <span class="projects__title">{p.title}</span>

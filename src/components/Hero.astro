@@ -18,18 +18,18 @@ const assurances = en ? ['Residential & commercial', 'Honest advice', 'Clear agr
 
 /* Achtergrond met 'art direction': staande busfoto op telefoons, liggende op bredere schermen */
 const MOBILE = '(max-width: 699px)';
-const srcset = async (src: ImageMetadata, widths: number[], format: 'avif' | 'webp' | 'jpg', quality = 62) =>
+const srcset = async (src: ImageMetadata, widths: number[], format: 'avif' | 'webp' | 'jpg', quality = 72) =>
   (await Promise.all(widths.map((w) => getImage({ src, width: w, format, quality }))))
     .map((img, i) => `${img.src} ${widths[i]}w`)
     .join(', ');
-const mob = [480, 768];
-const wide = [960, 1205];
+const mob = [480, 768, 1080];
+const wide = [960, 1400, 1920, 2560];
 const bg = {
-  mobAvif: await srcset(busStaandImg, mob, 'avif', 48),
-  mobWebp: await srcset(busStaandImg, mob, 'webp', 55),
-  wideAvif: await srcset(busImg, wide, 'avif'),
+  mobAvif: await srcset(busStaandImg, mob, 'avif', 52),
+  mobWebp: await srcset(busStaandImg, mob, 'webp', 66),
+  wideAvif: await srcset(busImg, wide, 'avif', 56),
   wideWebp: await srcset(busImg, wide, 'webp'),
-  fallback: await getImage({ src: busImg, width: 1205, format: 'jpg', quality: 62 }),
+  fallback: await getImage({ src: busImg, width: 1920, format: 'jpg', quality: 75 }),
 };
 ---
 <section class="hero" id="top" aria-labelledby="hero-title">
@@ -54,7 +54,7 @@ const bg = {
     <h1 id="hero-title" class="hero__title">
       <span class="hero__line"><span class="hero__line-in">{t.l1}
         <span class="hero__pill">
-          <Picture src={detailImg} alt="" widths={[160, 320]} sizes="160px" formats={['avif', 'webp']} quality={58} loading="eager" aria-hidden="true" />
+          <Picture src={detailImg} alt="" widths={[160, 320]} sizes="160px" formats={['avif', 'webp']} quality={62} loading="eager" aria-hidden="true" />
           <button type="button" class="hero__pill-bolt" data-theme-toggle aria-pressed="false" title={t.lightsOff}>
             <Icon name="bolt" /><span class="sr-only">{t.dark}</span>
           </button>
