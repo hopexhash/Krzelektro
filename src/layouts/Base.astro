@@ -234,17 +234,16 @@ const jsonLd = noindex ? [business, website] : [business, website, webpage, ...(
         window.addEventListener('resize', function () {
           if (window.innerWidth !== lastW) { lastW = window.innerWidth; setH(); }
         });
-        // Intro met logo + bliksem: alleen op de homepage, bij het eerste bezoek in deze sessie.
-        // Wie via Google op een dienst- of kennisbankpagina landt, ziet direct de inhoud.
+        // Intro met logo + bliksem: bij elk bezoek aan de homepage (ook via een klik op het logo).
+        // Niet bij een sprong naar een onderdeel (/#contact) en niet op andere pagina's:
+        // wie via Google op een dienst- of kennisbankpagina landt, ziet direct de inhoud.
         try {
           // Na een klik op NL/EN: korte intro met het beeldmerk en de nieuwe taal
           if (motionOk && sessionStorage.getItem('krz-langswitch')) {
             sessionStorage.removeItem('krz-langswitch');
-            sessionStorage.setItem('krz-intro', '1');
             d.classList.add('intro', 'intro-lang');
             setTimeout(function () { d.classList.add('intro-done'); }, 1750);
-          } else if (motionOk && (location.pathname === '/' || location.pathname === '/en') && !sessionStorage.getItem('krz-intro')) {
-            sessionStorage.setItem('krz-intro', '1');
+          } else if (motionOk && (location.pathname === '/' || location.pathname === '/en') && !location.hash && !window.__krzNoIntro) {
             d.classList.add('intro');
             setTimeout(function () { d.classList.add('intro-done'); }, 1750);
           }

@@ -38,7 +38,7 @@ async function newPage(browser, width, opts = {}) {
     hasTouch: width < 1024,
     reducedMotion: opts.reducedMotion || 'no-preference',
   });
-  if (!opts.intro) await ctx.addInitScript(() => sessionStorage.setItem('krz-intro', '1'));
+  if (!opts.intro) await ctx.addInitScript(() => { window.__krzNoIntro = true; });
   await ctx.addInitScript(() => {
     window.__cls = 0;
     new PerformanceObserver((l) => {
@@ -266,7 +266,7 @@ async function formChecks(browser, lang = 'nl') {
     await ctx.close();
   }
 
-  // Intro bij eerste bezoek: logo verschijnt en verdwijnt weer, daarna is de pagina bruikbaar
+  // Intro bij elk homepagebezoek: logo verschijnt en verdwijnt weer, daarna is de pagina bruikbaar
   {
     const { ctx, page } = await newPage(browser, 390, { intro: true });
     await page.goto(BASE + '/');
@@ -280,9 +280,16 @@ async function formChecks(browser, lang = 'nl') {
     }));
     if (during === 'none') fail('intro', 'splash niet getoond bij eerste bezoek');
     if (!after.done || after.display !== 'none' || after.overflow === 'hidden') fail('intro', 'splash niet netjes afgesloten: ' + JSON.stringify(after));
-    await page.reload();
+    // Tweede bezoek (via het logo): de intro speelt opnieuw
+    await page.goto(BASE + '/diensten', { waitUntil: 'networkidle' });
+    await page.click('.hdr__logo');
+    await page.waitForTimeout(400);
+    if ((await page.evaluate(() => getComputedStyle(document.querySelector('.splash')).display)) === 'none') fail('intro', 'splash niet opnieuw getoond na klik op logo');
+    // Sprong naar een onderdeel (/#contact): geen intro
+    await page.goto(BASE + '/diensten', { waitUntil: 'networkidle' });
+    await page.goto(BASE + '/#contact');
     await page.waitForTimeout(200);
-    if ((await page.evaluate(() => getComputedStyle(document.querySelector('.splash')).display)) !== 'none') fail('intro', 'splash opnieuw getoond in dezelfde sessie');
+    if ((await page.evaluate(() => getComputedStyle(document.querySelector('.splash')).display)) !== 'none') fail('intro', 'splash getoond bij /#contact');
     await ctx.close();
   }
 
