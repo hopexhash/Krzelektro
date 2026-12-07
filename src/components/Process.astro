@@ -1,13 +1,14 @@
 ---
 import Icon from './Icon.astro';
+import Button from './Button.astro';
 import { getContent } from '../i18n/content';
 import { getLang } from '../i18n';
 const lang = getLang(Astro.url);
 const en = lang === 'en';
-const { steps, repairSteps } = getContent(lang);
+const { steps } = getContent(lang);
 const t = en
-  ? { eyebrow: 'How we work', title: 'Sorted in four clear steps.', lead: 'No surprises afterwards. A planned installation calls for a different approach than a fault, so we work with two clear routes.', r1: 'Installation, renovation & maintenance', r1sub: 'Electrical installations, fuse boxes, lighting and renovation.', step: 'Step', book: 'Make an appointment', chip: 'Fault?', r2: 'Faults & repairs', r2sub: 'Power cutting out or a circuit that keeps tripping? This is how we handle it.', call: 'Call', callNow: 'Call us now' }
-  : { eyebrow: 'Onze werkwijze', title: 'In vier heldere stappen geregeld.', lead: 'Geen verrassingen achteraf. Een geplande installatie vraagt om een andere aanpak dan een storing, daarom werken we met twee heldere routes.', r1: 'Installatie, renovatie & onderhoud', r1sub: 'Elektrische installaties, groepenkasten, verlichting en renovatie.', step: 'Stap', book: 'Maak een afspraak', chip: 'Storing?', r2: 'Storingen & reparaties', r2sub: 'Valt de stroom uit of slaat een groep steeds door? Zo pakken we het aan.', call: 'Bel', callNow: 'Bel ons direct' };
+  ? { eyebrow: 'How we work', title: 'Sorted in four clear steps.', lead: 'No surprises afterwards. From the first call to completion, you know exactly where you stand.', r1: 'Installation, renovation & maintenance', r1sub: 'Electrical installations, fuse boxes, lighting and renovation.', step: 'Step', book: 'Make an appointment', chip: 'Fault?', r2: 'Power out or a circuit that keeps tripping?', r2sub: 'Don’t wait. Call us and tell us briefly what’s going on. We’ll think it through with you straight away and schedule a visit as soon as possible.', call: 'Call', callNow: 'Call us now' }
+  : { eyebrow: 'Onze werkwijze', title: 'In vier heldere stappen geregeld.', lead: 'Geen verrassingen achteraf. Van het eerste contact tot de oplevering weet u precies waar u aan toe bent.', r1: 'Installatie, renovatie & onderhoud', r1sub: 'Elektrische installaties, groepenkasten, verlichting en renovatie.', step: 'Stap', book: 'Maak een afspraak', chip: 'Storing?', r2: 'Stroom uitgevallen of slaat een groep steeds door?', r2sub: 'Wacht er niet mee. Bel ons en vertel kort wat er aan de hand is. We denken direct met u mee en plannen zo snel mogelijk een moment om langs te komen.', call: 'Bel', callNow: 'Bel ons direct' };
 import { telHref, phoneLabel, hasPhone } from '../config/site';
 ---
 <section class="proc section" id="werkwijze" aria-labelledby="proc-title">
@@ -50,24 +51,13 @@ import { telHref, phoneLabel, hasPhone } from '../config/site';
         <a href="#contact" class="pcard__link">{t.book} <Icon name="arrow" /></a>
       </article>
 
-      <!-- Route 2: storing -->
-      <article class="pcard pcard--alert" data-reveal>
+      <!-- Storing: geen apart stappenplan, gewoon direct bellen -->
+      <aside class="pcard pcard--alert" data-reveal aria-labelledby="proc-alert-title">
         <span class="pcard__chip"><Icon name="bolt" />{t.chip}</span>
-        <h3 class="pcard__title">{t.r2}</h3>
+        <h3 id="proc-alert-title" class="pcard__title">{t.r2}</h3>
         <p class="pcard__sub">{t.r2sub}</p>
-        <ol class="pcard__steps pcard__steps--plain">
-          {repairSteps.map((s) => (
-            <li class="pstep">
-              <span class="pstep__node pstep__node--plain" aria-hidden="true">{s.nr}</span>
-              <div>
-                <p class="pstep__title"><span class="sr-only">{t.step} {s.nr}: </span>{s.title}</p>
-                <p class="pstep__text">{s.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-        <a href={telHref} class="pcard__link" data-call="process"><Icon name="phone" />{hasPhone ? `${t.call} ${phoneLabel}` : t.callNow}</a>
-      </article>
+        <Button href={telHref} variant="yellow" icon="phone" class="pcard__btn" data-call="process">{hasPhone ? `${t.call} ${phoneLabel}` : t.callNow}</Button>
+      </aside>
     </div>
   </div>
 </section>
@@ -93,9 +83,16 @@ import { telHref, phoneLabel, hasPhone } from '../config/site';
   }
   @media (min-width: 960px) {
     .proc__cards {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
       align-items: start;
     }
+    .pcard--alert {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+    }
+  }
+  .pcard__btn {
+    margin-top: 1.5rem;
   }
   .pcard {
     position: relative;
@@ -174,12 +171,6 @@ import { telHref, phoneLabel, hasPhone } from '../config/site';
     background: var(--yellow);
     color: var(--on-yellow);
     box-shadow: 0 0 0 5px rgb(245 177 0 / 0.18);
-  }
-  .pstep__node--plain {
-    border-radius: 10px;
-    background: var(--yellow-tint);
-    box-shadow: none;
-    color: var(--gold-text);
   }
   .pstep__title {
     font-weight: 600;
