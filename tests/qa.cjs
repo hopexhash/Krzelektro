@@ -346,13 +346,7 @@ async function formChecks(browser, lang = 'nl') {
     await d.goto(BASE + '/werkwijze', { waitUntil: 'networkidle' });
     await d.waitForTimeout(1800);
     if (new URL(d.url()).pathname !== '/werkwijze') fail('taalwissel', 'automatisch doorgestuurd');
-    const hint = await d.locator('.langhint__go').getAttribute('href').catch(() => null);
-    if (hint !== '/en/how-we-work') fail('taalwissel', `suggestie ontbreekt of verkeerd: ${hint}`);
-    await d.screenshot({ path: path.join(OUT, 'langhint-1440.png') });
-    await d.click('.langhint__go');
-    await d.waitForURL('**/en/how-we-work', { timeout: 8000 }).catch(() => {});
-    await d.waitForLoadState('networkidle');
-    if (new URL(d.url()).pathname !== '/en/how-we-work') fail('taalwissel', 'suggestielink werkt niet');
+    if (await d.locator('.langhint').count()) fail('taalwissel', 'taalmelding mag niet meer verschijnen');
     await c1.close();
 
     const { ctx: c2, page: m } = await newPage(browser, 390);

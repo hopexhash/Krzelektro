@@ -688,60 +688,6 @@ html.intro {
   --intro-delay: 0.95s;
 }
 
-/* Taalsuggestie (scripts/lang.ts): zwevend, verschuift de pagina niet */
-.langhint {
-  position: fixed;
-  z-index: 95;
-  top: calc(var(--header-h) + 0.75rem);
-  right: 0.75rem;
-  left: 0.75rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.9rem;
-  max-width: 26rem;
-  margin-left: auto;
-  padding: 0.85rem 0.85rem 0.85rem 1.1rem;
-  border-radius: 1rem;
-  background: #121316;
-  color: #f3f2ee;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 18px 40px -16px rgb(0 0 0 / 0.55);
-  font-size: 0.9rem;
-  animation: langhint-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.langhint__msg {
-  flex: 1 1 12rem;
-  margin: 0;
-}
-.langhint__go {
-  font-weight: 600;
-  color: #f5b100;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.langhint__x {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border: 0;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.08);
-  color: inherit;
-  font-size: 1.2rem;
-  cursor: pointer;
-}
-.langhint__x:focus-visible,
-.langhint__go:focus-visible {
-  outline: 2px solid #f5b100;
-  outline-offset: 2px;
-}
-@keyframes langhint-in {
-  from { opacity: 0; transform: translateY(-8px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .langhint { animation: none; }
-}
 
 /* Taalwissel: korte donkere overgang vóór de nieuwe pagina (zie scripts/lang.ts) */
 .langcover {
@@ -756,7 +702,3 @@ html.intro {
   to { opacity: 1; }
 }
 
-/* Taalhint niet over het geopende mobiele menu */
-html.menu-open .langhint {
-  display: none;
-}
